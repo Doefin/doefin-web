@@ -5,7 +5,6 @@ import { getLandingHistory } from '@/lib/server/landing-history'
 import { DataDetail, DataNext, DataSection, DataSeries, dataCopy } from './DataDetail'
 
 export const metadata = seo({ title: 'Understanding network hashrate estimates', description: 'Compare current Bitcoin network hashrate estimates over 120, 144 and 2,016 blocks, check when the source updated, and see the last 25 adjustment periods.', path: '/data/hashrate' })
-export const dynamic = 'force-dynamic'
 
 export default async function V3Hashrate() {
   const [result, history] = await Promise.all([getCurrentHashrate(), getLandingHistory()])
