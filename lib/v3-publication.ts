@@ -1,6 +1,4 @@
-/** Presentation policy only. No indexing, redirects or deployment is activated here. */
-export type PublicationMode = 'preview' | 'canonical'
-export const publicationMode: PublicationMode = 'preview'
+/** Presentation policy only. Indexing is switched in lib/indexing.ts. */
 
 export type NavigationItem = { label: string; href: string }
 type NavigationSection = { label: string; items: readonly NavigationItem[] }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { site } from './site'
 import { versionedPath, type SiteVersion } from './versioning'
+import { robotsFor } from './indexing'
 
 /**
  * Stable node identifiers for the entity graph.
@@ -72,13 +73,22 @@ type SeoInput = {
   absoluteTitle?: boolean
 }
 
-/** Every page builds its metadata through here, so nothing ships without a canonical. */
+/** A title that already names Doefin skips the " | Doefin" suffix the layout adds. */
+export function pageTitle(title: string, absolute = false): Metadata['title'] {
+  return absolute || new RegExp(`\\b${site.name}\\b`).test(title) ? { absolute: title } : title
+}
+
+/**
+ * Every page builds its metadata through here, so nothing ships without a canonical,
+ * and every page follows the one indexing switch in lib/indexing.ts.
+ */
 export function seo({ title, description, path, type = 'website', publishedTime, modifiedTime, absoluteTitle }: SeoInput): Metadata {
   const url = `${site.url}${versionedPath(path)}`
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: pageTitle(title, absoluteTitle),
     description,
     alternates: { canonical: url },
+    robots: robotsFor(versionedPath(path)),
     openGraph: {
       title,
       description,

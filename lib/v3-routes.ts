@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react'
 import type { Metadata } from 'next'
-import { seo } from '@/lib/seo'
+import { pageTitle, seo } from '@/lib/seo'
 
 // Explicit imports make the complete preview graph visible to the Next.js build.
 // Shared pages live under V3 and remain Server Components.
@@ -104,9 +104,10 @@ export async function v3RouteMetadata(route: V3Route): Promise<Metadata> {
   return {
     ...base,
     ...source,
+    ...(typeof source.title === 'string' ? { title: pageTitle(source.title) } : {}),
     alternates: { ...source.alternates, ...base.alternates },
     openGraph: { ...base.openGraph, ...source.openGraph, url: base.openGraph?.url, images: base.openGraph?.images },
     twitter: { ...base.twitter, ...source.twitter, images: base.twitter?.images },
-    robots: { index: false, follow: false },
+    robots: base.robots,
   }
 }

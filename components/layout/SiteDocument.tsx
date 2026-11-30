@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Manrope } from 'next/font/google'
 import { site } from '@/lib/site'
 import { languages, type Language } from '@/lib/languages'
+import { robotsFor } from '@/lib/indexing'
 import '@/app/globals.css'
 
 // Manrope is the brand typeface, carried over from the trading app.
@@ -20,7 +21,8 @@ const manrope = Manrope({
  */
 export const documentMetadata: Metadata = {
   metadataBase: new URL(site.url),
-  robots: { index: false, follow: false },
+  // Pages set their own robots through seo(); this covers any that do not.
+  robots: robotsFor('/'),
 }
 
 export function SiteDocument({ children, language = 'en' }: { children: React.ReactNode; language?: Language }) {

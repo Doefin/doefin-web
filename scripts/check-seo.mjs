@@ -57,6 +57,8 @@ if (base) {
   for (const path of routes) {
     if (path.endsWith('.csv') || path === '/social-image') continue
     const response = await fetch(base + path)
+    // The QA page exists only while indexing is off; production answers 404 on purpose.
+    if (path === '/prototype-review' && response.status === 404) continue
     if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
     rendered.set(path.slice(1) + '.html', await response.text())
   }

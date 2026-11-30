@@ -10,7 +10,6 @@ import { site } from '@/lib/site'
 
 export const metadata: Metadata = {
   ...seo({ title: 'Resources: guides, tools and mining glossary', description: 'Find guides, calculators and definitions for Bitcoin mining difficulty. Explore recorded adjustments and clearly labelled exercises with made-up data.', path: '/resources' }),
-  robots: { index: false, follow: false },
 }
 
 const calculators = [
