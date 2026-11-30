@@ -120,12 +120,16 @@ export function SiteHeader({ pathname, isLanding, language, labels, translate }:
     }, HOVER_CLOSE_DELAY)
   }
 
+  // Every page these links reach is in English. On a translated homepage, say so.
+  const linkLang = language === 'en' ? undefined : 'en'
+
   const current = (href: string) => pathname === href
   const active = (href: string) => current(href) || pathname.startsWith(href + '/')
 
   const renderLink = (item: NavigationItem, arrow = false) => (
     <Link
       href={item.href}
+      hrefLang={linkLang}
       className={styles.item}
       data-v3-cta={navigationCtas[item.href]}
       data-v3-placement="header"
@@ -223,7 +227,7 @@ export function SiteHeader({ pathname, isLanding, language, labels, translate }:
         </nav>
         <div className={styles.actions}>
           <LanguageSelector language={language} label={labels.language} />
-          <Link href="/contact" className={styles.contactLink} data-v3-cta="contact" data-v3-placement="header">{labels.contact}</Link>
+          <Link href="/contact" hrefLang={linkLang} className={styles.contactLink} data-v3-cta="contact" data-v3-placement="header">{labels.contact}</Link>
           <a href={site.appUrl} className={styles.app} data-v3-cta="app" data-v3-placement="header">{labels.enterApp} <Arrow diagonal /></a>
           <button
             ref={mobileToggle}
@@ -251,7 +255,7 @@ export function SiteHeader({ pathname, isLanding, language, labels, translate }:
 
       <nav className={styles.mobile} id="v3-mobile-menu" aria-label={labels.main} hidden={!mobileOpen} inert={!mobileOpen}>
         <div ref={mobileContent} className={styles.mobileContent}>
-          <MobileGroups labels={labels} translate={translate} groups={groups} renderLink={renderLink} renderItems={renderItems} />
+          <MobileGroups labels={labels} translate={translate} linkLang={linkLang} groups={groups} renderLink={renderLink} renderItems={renderItems} />
         </div>
       </nav>
     </header>
@@ -259,10 +263,11 @@ export function SiteHeader({ pathname, isLanding, language, labels, translate }:
 }
 
 function MobileGroups({
-  groups, renderLink, renderItems, labels, translate,
+  groups, renderLink, renderItems, labels, translate, linkLang,
 }: {
   labels: ChromeLabels
   translate: (text: string) => string
+  linkLang?: string
   groups: readonly NavigationGroup[]
   renderLink: (item: NavigationItem, arrow?: boolean) => ReactNode
   renderItems: (items: readonly NavigationItem[]) => ReactNode
@@ -295,6 +300,6 @@ function MobileGroups({
         </details>
       ))}
     </div>
-    <Link className={styles.contact} href="/contact">{labels.contact} <Arrow /></Link>
+    <Link className={styles.contact} href="/contact" hrefLang={linkLang}>{labels.contact} <Arrow /></Link>
   </>
 }

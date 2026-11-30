@@ -20,7 +20,7 @@ export async function HomeFaq({ localizedQuestions }: { localizedQuestions?: Hom
       </summary>
       <div className="pb-5 pr-3 sm:pr-8">
         <p className="max-w-2xl text-[15px] leading-relaxed text-subtle">{item.answer}</p>
-        <Link href={item.href} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline underline-offset-4">{item.label} <Arrow className="!h-4 !w-4 shrink-0" /></Link>
+        <Link href={item.href} hrefLang={localizedQuestions ? 'en' : undefined} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline underline-offset-4">{item.label} <Arrow className="!h-4 !w-4 shrink-0" /></Link>
       </div>
     </details>)}
   </div>
