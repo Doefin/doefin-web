@@ -8,9 +8,11 @@ import { readableDifficulty, readableHashrate, readablePercentageChange } from '
 type Kind = 'difficulty' | 'hashrate'
 type Result = BackendData<DifficultyAnalytics> | BackendData<CurrentHashrate>
 
-const endpoint: Record<Kind, string> = {
-  difficulty: 'https://api.doefin.com/v1/block/analytics',
-  hashrate: 'https://api.doefin.com/v3/bitcoin/hashrate/current',
+// Paths on this deployment's own API. The server passes the API address in, so
+// staging browsers call the staging API and production browsers the production one.
+const endpointPath: Record<Kind, string> = {
+  difficulty: '/v1/block/analytics',
+  hashrate: '/v3/bitcoin/hashrate/current',
 }
 
 function describe(result: Exclude<Result, { status: 'available' }>) {
@@ -22,19 +24,19 @@ function describe(result: Exclude<Result, { status: 'available' }>) {
 
 const stamp = (value: string) => new Date(value).toLocaleString('en-GB', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'medium', hour12: false }) + ' UTC'
 const decimal = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(value)
-export function BrowserAnalyticsFallback({ kind, serverStatus }: { kind: Kind; serverStatus: BrowserFallbackServerStatus }) {
+export function BrowserAnalyticsFallback({ kind, serverStatus, apiBase }: { kind: Kind; serverStatus: BrowserFallbackServerStatus; apiBase: string }) {
   const [result, setResult] = useState<Result | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 8000)
     const request = kind === 'difficulty'
-      ? fetchBrowserAnalytics(endpoint.difficulty, parseDifficultyAnalytics, fetch, controller.signal)
-      : fetchBrowserAnalytics(endpoint.hashrate, parseCurrentHashrate, fetch, controller.signal)
+      ? fetchBrowserAnalytics(apiBase + endpointPath.difficulty, parseDifficultyAnalytics, fetch, controller.signal)
+      : fetchBrowserAnalytics(apiBase + endpointPath.hashrate, parseCurrentHashrate, fetch, controller.signal)
     request.then(value => {
       if (!controller.signal.aborted) setResult(value)
     })
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [kind])
+  }, [kind, apiBase])
 
   if (!result) return <div className="mt-4 border-t border-white/10 pt-4 text-xs text-subtle" role="status">Trying the public API from this browser…</div>
   if (result.status !== 'available') return <div className="mt-4 border-t border-white/10 pt-4 text-xs leading-relaxed text-subtle" role="status"><strong className="font-semibold text-body">Browser API request did not return usable data.</strong><p className="mt-2">{describe(result)}</p><p className="mt-2">Checked {stamp(result.receivedAt)}. No sample values are substituted.</p></div>

@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { draftMode } from 'next/headers'
-import { NextRequest, NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
   const expected = process.env.SANITY_PREVIEW_SECRET
@@ -11,5 +11,6 @@ export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get('slug') ?? ''
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return new Response('Invalid glossary slug', { status: 400 })
   ;(await draftMode()).enable()
-  return NextResponse.redirect(new URL(`/glossary/${slug}`, request.url), { headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } })
+  // Relative, for the reason given in ../exit-preview/route.ts.
+  return new Response(null, { status: 307, headers: { Location: `/glossary/${slug}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } })
 }
