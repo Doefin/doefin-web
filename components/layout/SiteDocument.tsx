@@ -5,8 +5,9 @@ import { languages, type Language } from '@/lib/languages'
 import { robotsFor } from '@/lib/indexing'
 import '@/app/globals.css'
 
-// Manrope is the brand typeface, carried over from the trading app.
-const manrope = Manrope({
+// Manrope is the brand typeface, carried over from the trading app. The standalone 404
+// (app/global-not-found.tsx) renders its own <html> and reuses it.
+export const manrope = Manrope({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-manrope',
