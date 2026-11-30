@@ -3,7 +3,7 @@ import { loadTypescript } from './lib/load-typescript.mjs'
 import { editorialMigrationDocuments } from './lib/editorial-migration.mjs'
 import { migrationDocuments, planGlossaryImport, runGlossaryImport } from './lib/glossary-migration.mjs'
 
-const { jsonLd } = loadTypescript('lib/seo.ts', { './site': { site: { url: 'https://doefin.com' } }, './versioning': { versionedPath: p => p } })
+const { jsonLd } = loadTypescript('lib/seo.ts', { './site': { site: { url: 'https://doefin.com' } }, './versioning': { versionedPath: p => p }, './indexing': loadTypescript('lib/indexing.ts', {}) })
 const hostile = '</script><script>globalThis.__glossaryXssProbe=true</script>'
 const serialized = jsonLd({ term: hostile, shortDef: hostile, faq: [{ q: hostile, a: hostile }] }).__html
 assert(!serialized.includes('<'), 'JSON-LD must contain no HTML opening delimiter')
