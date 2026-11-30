@@ -4,13 +4,15 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {spawn} from 'node:child_process'
 import {editorialFixture} from './lib/editorial-fixture.mjs'
+import { fixtureBuild } from './lib/fixture-build.mjs'
 const port=Number(process.argv.find(arg=>arg.startsWith('--port='))?.slice(7)??3056)
 const base=`http://127.0.0.1:${port}`,file=resolve(`work/tool-guides-runtime-${port}.json`),original=editorialFixture()
 await mkdir('work',{recursive:true});let fixture=structuredClone(original),output=''
 const save=()=>writeFile(file,JSON.stringify(fixture));await save()
-const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)],{env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:file},stdio:['ignore','pipe','pipe']})
+const build = await fixtureBuild(port)
+const server=spawn(process.execPath, [build.next,'start','--hostname','127.0.0.1','--port',String(port)],{cwd:build.dir,env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:file},stdio:['ignore','pipe','pipe']})
 server.stdout.on('data',b=>output+=b);server.stderr.on('data',b=>output+=b)
-const get=async(path,status=200)=>{const res=await fetch(base+path,{headers:{'user-agent':'Googlebot'}});assert.equal(res.status,status,path);return res.text()}
+const get=async(path,status=200)=>{const res=await fetch(base+path,{headers:{'user-agent':'Googlebot',...build.fresh}});assert.equal(res.status,status,path);return res.text()}
 const dom=html=>html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<!--[\s\S]*?-->/g,'')
 const schema=html=>[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1])).find(v=>v['@type']==='Article')
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;')
