@@ -12,7 +12,7 @@ import { GuideArticle } from '@/components/tools/GuideArticle'
 import { nextLinksForTerm, usedBy } from '@/content/graph'
 import { allGlossary, getGlossary, allGuides, TOOLS, getAuthor } from '@/content'
 import { dateLong } from '@/lib/format'
-import { jsonLd, publisherRef, authorNode } from '@/lib/seo'
+import { jsonLd, publisherRef, authorNode, v3SocialImage } from '@/lib/seo'
 import { site } from '@/lib/site'
 import type { SiteVersion } from '@/lib/versioning'
 
@@ -192,6 +192,9 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
           headline: g.article.title,
           description: g.article.summary,
           ...(g.article.publishedAt ? {datePublished: g.article.publishedAt} : {}),
+          // The review date the page shows, as on editorial articles.
+          ...(row?.reviewedAt ? { dateModified: row.reviewedAt } : {}),
+          image: v3SocialImage.url,
           author: authorNode(getAuthor('doefin-research')),
           publisher: publisherRef,
           about: { '@type': 'Thing', name: tool.title },
