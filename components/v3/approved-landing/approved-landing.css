@@ -289,7 +289,7 @@
   vertical-align: top;
 }
 .approved-landing .table-eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.075em;
   font-weight: 700;
@@ -297,7 +297,7 @@
 }
 .approved-landing .table-meta {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
   font-weight: 500;
   color: var(--muted);
@@ -311,7 +311,7 @@
   letter-spacing: 0.04em;
 }
 .approved-landing .market-table .column-row th {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   line-height: 1.6;
   text-align: center;
@@ -370,7 +370,7 @@
 .approved-landing .currency {
   display: inline-block;
   padding: 4px 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   font-weight: 500;
   color: var(--muted);
@@ -482,7 +482,7 @@
     font-size: 17px;
   }
   .approved-landing .market-table tbody .change {
-    font-size: 10px;
+    font-size: 11px;
   }
   .approved-landing .quote {
     font-size: 14px;
@@ -498,13 +498,13 @@
   }
   .approved-landing .table-eyebrow,
   .approved-landing .table-meta {
-    font-size: 9px;
+    font-size: 11px;
   }
   .approved-landing .currency {
-    font-size: 9px;
+    font-size: 11px;
   }
   .approved-landing .market-table .column-row th {
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 @media (max-width: 900px) {
@@ -580,7 +580,7 @@
   }
   .approved-landing .table-eyebrow,
   .approved-landing .table-meta {
-    font-size: 10px;
+    font-size: 11px;
   }
   .approved-landing .market-table tbody td,
   .approved-landing .market-table tbody th {
@@ -598,10 +598,10 @@
     min-height: 39px;
   }
   .approved-landing .currency {
-    font-size: 10px;
+    font-size: 11px;
   }
   .approved-landing .market-table .column-row th {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (max-width: 540px) {
@@ -670,7 +670,7 @@
     border-radius: 17px;
   }
   .approved-landing .chart-panel h2 {
-    font-size: 10px;
+    font-size: 11px;
     padding: 17px 16px;
     gap: 9px;
   }
@@ -711,16 +711,16 @@
     padding: 12px 4px 9px;
   }
   .approved-landing .table-eyebrow {
-    font-size: 8px;
+    font-size: 11px;
     letter-spacing: 0.035em;
   }
   .approved-landing .table-meta {
-    font-size: 8px;
+    font-size: 11px;
     line-height: 1.5;
     margin-top: 4px;
   }
   .approved-landing .market-table .column-row th {
-    font-size: 8px;
+    font-size: 11px;
     padding: 0 3px 8px;
   }
   .approved-landing .market-table tbody td,
@@ -732,7 +732,7 @@
     font-size: 13px;
   }
   .approved-landing .market-table tbody .change {
-    font-size: 8px;
+    font-size: 11px;
   }
   .approved-landing .quote {
     font-size: 12px;
@@ -740,7 +740,7 @@
     border-radius: 4px;
   }
   .approved-landing .currency {
-    font-size: 8px;
+    font-size: 11px;
     padding: 3px 0;
   }
   .approved-landing .empty {
@@ -774,7 +774,7 @@
     padding-left: 8px;
   }
   .approved-landing .market-title {
-    font-size: 10px;
+    font-size: 11px;
     padding-left: 11px;
     padding-right: 11px;
   }
@@ -782,11 +782,11 @@
     font-size: 12px;
   }
   .approved-landing .market-table tbody .change {
-    font-size: 8px;
+    font-size: 11px;
   }
   .approved-landing .table-eyebrow,
   .approved-landing .table-meta {
-    font-size: 8px;
+    font-size: 11px;
   }
   .approved-landing .market-scroll {
     padding-left: 6px;
@@ -863,7 +863,7 @@
 }
 @media (max-width: 1150px) and (min-width: 901px) {
   .approved-landing .table-eyebrow {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.055em;
   }
   .approved-landing .table-meta {
@@ -878,7 +878,7 @@
   .approved-landing .currency {
     min-width: 42px;
     padding: 4px 7px;
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (max-width: 540px) {
@@ -888,7 +888,7 @@
   }
   .approved-landing .table-eyebrow {
     min-height: 20px;
-    font-size: 8.5px;
+    font-size: 11px;
     line-height: 20px;
     letter-spacing: 0.035em;
   }
@@ -901,7 +901,7 @@
     margin-left: 3px;
   }
   .approved-landing .table-meta {
-    font-size: 9px;
+    font-size: 11px;
     line-height: 16px;
     margin-top: 3px;
   }
@@ -912,7 +912,7 @@
   .approved-landing .currency {
     min-width: 34px;
     padding: 3px 6px;
-    font-size: 8px;
+    font-size: 11px;
     line-height: 14px;
   }
 }
@@ -2179,7 +2179,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 17.5px;
   color: #b7c0d2;
   white-space: nowrap;
@@ -2209,7 +2209,7 @@
   }
   .approved-landing .chart-legend {
     gap: 12px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .approved-landing .chart-key {
     gap: 6px;
@@ -2224,7 +2224,7 @@
   }
   .approved-landing .chart-legend {
     gap: 16px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .approved-landing .chart-key:before {
     width: 16px;
@@ -2262,7 +2262,7 @@
 }
 .approved-landing .market-source {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   text-align: left;
   padding: 8px 5px 0;

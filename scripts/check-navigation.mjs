@@ -17,14 +17,16 @@ const dependencies={
  '@/components/layout/Logo':{Logo:()=>null},
  '@/components/routing/SiteLink':{default:()=>null},
  '@/lib/site':{site:{}},
- '@/lib/v3-publication':{navigationForPath:()=>[{id:'product',sections:[],feature:{item:{href:'/product'}}}],navigationShortcuts:()=>[]},
+ '@/lib/v3-publication':{navigationGroups:[{id:'product',sections:[],feature:{item:{href:'/product'}}}],navigationShortcuts:()=>[]},
+ '@/components/localization/LanguageSelector':{LanguageSelector:()=>null},
+ '@/lib/languages':{languages:{en:{path:'/'}}},
  './Arrow':{Arrow:()=>null},
  './SiteHeader.module.css':{default:{}},
 }
 const module={exports:{}}
 const code=ts.transpileModule(readFileSync('components/v3/SiteHeader.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText
 new Function('require','module','exports',code)(name=>{assert(Object.hasOwn(dependencies,name),name);return dependencies[name]},module,module.exports)
-const header=module.exports.SiteHeader({pathname:'/',commentary:false})
+const header=module.exports.SiteHeader({pathname:'/',isLanding:true,language:'en',labels:{},translate:text=>text})
 const inside={},outside={}
 const blur=relatedTarget=>({relatedTarget,currentTarget:{contains:node=>node===inside}})
 header.props.onBlur(blur(null));header.props.onBlur(blur(inside))

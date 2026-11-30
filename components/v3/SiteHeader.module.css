@@ -78,6 +78,28 @@
   border-color: var(--df-link);
 }
 
+/* Contact sits beside Enter app on wide screens; the mobile drawer has its own link. */
+.contactLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: var(--df-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.contactLink:hover {
+  background: var(--df-surface-alt);
+}
+
+@media (max-width: 1023px) {
+  .contactLink {
+    display: none;
+  }
+}
+
 .app svg,
 .item svg,
 .contact svg {

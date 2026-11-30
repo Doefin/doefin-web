@@ -5,6 +5,16 @@ import type { SiteVersion } from '@/lib/versioning'
 
 export type Crumb = { name: string; href: string }
 
+/** The BreadcrumbList schema alone, for pages whose header already shows where they sit. */
+export function BreadcrumbData({ items }: { items: Crumb[] }) {
+  const all: Crumb[] = [{ name: 'Home', href: '/' }, ...items]
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${site.url}${c.href === '/' ? '' : c.href}` })),
+  })} />
+}
+
 /**
  * Renders the visible trail and the BreadcrumbList schema together, so the two can
  * never drift apart.

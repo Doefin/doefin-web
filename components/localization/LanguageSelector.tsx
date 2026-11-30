@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { CaretDown, Check } from '@phosphor-icons/react'
 import { languages, type Language } from '@/lib/languages'
 import styles from './LanguageSelector.module.css'
@@ -14,6 +15,10 @@ export function LanguageSelector({ language, label }: { language: Language; labe
   const disclosure = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
   const current = languages[language]
+  // Only the homepages are translated. On an English page, English keeps you on that page;
+  // every other choice opens that language's homepage.
+  const pathname = usePathname()
+  const hrefFor = (code: Language, path: string) => code === 'en' && language === 'en' ? pathname : path
 
   useEffect(() => {
     function dismiss(event: PointerEvent) {
@@ -48,10 +53,10 @@ export function LanguageSelector({ language, label }: { language: Language; labe
         <ul>
           {(Object.entries(languages) as [Language, typeof current][]).map(([code, option]) => (
             <li key={code}>
-              <a href={option.path} lang={option.tag} hrefLang={option.tag}
+              <a href={hrefFor(code, option.path)} lang={option.tag} hrefLang={option.tag}
                 aria-current={code === language ? 'true' : undefined}
                 onClick={event => {
-                  event.currentTarget.href = option.path + window.location.search + window.location.hash
+                  event.currentTarget.href = hrefFor(code, option.path) + window.location.search + window.location.hash
                 }}
               >
                 <Flag country={option.flag} />

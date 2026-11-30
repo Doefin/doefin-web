@@ -28,6 +28,8 @@ import { extname, join, relative } from 'node:path'
 const VENDOR = 'vendor/doefin-brand'
 const SOURCES = ['app', 'components', 'content', 'lib', 'studio/schemaTypes']
 const EXTS = new Set(['.ts', '.tsx', '.mdx', '.md', '.json'])
+// Legal text copied verbatim from counsel's documents: rewording it would change its meaning.
+const VERBATIM = new Set(['content/legal.ts'])
 const argv = process.argv.slice(2)
 const opt = name => argv.find(a => a === `--${name}` || a.startsWith(`--${name}=`))
 const val = name => opt(name)?.split('=').slice(1).join('=')
@@ -161,13 +163,13 @@ if (base) {
     if (line.startsWith('+++ ')) { file = line.slice(6); continue }
     const hunk = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)/)
     if (hunk) { lineNo = Number(hunk[1]); continue }
-    if (line.startsWith('+') && file && EXTS.has(extname(file))) {
+    if (line.startsWith('+') && file && EXTS.has(extname(file)) && !VERBATIM.has(file)) {
       prose(line.slice(1)).forEach(s => report(`${file}:${lineNo}`, s))
       lineNo++
     }
   }
   for (const f of git('ls-files', '--others', '--exclude-standard', '--', ...SOURCES).split('\n').filter(Boolean)) {
-    if (!EXTS.has(extname(f))) continue
+    if (!EXTS.has(extname(f)) || VERBATIM.has(f)) continue
     ;(await readFile(f, 'utf8')).split('\n').forEach((line, i) => prose(line).forEach(s => report(`${f}:${i + 1}`, s)))
   }
   console.log(`Checked copy added since ${since}.`)

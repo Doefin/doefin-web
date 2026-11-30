@@ -13,6 +13,8 @@ export type HistoryPoint = {
   date: string
   changePct: number
   averageEH: number | null
+  /** Difficulty set at this adjustment, in trillions. */
+  difficultyT?: number
 }
 
 async function getBoundary(origin: string, height: number, signal: AbortSignal) {
@@ -50,13 +52,14 @@ const readHistory = unstable_cache(async (origin: string, latestBoundary: number
       height: block.height,
       date: new Date(block.timestamp * 1000).toISOString(),
       changePct: (block.difficulty / previous.difficulty - 1) * 100,
+      difficultyT: block.difficulty / 1e12,
       averageEH: previous.difficulty * 2 ** 32 * BLOCKS_PER_EPOCH / elapsed / 1e18,
     }
   })
   return { points, retrievedAt: new Date().toISOString() }
-}, ['landing-history-v1'], { revalidate: 86_400 })
+}, ['landing-history-v2'], { revalidate: 86_400 })
 
-export async function getLandingHistory() {
+export async function getLandingHistory(): Promise<{ points: HistoryPoint[]; retrievedAt: string } | null> {
   const fixture = await getHomepageFixture()
   if (fixture) return { points: fixture.points, retrievedAt: fixture.retrievedAt }
   try {

@@ -31,8 +31,8 @@ export const v3Reports = [{
     {
       "heading": "Keep forecasts separate from observations",
       "paragraphs": [
-        "The prospective forecast archive currently has zero published records. The dated forecast examples and arithmetic scoreboard elsewhere remain clearly labelled synthetic. Historical observed adjustments cannot be counted as previously published predictions.",
-        "Before scoring a provider, preserve its prediction, input height, target, model version, stated interval and time-stamped original capture. Compare the same lead-time cohorts and retain missing providers. Original publication before an outcome or market listing requires separate independently verifiable receipts; the prototype cannot manufacture those after the fact."
+        "The prospective forecast archive currently has zero published records. The forecast-evaluation guide teaches the method with made-up values, labelled as such. Historical observed adjustments cannot be counted as previously published predictions.",
+        "Before scoring a provider, preserve its prediction, input height, target, model version, stated interval and time-stamped original capture. Compare the same lead-time cohorts and retain missing providers. Original publication before an outcome or market listing requires separate independently verifiable receipts; they cannot be created after the fact."
       ]
     }
   ]

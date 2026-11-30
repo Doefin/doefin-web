@@ -91,3 +91,10 @@
   .quotes { grid-template-columns: 1fr; }
   .section .quote { padding: var(--df-space-4); }
 }
+
+.translation {
+  margin-top: 8px;
+  color: var(--df-text-muted, inherit);
+  font-size: 14px;
+  line-height: 1.6;
+}

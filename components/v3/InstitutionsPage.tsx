@@ -6,11 +6,16 @@ import { AudienceDisclosure } from './AudienceDisclosure'
 import { seo } from '@/lib/seo'
 import { site } from '@/lib/site'
 import styles from './audience.module.css'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
+import { getPublicMarketSnapshot } from '@/lib/server/public-market-snapshot'
 
 export const metadata = seo({ title: 'Doefin for finance teams, funds and trading desks', description: 'Trade your view on Bitcoin network hashrate through markets on mining difficulty. Inspect the contracts and prepare a review with your team.', path: '/for/institutions' })
 
-export default function InstitutionsPage() {
+export default async function InstitutionsPage() {
+  // Rendered with the current markets, so the page is complete without JavaScript.
+  const snapshot = await getPublicMarketSnapshot().catch(() => null)
   return <Container className="pb-14 pt-8 sm:pb-20 sm:pt-12">
+    <BreadcrumbData items={[{ name: 'For funds and desks', href: '/for/institutions' }]} />
     <div className={styles.deskIntro}>
       <div>
         <p className={styles.eyebrow}>For finance teams, funds &amp; desks</p>
@@ -27,7 +32,7 @@ export default function InstitutionsPage() {
       </aside>
     </div>
 
-    <InstitutionsExplorer />
+    <InstitutionsExplorer initialSnapshot={snapshot} />
 
     <section id="finance-review" className={styles.diligence} aria-labelledby="finance-review-title">
       <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Production and position outcomes</p><h2 id="finance-review-title">Could a position offset lower production?</h2></div></div>

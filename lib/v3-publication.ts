@@ -30,9 +30,10 @@ export const navigationGroups: readonly NavigationGroup[] = [
       ] },
       { label: 'Reference and company', items: [
         { label: 'Documentation', href: '/docs' },
-        { label: 'Contract and audit evidence', href: '/docs/smart-contracts' },
+        { label: 'Diligence', href: '/diligence' },
         { label: 'Risks and limitations', href: '/docs/risks-and-limitations' },
         { label: 'About Doefin', href: '/about' },
+        { label: 'Contact', href: '/contact' },
       ] },
     ],
     feature: { kicker: 'Start here', title: 'How difficulty markets work', description: 'Read the contract basics and what a position can cover.', item: marketOverview },
@@ -60,10 +61,9 @@ export const navigationGroups: readonly NavigationGroup[] = [
         { label: 'Mining data', href: '/data' },
         { label: 'Difficulty estimate', href: '/data/difficulty' },
         { label: 'Network hashrate', href: '/data/hashrate' },
-        { label: 'Forecast evaluation', href: '/data/scoreboard' },
         { label: 'Difficulty index methodology', href: '/methodology/difficulty-index' },
       ] },
-      { label: 'Research and updates', items: [research, { label: 'Newsletter demo', href: '/newsletter' }] },
+      { label: 'Research', items: [research] },
     ],
     feature: { kicker: 'Explore the evidence', title: 'Bitcoin mining research', description: 'Read the findings and the methods behind them.', item: research },
   },
@@ -88,18 +88,9 @@ export const navigationGroups: readonly NavigationGroup[] = [
   },
 ]
 
-export function navigationShortcuts(commentary: boolean): readonly NavigationItem[] {
-  const calculator = { ...difficultyCalculator, label: 'Difficulty calculator' }
-  return commentary ? [calculator] : [{ ...marketOverview, label: 'Difficulty markets' }, calculator]
-}
-
-/** Research and educational commentary use a non-promotional shared template. */
-export function isCommentaryPath(pathname: string): boolean {
-  const path = pathname.split(/[?#]/)[0].replace(/\/$/, '')
-  return /^\/(?:research|data|methodology|learn|academy|blog|glossary|newsletter)(?:\/|$)/.test(path)
-}
-export function navigationForPath(pathname: string): readonly NavigationGroup[] {
-  return isCommentaryPath(pathname) ? navigationGroups.filter(group => group.id !== 'product') : navigationGroups
+/** One menu on every page: learning, data and research pages included. */
+export function navigationShortcuts(): readonly NavigationItem[] {
+  return [{ ...marketOverview, label: 'Difficulty markets' }, { ...difficultyCalculator, label: 'Difficulty calculator' }]
 }
 
 /** Generates reviewable canonical destinations without changing current routes. */
@@ -108,12 +99,4 @@ export function plannedCanonicalPath(href: string): string | null {
   const unversioned = href.replace(/^\/v[1234](?=\/|[?#]|$)/, '')
   if (unversioned === '' || unversioned.startsWith('?') || unversioned.startsWith('#')) return '/' + unversioned
   return unversioned
-}
-
-export type ApprovedPromotion = { label: string; description: string; href: string; approvalReference: string }
-/** Intentionally empty. Any addition needs a documented publication review. */
-export const approvedCommentaryPromotions: Readonly<Record<string, ApprovedPromotion>> = Object.freeze({})
-export function commentaryPromotionFor(pathname: string): ApprovedPromotion | null {
-  if (!isCommentaryPath(pathname)) return null
-  return approvedCommentaryPromotions[pathname.split(/[?#]/)[0].replace(/\/$/, '')] ?? null
 }

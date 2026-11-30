@@ -6,6 +6,7 @@ import { site } from '@/lib/site'
 import { AudienceDisclosure } from '../AudienceDisclosure'
 import { ApprovedLandingMotion } from './ApprovedLandingMotion'
 import { DifficultyImpactLoading, DifficultyImpactSection } from './DifficultyImpactSection'
+import { HeroChart, HeroChartFallback, HeroMarkets, HeroMarketsFallback } from './HeroData'
 import { HowItWorksDemo } from './HowItWorksDemo'
 import { LandingHistory, LandingHistoryFallback } from './LandingHistory'
 import { LandingTeam } from './LandingTeam'
@@ -75,265 +76,30 @@ function Hero({ copy }: { copy: LandingCopy }) {
 
         <div className="actions">
 
-          <a
-            className="button button-primary"
-            href={site.appUrl}
-            data-v3-cta="app"
-            data-v3-placement="hero"
-          >
-            {copy.enterApp}{' '}
-
+          <a className="button button-primary" href="/for/miners" hrefLang="en" data-v3-cta="planner" data-v3-placement="hero">
+            {copy.estimateYourExposure}{' '}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-
-              <path
-                d="M4 12h15m-6-6 6 6-6 6"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-
+              <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-
           </a>
 
-          <a
-            className="button button-secondary"
-            href="mailto:info@doefin.com"
-          >
-            {copy.talkToUs}
+          <a className="button button-secondary" href="/for/institutions" hrefLang="en" data-v3-cta="institutions" data-v3-placement="hero">
+            {copy.forFundsAndDesks}
           </a>
 
         </div>
 
         <p className="hero-risk">
-          {copy.youCanLoseTheFull}
+          {copy.forProfessionalInvestors}{' '}{copy.youCanLoseTheFull}
         </p>
 
       </div>
 
       <div className="visual">
 
-        <figure className="chart-panel" aria-labelledby="chart-title">
+        <Suspense fallback={<HeroChartFallback copy={copy} />}><HeroChart copy={copy} /></Suspense>
 
-          <div className="chart-header">
-
-            <h2 id="chart-title">{copy.bitcoinHashrateAndPrice}</h2>
-
-            <div className="chart-legend" aria-label={copy.chartSeries}>
-
-              <span className="chart-key chart-key-hashrate">{copy.hashrate2}</span>
-
-              <span className="chart-key chart-key-price">{copy.bitcoinPrice}</span>
-
-            </div>
-
-          </div>
-
-          <svg
-            className="chart"
-            viewBox="0 0 540 240"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={copy.illustrativeLinesForBitcoinHashrate}
-          >
-
-            <defs>
-
-              <clipPath id="hero-chart-reveal" clipPathUnits="userSpaceOnUse">
-
-                <rect
-                  className="chart-reveal-window"
-                  x="0"
-                  y="-8"
-                  width={540}
-                  height={256}
-                />
-
-              </clipPath>
-
-            </defs>
-
-            <path
-              className="chart-grid"
-              d="M22 30H518M22 82H518M22 134H518M22 186H518M22 30V220M121 30V220M220 30V220M319 30V220M418 30V220M518 30V220"
-            />
-
-            <g className="chart-series" clipPath="url(#hero-chart-reveal)">
-
-              <path
-                className="chart-area"
-                d="M23 215 31 194 38 170 45 150 52 164 59 174 66 195 74 170 82 168 90 164 99 158 106 144 113 140 120 135 127 172 134 169 142 167 149 188 158 200 168 212 176 207 184 213 193 204 201 205 209 210 217 205 224 214 232 207 240 203 248 213 257 211 266 201 275 204 284 197 292 191 300 192 309 183 317 180 325 171 333 178 342 180 350 176 358 186 366 190 375 174 383 181 391 167 399 148 407 154 414 140 422 137 430 119 438 123 446 111 453 101 460 80 468 81 476 65 483 61 491 51 498 36 505 58 512 65 519 120 L519 240H23Z"
-              />
-
-              <path
-                className="chart-context"
-                d="M23 204 30 187 36 178 42 161 49 173 56 165 63 180 69 171 77 161 84 145 90 151 97 162 104 151 111 146 117 153 124 159 132 154 139 168 147 148 154 145 163 143 171 139 179 126 187 134 195 136 203 134 210 139 217 137 225 139 232 134 240 139 247 137 255 141 263 139 269 117 275 91 282 95 289 89 297 94 305 98 313 89 321 96 329 98 337 104 345 110 353 92 360 69 367 76 374 72 382 77 390 76 398 69 405 75 413 75 420 85 427 84 435 88 442 85 450 82 458 78 465 76 473 83 481 88 488 87 496 90 504 84 512 90 518 95"
-              />
-
-              <path
-                className="chart-main"
-                d="M23 215 31 194 38 170 45 150 52 164 59 174 66 195 74 170 82 168 90 164 99 158 106 144 113 140 120 135 127 172 134 169 142 167 149 188 158 200 168 212 176 207 184 213 193 204 201 205 209 210 217 205 224 214 232 207 240 203 248 213 257 211 266 201 275 204 284 197 292 191 300 192 309 183 317 180 325 171 333 178 342 180 350 176 358 186 366 190 375 174 383 181 391 167 399 148 407 154 414 140 422 137 430 119 438 123 446 111 453 101 460 80 468 81 476 65 483 61 491 51 498 36 505 58 512 65 519 120"
-              />
-
-              <circle className="chart-end" cx="519" cy="120" r="5" />
-
-              <circle className="chart-end-core" cx="519" cy="120" r="1.5" />
-
-            </g>
-
-          </svg>
-
-          <figcaption className="chart-source">
-            {copy.illustrativeChartNotLiveData}
-          </figcaption>
-
-        </figure>
-
-        <section className="market-panel" aria-labelledby="market-title">
-
-          <h2 className="market-title" id="market-title">
-            {copy.willBitcoinDifficultyBeAt}
-          </h2>
-
-          <div className="market-scroll">
-
-            <table
-              className="market-table"
-              aria-label={copy.illustrativeBitcoinDifficultyMarketQuotes}
-            >
-
-              <caption className="market-source">
-                {copy.illustrativeQuotesInCbbtcNot}
-              </caption>
-
-              <colgroup>
-
-                <col className="strike-col" />
-
-              </colgroup>
-
-              <colgroup>
-
-                <col className="yes-col" />
-
-                <col className="currency-col" />
-
-                <col className="no-col" />
-
-              </colgroup>
-
-              <thead>
-
-                <tr className="context-row">
-
-                  <th
-                    id="strike-heading"
-                    className="strike-heading"
-                    rowSpan={2}
-                    scope="col"
-                  >
-
-                    <span className="table-eyebrow">{copy.difficultyThreshold}</span>
-
-                  </th>
-
-                  <th colSpan={3} className="block-meta" scope="colgroup">
-
-                    <span className="table-eyebrow">
-                      {copy.block}{' '}<strong className="block-number">929,776</strong>
-
-                    </span>
-
-                    <span className="table-meta">
-                      {copy.exampleObservationBlock}
-                    </span>
-
-                  </th>
-
-                </tr>
-
-                <tr className="column-row">
-
-                  <th className="yes-label" scope="col">
-                    {copy.buyYes}
-                  </th>
-
-                  <th scope="col">{copy.currency}</th>
-
-                  <th className="no-label" scope="col">
-                    {copy.buyNo}
-                  </th>
-
-                </tr>
-
-              </thead>
-
-              <tbody>
-
-                <tr>
-
-                  <th scope="row">129.5T</th>
-
-                  <td>
-
-                    <span className="quote quote-yes">0.93</span>
-
-                  </td>
-
-                  <td>
-
-                    <span className="market-currency-icon" role="img" aria-label={copy.cbBtcWrappedBitcoin}>
-
-                      <img src="/images/bitcoin.svg" width={24} height={24} alt="" />
-
-                    </span>
-
-                  </td>
-
-                  <td>
-
-                    <span className="quote quote-no">0.13</span>
-
-                  </td>
-
-                </tr>
-
-                <tr>
-
-                  <th scope="row">137.2T</th>
-
-                  <td>
-
-                    <span className="quote quote-yes">0.75</span>
-
-                  </td>
-
-                  <td>
-
-                    <span className="market-currency-icon" role="img" aria-label={copy.cbBtcWrappedBitcoin}>
-
-                      <img src="/images/bitcoin.svg" width={24} height={24} alt="" />
-
-                    </span>
-
-                  </td>
-
-                  <td>
-
-                    <span className="quote quote-no">0.30</span>
-
-                  </td>
-
-                </tr>
-
-              </tbody>
-
-            </table>
-
-          </div>
-
-        </section>
+        <Suspense fallback={<HeroMarketsFallback copy={copy} />}><HeroMarkets copy={copy} /></Suspense>
 
       </div>
 
@@ -368,7 +134,7 @@ function Audience({ copy }: { copy: LandingCopy }) {
             {copy.tradeBitcoinDifficultyAsA}
           </p>
 
-          <a className="landing-copy-link" href="/for/institutions">{copy.seeHow}</a>
+          <a className="landing-copy-link" href="/for/institutions" hrefLang="en">{copy.seeHow}</a>
 
           <div className="audience-art-control">
 
@@ -532,7 +298,7 @@ function Audience({ copy }: { copy: LandingCopy }) {
             {copy.hedgeRisingDifficultyOrTrade}
           </p>
 
-          <a className="landing-copy-link" href="/for/miners">{copy.seeHow}</a>
+          <a className="landing-copy-link" href="/for/miners" hrefLang="en">{copy.seeHow}</a>
 
           <button
             className="audience-art-control"

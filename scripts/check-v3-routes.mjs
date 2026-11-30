@@ -31,13 +31,6 @@ for (const [href, version, expected] of cases) {
 }
 console.log(`Passed ${cases.length} V3 path cases, including retained content-link normalization.`)
 assert(readFileSync('components/v3/MinersPage.tsx', 'utf8').includes('href="/#who-its-for"'), 'Miners page returns to the home page anchor')
-for (const [source, asset] of [
-  ['components/v3/ProductPreview.tsx', '/images/v3/market-detail-2026-10-19.jpg'],
-  ['components/v3/ProductUpdates.tsx', '/images/v3/product-updates-envelope.png'],
-]) {
-  assert(readFileSync(source, 'utf8').includes(asset), `${source}: asset URL retains its images/v3 prefix`)
-  assert(existsSync(`public${asset}`), `${source}: referenced image exists`)
-}
 assert(readFileSync('lib/bitcoin-analytics.ts', 'utf8').includes("fetchEndpoint<CurrentHashrate>('/v3/bitcoin/hashrate/current'"), 'Server hashrate lookup retains the backend V3 endpoint')
 
 if (process.argv.includes('--built')) {

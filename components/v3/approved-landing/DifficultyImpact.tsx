@@ -44,7 +44,7 @@ function ImpactLayout({ children, copy }: { children: ReactNode; copy: LandingCo
         <p className="landing-impact-intro">
           {copy.atTheSameMinerHashrate}
         </p>
-        <a className="landing-impact-link" href="/tools/difficulty-exposure">
+        <a className="landing-impact-link" href="/tools/difficulty-exposure" hrefLang="en">
           {copy.openTheFullDifficultyCalculator}
           <ArrowRight aria-hidden="true" />
         </a>

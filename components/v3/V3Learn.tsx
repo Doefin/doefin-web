@@ -2,11 +2,13 @@ import Link from '@/components/routing/SiteLink'
 import { Container } from '@/components/layout/Container'
 import { seo } from '@/lib/seo'
 import { Arrow } from './Arrow'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
 export const metadata = seo({ title: 'Learn Bitcoin mining economics', description: 'Understand difficulty, reproduce a BTC production example and test the assumptions with your own inputs.', path: '/learn' })
 
 export default function V3Learn() {
   return <Container className="py-12 sm:py-16">
+    <BreadcrumbData items={[{ name: 'Learn', href: '/learn' }]} />
     <p className="text-xs font-semibold uppercase tracking-wider text-highlight">Learn</p>
     <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">Understand the method.<br />Reproduce the result.</h1>
     <p className="mt-5 max-w-2xl text-lg leading-relaxed text-subtle">Learn how difficulty affects expected BTC production, work through the arithmetic, then compare your own assumptions. These educational examples describe production, not trading returns.</p>

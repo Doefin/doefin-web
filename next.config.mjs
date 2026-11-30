@@ -56,6 +56,37 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // The old trading-app docs (doefin-frontend app/docs) map to their pages here.
+      ...Object.entries({
+        'understanding-markets/how-markets-work': '/docs/overview',
+        'understanding-markets/bitcoin-difficulty': '/docs/bitcoin-mining-difficulty',
+        'getting-started/connecting-wallet': '/docs/connecting-a-wallet',
+        'getting-started/getting-collateral': '/docs/getting-collateral',
+        'getting-started/split-and-merge-basics': '/docs/managing-positions',
+        'trading-mechanics/your-first-trade': '/docs/your-first-trade',
+        'trading-mechanics/prices-and-probability': '/docs/prices-and-probability',
+        'trading-mechanics/split-and-merge': '/docs/managing-positions',
+        'trading/market-vs-limit-orders': '/docs/market-vs-limit-orders',
+        'trading/order-management': '/docs/order-management',
+        'portfolio/managing-positions': '/docs/managing-positions',
+        'portfolio/redeeming-positions': '/docs/redeeming-positions',
+        'advanced/collateral-tokens': '/docs/collateral-tokens',
+        'advanced/cross-collateral-trading': '/docs/collateral-tokens',
+        'technical/smart-contracts': '/docs/smart-contracts',
+        'technical/conditional-token-framework': '/docs/smart-contracts',
+      }).map(([old, destination]) => ({ source: `/docs/${old}`, destination, permanent: true })),
+      // The legal pages moved here from the app. Amplify's own forwarding rules for these
+      // paths (cloudformation-templates, AmplifyStack.yml) run first; remove them to let these apply.
+      { source: '/terms-of-use', destination: '/terms', permanent: true },
+      { source: '/privacy-policy', destination: '/privacy', permanent: true },
+      // Language homepages use their language codes (lib/languages.ts).
+      { source: '/spn', destination: '/es', permanent: true },
+      { source: '/por', destination: '/pt-br', permanent: true },
+      { source: '/chin', destination: '/zh-hans', permanent: true },
+      // No newsletter yet: its demo page is gone, and research holds what it would send.
+      { source: '/newsletter', destination: '/research', permanent: false },
+      // The accuracy demo used made-up records; the forecast-evaluation guide covers the method.
+      { source: '/data/scoreboard', destination: '/research/evaluating-a-forecast', permanent: false },
       // English lives at the root; /en was a copy of the homepage.
       { source: '/en', destination: '/', permanent: true },
       { source: '/en/', destination: '/', permanent: true },

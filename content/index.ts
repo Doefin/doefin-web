@@ -72,3 +72,6 @@ export { v3AboutSections, v3ContentReviewedAt } from './v3-research'
 export { illustrativeComparison, summarizeIllustrativeProvider } from './v3-forecast-comparison'
 export { allV3Editorial, getV3Editorial, allV3EditorialTags, allV3EditorialTopics, allV3Topics, getV3Topic } from './sanity/editorial'
 export type { V3EditorialArticle, EditorialTopic } from './editorial-types'
+
+export { termsOfUse, privacyPolicy } from './legal'
+export type { LegalDocument } from './legal'

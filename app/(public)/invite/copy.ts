@@ -8,6 +8,12 @@ export const inviteCopy = {
       description:
         'Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty. Doefin is for professional investors only.',
     },
+    // A code the API does not know: the tab says so too.
+    invalid: {
+      title: 'This invite link is not valid',
+      description:
+        'Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty. Doefin is for professional investors only.',
+    },
     generic: {
       title: 'You have been invited to Doefin',
       description:
@@ -69,7 +75,7 @@ export const inviteCopy = {
         'Ask whoever shared the link for a new one, or enter the app without an invite.',
         'Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty.',
       ],
-      note: null,
+      note: 'Questions about an invite? Write to info@doefin.com.',
       showTermsLink: false,
     },
     // Lookup unavailable. Says nothing about whether the code is valid; the app checks it.

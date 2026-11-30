@@ -8,7 +8,6 @@
   "How settlement works": "结算方式",
   "Reference and company": "参考资料与公司",
   "Documentation": "文档",
-  "Contract and audit evidence": "合约与审计材料",
   "Risks and limitations": "风险与限制",
   "About Doefin": "关于 Doefin",
   "Start here": "从这里开始",
@@ -30,11 +29,8 @@
   "Mining data": "挖矿数据",
   "Difficulty estimate": "难度估计",
   "Network hashrate": "全网算力",
-  "Forecast evaluation": "预测评估",
   "Difficulty index methodology": "难度指数计算方法",
-  "Research and updates": "研究与更新",
   "Research": "研究",
-  "Newsletter demo": "研究通讯演示",
   "Explore the evidence": "查看研究依据",
   "Bitcoin mining research": "比特币挖矿研究",
   "Read the findings and the methods behind them.": "阅读研究结果及其方法。",
@@ -65,5 +61,8 @@
   "Academy & guides": "学院与指南",
   "Connect": "联系",
   "Contact the team": "联系团队",
-  "Enter app ↗": "进入应用 ↗"
+  "Enter app ↗": "进入应用 ↗",
+  "Diligence": "尽职调查",
+  "Contact": "联系我们",
+  "Rewards terms": "奖励条款"
 }

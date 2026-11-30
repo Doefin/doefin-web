@@ -9,18 +9,21 @@ export const site = {
   appUrl: `${tradingAppOrigin}/markets`,
   tagline: 'Trade and hedge Bitcoin hashrate exposure',
   description:
-    'Doefin provides markets for trading and hedging Bitcoin hashrate exposure. Documentation, calculators and illustrative examples on mining difficulty.',
+    'Doefin provides markets for trading and hedging Bitcoin hashrate exposure. Documentation, calculators and data on Bitcoin mining difficulty.',
   entity: 'Doefin',
-  /** Retained legal-page prototype values; unverified and excluded from shared metadata. */
-  legalName: 'Doefin',
+  legalName: 'Doefin Ltd',
   registeredIn: 'Port Louis, Mauritius',
-  contactEmail: 'matteo@doefin.com',
-  sameAs: [
-    // These become the Organization sameAs. Populate once the accounts exist —
-    // they are how search engines confirm we are a real company.
-    // 'https://www.linkedin.com/company/doefin',
-    // 'https://x.com/doefin',
-  ],
+  addressLocality: 'Port Louis',
+  addressCountry: 'MU',
+  /** Markets on Base mainnet opened in September 2026. */
+  liveSince: '2026-09',
+  chain: 'Base',
+  collateral: 'cbBTC',
+  /** The shared inbox. Every contact link on the site uses it. */
+  contactEmail: 'info@doefin.com',
+  xUrl: 'https://x.com/doefinofficial',
+  // The Organization sameAs. Add LinkedIn and GitHub once those profiles exist.
+  sameAs: ['https://x.com/doefinofficial'],
 } as const
 
 export const nav = [

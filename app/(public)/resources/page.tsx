@@ -6,7 +6,6 @@ import { Arrow } from '@/components/v3/Arrow'
 import { BrandIcon } from '@/components/v3/BrandIcon'
 import { allV3Editorial, allV3Reports, guideDiscovery } from '@/content'
 import { seo } from '@/lib/seo'
-import { site } from '@/lib/site'
 
 export const metadata: Metadata = {
   ...seo({ title: 'Resources: guides, tools and mining glossary', description: 'Find guides, calculators and definitions for Bitcoin mining difficulty. Explore recorded adjustments and clearly labelled exercises with made-up data.', path: '/resources' }),
@@ -56,7 +55,7 @@ export default async function Resources() {
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">Calculators</p>
         <h2 id="resources-tools" className="mt-3 text-balance text-3xl font-bold leading-tight tracking-[-0.03em]">Compare your mining assumptions.</h2>
         <p className="mt-4 text-[15px] leading-relaxed text-subtle">Enter your own assumptions and save the page URL to keep them. Each tool has a guide explaining the inputs and results.</p>
-        <p className="mt-4 text-sm leading-relaxed text-subtle">These simplified models do not forecast difficulty or determine a suitable position. Defaults are illustrative, not live data.</p>
+        <p className="mt-4 text-sm leading-relaxed text-subtle">These simplified models do not forecast difficulty or determine a suitable position. The difficulty calculators start from current network difficulty; other defaults are examples.</p>
         <Link href="/tools" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline">All calculators <Arrow /></Link>
       </div>
       <div className="divide-y divide-white/10 border-y border-white/10">
@@ -125,8 +124,8 @@ export default async function Resources() {
     </section>
 
     <section id="updates" aria-labelledby="resources-contact" className="mt-14 flex scroll-mt-28 flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-7">
-      <div className="max-w-2xl"><h2 id="resources-contact" className="text-xl font-bold">Need a detail you cannot find?</h2><p className="mt-3 text-sm leading-relaxed text-subtle">Ask the team about the product or request the evidence you need to review it.</p><p className="mt-2 text-xs leading-relaxed text-subtle">Try the demo to choose research emails, publication alerts or a report email. It does not send emails or save personal details.</p></div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2"><a href={'mailto:' + site.contactEmail} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline">Contact the team <Arrow diagonal /></a><Link href="/newsletter" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline">Try the research email demo <Arrow /></Link></div>
+      <div className="max-w-2xl"><h2 id="resources-contact" className="text-xl font-bold">Need a detail you cannot find?</h2><p className="mt-3 text-sm leading-relaxed text-subtle">Ask the team about the product or request the evidence you need to review it.</p></div>
+      <div className="flex flex-wrap gap-x-6 gap-y-2"><Link href="/contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline">Contact the team <Arrow /></Link><Link href="/diligence" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline">Read the diligence page <Arrow /></Link></div>
     </section>
   </Container></GuidesPublicationProvider>
 }

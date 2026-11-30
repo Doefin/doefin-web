@@ -3,13 +3,15 @@ import { Button, Eyebrow } from '@/components/ui'
 import { PageIntro, LinkCards, panelClass, headingClass, previewSeo } from '@/components/preview/Primitives'
 import { preview } from '@/lib/preview'
 import { site } from '@/lib/site'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
 export const metadata = previewSeo('A market on Bitcoin difficulty', 'See what decides a Doefin market outcome, when difficulty is observed and how collateral and payouts work.', preview.product)
 
 export default function ProductPreview() {
   return <>
+    <BreadcrumbData items={[{ name: 'Product', href: '/product' }]} />
     <PageIntro section="Product" title="Trade hashrate exposure through difficulty markets."
-      description="Doefin lets professional investors take positions on Bitcoin mining difficulty at a specified block height. Yes wins at or above the difficulty threshold; No wins below it. Hashrate is the economic exposure; difficulty determines the contract outcome.">
+      description="Doefin lets professional investors take positions on Bitcoin mining difficulty at a specified block height. Yes wins above the difficulty threshold; No wins at or below it. Hashrate is the economic exposure; difficulty determines the contract outcome.">
       <div className="flex flex-wrap gap-3"><Button href={preview.settlement}>Understand settlement →</Button><Button href={site.appUrl} external variant="secondary">Enter app ↗</Button></div>
     </PageIntro>
     <Container className="py-12 sm:py-16">
@@ -21,8 +23,8 @@ export default function ProductPreview() {
           {[
             ['What it tracks', 'Bitcoin mining difficulty.'],
             ['Observation block', 'One specified block height. Calendar dates are estimates.'],
-            ['Outcome', 'Yes wins at or above the threshold; No wins below it.'],
-            ['Collateral', 'Positions are fully collateralised. Check your market’s collateral token and payout terms in the app.'],
+            ['Outcome', 'Yes wins above the threshold; No wins at or below it.'],
+            ['Collateral', 'Every Yes and No pair is created by locking collateral in the contract, which pays the winning side. Check your market’s collateral token and payout terms in the app.'],
           ].map(([label, text]) => <div key={label} className="grid gap-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[7rem_1fr]"><dt className="text-sm text-subtle">{label}</dt><dd className="text-sm leading-relaxed">{text}</dd></div>)}
         </dl>
       </section>

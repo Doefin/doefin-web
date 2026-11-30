@@ -2,23 +2,24 @@ import { preview } from '@/lib/preview'
 import { calculateExposure, exposureDefaults } from '@/lib/exposure'
 
 export type PreviewTool = {
-  slug: string; title: string; description: string; use: string; limit: string
+  /** title is the page heading; seoTitle leads with the search term, for the browser tab and results. */
+  slug: string; title: string; seoTitle: string; description: string; use: string; limit: string
   assumptions: string; learning: { href: string; title: string; text: string }
 }
 const tools: PreviewTool[] = [
-  { slug: 'difficulty-exposure', title: 'Put a number on difficulty exposure.',
+  { slug: 'difficulty-exposure', title: 'Put a number on difficulty exposure.', seoTitle: 'Bitcoin mining difficulty calculator',
     description: 'Compare the BTC your fleet could produce across two difficulty scenarios. Start with a sample, then enter your own assumptions.',
     use: 'Estimate how a difficulty change affects production over a fixed period.',
     limit: 'This is not a contract payout or an order size.',
     assumptions: 'The model keeps hashrate, average fees and the 3.125 BTC block subsidy fixed. Each modelled epoch lasts approximately two weeks at the target block interval; actual epochs can differ. Each difficulty scenario applies for the whole period. Uptime and pool fees are excluded.',
     learning: { href: preview.tutorial, title: 'Follow a worked exposure example', text: 'Understand each input and check your result, step by step.' } },
-  { slug: 'hosting-effective-rate', title: 'Compare the cost behind the quote.',
+  { slug: 'hosting-effective-rate', title: 'Compare the cost behind the quote.', seoTitle: 'Hosting cost calculator: effective cost per kWh',
     description: 'Work out what a hosting quote costs once fees, paid downtime and curtailment are counted. Save one quote, then enter another to compare.',
     use: 'Compare hosting offers on the same assumptions.',
     limit: 'A difficulty position does not directly cover energy costs or downtime.',
     assumptions: 'This model assumes you pay for contracted power even during downtime and curtailment. Pool fees are converted into an equivalent cost for comparison. That adjustment is not a charge on your electricity invoice. Check your actual billing terms before using the result.',
     learning: { href: preview.learn, title: 'Choose the right question first', text: 'Understand the difference between operating costs, changes in production and contract settlement.' } },
-  { slug: 'fleet-payback', title: 'Test the assumptions behind payback.',
+  { slug: 'fleet-payback', title: 'Test the assumptions behind payback.', seoTitle: 'Mining payback calculator for Bitcoin fleets',
     description: 'Compare when a fleet could recover its initial outlay under three difficulty-growth paths. Start with a sample, then enter your own assumptions.',
     use: 'Compare simple cash-flow scenarios for the same fleet.',
     limit: 'A payback estimate is not a guaranteed return.',

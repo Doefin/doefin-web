@@ -31,14 +31,14 @@ export const reports: Report[] = [
         label: 'Spread across published estimates',
         asOf: '2026-08-21',
         confidence: 'measured',
-        href: '/data/scoreboard',
+        href: '/research/evaluating-a-forecast',
       },
       {
         value: '0 of 4',
         label: 'Estimators publishing an interval',
         asOf: '2026-08-21',
         confidence: 'measured',
-        href: '/data/scoreboard',
+        href: '/research/evaluating-a-forecast',
       },
     ],
     sources: [

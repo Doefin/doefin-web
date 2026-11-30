@@ -6,12 +6,16 @@ import { PreviewCalculator } from '@/components/preview/PreviewCalculator'
 import { previewSeo, RelatedContent } from '@/components/preview/Primitives'
 import { previewTools, getPreviewTool, examplesFor, guideDiscovery } from '@/content'
 import { preview } from '@/lib/preview'
+import { jsonLd, publisherRef } from '@/lib/seo'
+import { getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
+import { difficultyFreshness } from '@/lib/bitcoin-analytics-contract'
+import { site } from '@/lib/site'
 export const generateStaticParams = () => previewTools().map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const tool = getPreviewTool(slug)
   if (!tool) notFound()
-  return previewSeo(tool.title, tool.description, preview.tools + '/' + slug)
+  return previewSeo(tool.seoTitle, tool.description, preview.tools + '/' + slug)
 }
 
 const tools = [
@@ -25,10 +29,15 @@ export default async function V3ToolPage({ params }: { params: Promise<{ slug: s
   const tool = getPreviewTool(slug)
   if (!tool || !previewTools().some(t => t.slug === slug)) notFound()
   const examples = examplesFor(slug)
-  const {guides,unavailable} = await guideDiscovery()
+  const [{guides,unavailable}, analytics] = await Promise.all([guideDiscovery(), getDifficultyAnalytics()])
+  // Calculators start from current difficulty when the reading is current; otherwise from their stored default.
+  const liveDifficulty = analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current'
+    ? { diffT: Math.round(analytics.data.current_difficulty / 1e10) / 100, block: analytics.data.current_block_height }
+    : undefined
   const guide = guides.find(row=>row.slug===slug)?.guide
   const active = tools.find(t => t.slug === slug)!
   return <GuidesPublicationProvider slugs={unavailable ? null : guides.map(row=>row.slug)}><Container className="pb-14 pt-8 sm:pt-10 [overflow-wrap:anywhere]">
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'WebApplication', name: tool.seoTitle, description: tool.description, url: `${site.url}/tools/${slug}`, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: publisherRef })} />
     <div className="mb-6 text-xs text-subtle">
       <Link href="/tools" className="py-1 hover:text-highlight">Tools <span aria-hidden> / </span><span className="text-body">Mining analysis</span></Link>
     </div>
@@ -46,7 +55,7 @@ export default async function V3ToolPage({ params }: { params: Promise<{ slug: s
       <p className="max-w-xl"><strong className="font-semibold text-body">{tool.use}</strong><br />{tool.limit}</p>
       <p className="sm:max-w-xs">The default inputs are examples from <time dateTime="2026-09-17">17 September 2026</time>. Type a value and press Enter, or drag a slider. Your inputs are saved in the page URL.</p>
     </div>
-    <PreviewCalculator slug={slug} />
+    <PreviewCalculator slug={slug} liveDifficulty={liveDifficulty} />
     <details className="mt-7 rounded-panel border border-white/10 bg-surface/40 p-5">
       <summary className="cursor-pointer text-sm font-bold">Assumptions and limits</summary>
       <p className="mt-4 max-w-3xl text-sm leading-[1.75] text-subtle">{tool.assumptions}</p>
