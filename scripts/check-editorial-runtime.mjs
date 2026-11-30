@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
+import { fixtureBuild } from './lib/fixture-build.mjs'
 import { editorialFixture } from './lib/editorial-fixture.mjs'
 const port = Number(process.argv.find(arg => arg.startsWith('--port='))?.slice(7) ?? 3051)
 assert(Number.isInteger(port) && port > 1024 && port < 65536)
@@ -11,9 +12,10 @@ await mkdir('work', {recursive:true})
 const original=editorialFixture();let fixture=structuredClone(original)
 const save=()=>writeFile(file,JSON.stringify(fixture))
 await save()
-const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)],{env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:file},stdio:['ignore','pipe','pipe']})
+const build = await fixtureBuild(port)
+const server=spawn(process.execPath, [build.next,'start','--hostname','127.0.0.1','--port',String(port)],{cwd:build.dir,env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:file},stdio:['ignore','pipe','pipe']})
 let output='';server.stdout.on('data',b=>{output+=b});server.stderr.on('data',b=>{output+=b})
-const get=async(path,status=200)=>{const response=await fetch(base+path,{headers:{'user-agent':'Googlebot'}});assert.equal(response.status,status,path);return response.text()}
+const get=async(path,status=200)=>{const response=await fetch(base+path,{headers:{'user-agent':'Googlebot',...build.fresh}});assert.equal(response.status,status,path);return response.text()}
 const jsonld=html=>[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]))
 try {
   for(let attempt=0;;attempt++){try{await fetch(base+'/robots.txt');break}catch{if(attempt>40||server.exitCode!==null)throw new Error(output);await new Promise(r=>setTimeout(r,250))}}

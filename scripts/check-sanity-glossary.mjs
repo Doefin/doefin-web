@@ -36,7 +36,8 @@ try {
   assert.equal((await allGlossary()).length, 19)
   assert.equal(calls[0].url.hostname, 'yzvr33lo.api.sanity.io')
   assert.equal(calls[0].url.searchParams.get('perspective'), 'published')
-  assert.equal(calls[0].options.cache, 'no-store')
+  assert.equal(calls[0].options.cache, undefined, 'Published reads use the tagged cache')
+  assert.deepEqual(calls[0].options.next, { revalidate: 300, tags: ['sanity'] })
   assert(!calls[0].options.headers.Authorization, 'Public requests never send a token')
   assert.equal(await getGlossary('does-not-exist'), undefined)
   reply = [...rows, extra]

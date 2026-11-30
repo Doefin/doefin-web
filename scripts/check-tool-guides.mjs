@@ -80,7 +80,7 @@ try{
  globalThis.fetch=async(input,init)=>{requests.push({url:new URL(input),init});return new Response(JSON.stringify({result:publicRows}),{status:200})}
  assert.equal((await adapter.allGuides()).length,3);assert.equal((await adapter.guideFor('hosting-effective-rate')).article.title,toolGuidesSeed[0].guide.article.title)
  assert.equal(await adapter.guideFor('not-published'),undefined)
- for(const request of requests){assert.equal(request.url.hostname,'yzvr33lo.api.sanity.io');assert.equal(request.url.searchParams.get('perspective'),'published');assert.equal(request.init.cache,'no-store');assert(request.init.signal);assert(!request.init.headers?.Authorization)}
+ for(const request of requests){assert.equal(request.url.hostname,'yzvr33lo.api.sanity.io');assert.equal(request.url.searchParams.get('perspective'),'published');assert.equal(request.init.cache,undefined);assert.deepEqual(request.init.next,{revalidate:300,tags:['sanity']});assert(request.init.signal);assert(!request.init.headers?.Authorization)}
  globalThis.fetch=async()=>new Response('Unavailable',{status:503})
  await assert.rejects(adapter.allGuides(),/unavailable/);assert.equal(await adapter.guidesNavigation(),null);assert.deepEqual(await adapter.guideDiscovery(),{guides:[],unavailable:true})
 }finally{globalThis.fetch=realFetch}

@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { normalizePublicSnapshot } from '@/lib/public-markets'
 
 /** Fixed public GET endpoints: caller-controlled upstream URLs are never accepted. */
@@ -10,10 +11,20 @@ async function read(path: string): Promise<unknown> {
   if (!response.ok) throw new PublicMarketDataUnavailable(response.status)
   return response.json()
 }
-export async function getPublicMarketSnapshot() {
+async function readSnapshot() {
   const [analytics, markets, fees] = await Promise.all([
     read('/api/analytics'), read('/api/markets?status=Active'),
     read('/api/backend/v3/bitcoin/fees/average').catch(() => null),
   ])
   return normalizePublicSnapshot(analytics, markets, fees)
+}
+
+// Pages that render the snapshot (homepages, /for/*) stay cacheable: one read a minute,
+// stored with the time it was read, so `fetchedAt` stays true. A failed read throws and
+// is not stored.
+const cachedSnapshot = unstable_cache(readSnapshot, ['public-market-snapshot'], { revalidate: 60 })
+
+/** `fresh` skips the cache; the refresh endpoint behind the pages' Refresh button uses it. */
+export function getPublicMarketSnapshot({ fresh = false }: { fresh?: boolean } = {}) {
+  return fresh ? readSnapshot() : cachedSnapshot()
 }

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
+import { fixtureBuild } from './lib/fixture-build.mjs'
 import { seed, idFor } from './lib/glossary-migration.mjs'
 const port = Number(process.argv.find(a => a.startsWith('--port='))?.slice(7) ?? 3041)
 assert(Number.isInteger(port) && port > 1024 && port < 65536)
@@ -16,8 +17,9 @@ const rows = seed.map(t => ({_id:idFor(t.slug),...t,updatedAt:reviewDate}))
 const hostile = '</script><script>globalThis.__glossaryXssProbe=true</script>'
 rows[0] = {...rows[0],term:hostile,shortDef:hostile,faq:[{q:hostile,a:hostile}]}
 await writeFile(fixture,JSON.stringify(rows))
-const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
-  env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:fixture},stdio:['ignore','pipe','pipe'],
+const build = await fixtureBuild(port)
+const server = spawn(process.execPath, [build.next, 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
+  cwd:build.dir,env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:fixture},stdio:['ignore','pipe','pipe'],
 })
 let output=''
 server.stdout.on('data',x=>{output+=x});server.stderr.on('data',x=>{output+=x})
@@ -29,7 +31,7 @@ try {
     }
   }
   for(const path of ['/glossary',`/glossary/${rows[0].slug}`]) {
-    const response=await fetch(base+path,{headers:{'user-agent':'Googlebot'}})
+    const response=await fetch(base+path,{headers:{'user-agent':'Googlebot',...build.fresh}})
     assert.equal(response.status,200,path)
     const html=await response.text()
     const json=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]))

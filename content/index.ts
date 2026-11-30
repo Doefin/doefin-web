@@ -64,6 +64,7 @@ export { previewTools, getPreviewTool, getExposureTutorial, getForecastReport } 
 export type { PreviewTool, EvidenceRow } from './preview'
 
 export { allV3Docs, getV3Doc, docsNavigation } from './sanity/docs'
+export { sanityCacheTag } from './sanity/config'
 export { v3DocGroups } from './docs-contract'
 export type { V3Doc } from './docs-types'
 export { allV3Reports, getV3Report, getV3Methodology } from './sanity/research'

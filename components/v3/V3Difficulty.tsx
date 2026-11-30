@@ -5,7 +5,6 @@ import { getLandingHistory } from '@/lib/server/landing-history'
 import { DifficultyReadingPanel } from './data-reading'
 import { DataDetail, DataNext, DataSection, DataSeries, dataCopy } from './DataDetail'
 
-export const dynamic = 'force-dynamic'
 
 const signedPercent = (ratio: number) => `${ratio < 0 ? '−' : '+'}${Math.abs(ratio * 100).toFixed(2)}%`
 const utc = (seconds: number) => new Date(seconds * 1000).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })

@@ -53,7 +53,7 @@ globalThis.fetch = async (input, init) => { url = new URL(input); options=init; 
 const adapter = loadTypescript('content/sanity/editorial.ts', {'server-only':{}, react:{cache:fn=>fn}, './config':config,'./editorial-parse':parser})
 try {
   assert.equal((await adapter.allV3Editorial('blog')).length,2)
-  assert.equal(url.searchParams.get('perspective'),'published'); assert.equal(options.cache,'no-store'); assert(!options.headers)
+  assert.equal(url.searchParams.get('perspective'),'published'); assert.equal(options.cache,undefined); assert.deepEqual(options.next,{revalidate:300,tags:['sanity']}); assert(!options.headers)
   assert.equal(await adapter.getV3Editorial('academy','missing'),undefined)
   assert.equal(await adapter.getV3Topic('unknown'),undefined)
   const extra={...fixture.articles[0],_id:'new-article',slug:'future-slug',sortOrder:1000}

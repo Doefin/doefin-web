@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdir,writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { spawn } from 'node:child_process'
+import { fixtureBuild } from './lib/fixture-build.mjs'
 import { editorialFixture } from './lib/editorial-fixture.mjs'
 const port=Number(process.argv.find(a=>a.startsWith('--port='))?.slice(7)??3061)
 assert(Number.isInteger(port)&&port>1024&&port<65536)
@@ -11,9 +12,10 @@ await mkdir('work',{recursive:true})
 const file=resolve(`work/docs-runtime-${port}.json`),base=`http://127.0.0.1:${port}`,original=editorialFixture()
 let fixture=structuredClone(original),output=''
 const save=()=>writeFile(file,JSON.stringify(fixture));await save()
-const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)],{env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:file},stdio:['ignore','pipe','pipe']})
+const build = await fixtureBuild(port)
+const server=spawn(process.execPath, [build.next,'start','--hostname','127.0.0.1','--port',String(port)],{cwd:build.dir,env:{...process.env,NODE_OPTIONS:`--require=${resolve('scripts/lib/mock-sanity.cjs')}`,DOEFIN_GLOSSARY_TEST_FIXTURE:file},stdio:['ignore','pipe','pipe']})
 server.stdout.on('data',b=>{output+=b});server.stderr.on('data',b=>{output+=b})
-const get=async(path,status=200)=>{const response=await fetch(base+path,{headers:{'user-agent':'Googlebot'}});assert.equal(response.status,status,path);return response.text()}
+const get=async(path,status=200)=>{const response=await fetch(base+path,{headers:{'user-agent':'Googlebot',...build.fresh}});assert.equal(response.status,status,path);return response.text()}
 const dom=html=>html.replace(/<script[\s\S]*?<\/script>/g,'')
 const schemas=html=>[...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]))
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;')

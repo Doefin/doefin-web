@@ -11,7 +11,6 @@ import styles from './data-reading.module.css'
 import { ResearchArchiveSummary } from './ResearchArchiveSummary'
 
 export const metadata = seo({ title: 'Bitcoin mining data, explained', description: 'Read current Bitcoin difficulty, the next adjustment estimate, network hashrate and the last eight difficulty adjustments, each with its source and block.', path: '/data' })
-export const dynamic = 'force-dynamic'
 
 export default async function V3DataIndex() {
   const [difficultyResult, hashrateResult, history] = await Promise.all([getDifficultyAnalytics(), getCurrentHashrate(), getLandingHistory()])

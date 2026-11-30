@@ -1,6 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
-import { sanityApiVersion, sanityDataset, sanityProjectId } from './config'
+import { sanityApiVersion, sanityDataset, sanityProjectId, sanityFetchCache } from './config'
 import { parseResearch } from './research-parse'
 
 export const researchQuery = `{
@@ -10,7 +10,7 @@ export const researchQuery = `{
 export const researchSnapshot = cache(async () => {
   const url = new URL(`https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`)
   url.searchParams.set('query', researchQuery); url.searchParams.set('perspective', 'published')
-  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) })
+  const response = await fetch(url, { ...sanityFetchCache, signal: AbortSignal.timeout(10000) })
   if (!response.ok) throw new Error(`Sanity research content unavailable (${response.status})`)
   return parseResearch((await response.json()).result)
 })

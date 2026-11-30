@@ -3,6 +3,10 @@ import { apiBaseUrl } from '@/lib/environment'
 import { apiFailure, parseCurrentHashrate, parseDifficultyAnalytics, type BackendData, type CurrentHashrate, type DifficultyAnalytics } from './bitcoin-analytics-contract'
 
 const apiBase = apiBaseUrl
+// Difficulty and hashrate move with each block, about every ten minutes. Five minutes
+// keeps them current while CloudFront serves the pages. Only HTTP 200 responses are
+// cached, so a failed read is retried on the next request.
+const LIVE_DATA_REVALIDATE_SECONDS = 300
 async function fetchEndpoint<T>(path: string, parse: (value: unknown) => T | null): Promise<BackendData<T>> {
   const receivedAt = new Date().toISOString()
   let url: URL
@@ -13,7 +17,7 @@ async function fetchEndpoint<T>(path: string, parse: (value: unknown) => T | nul
     return { status: 'unavailable', httpStatus: null, receivedAt, detail: 'API base URL is invalid' }
   }
   try {
-    const response = await fetch(url, { cache: 'no-store', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
+    const response = await fetch(url, { next: { revalidate: LIVE_DATA_REVALIDATE_SECONDS }, headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
     let body: unknown
     try { body = await response.json() } catch { body = null }
     const respondedAt = new Date().toISOString()

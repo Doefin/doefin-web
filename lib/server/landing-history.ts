@@ -22,7 +22,6 @@ async function getBoundary(origin: string, height: number, signal: AbortSignal) 
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ query_type: 'number', query_data: { identifier: height } }),
-    cache: 'no-store',
     signal,
   })
   if (!response.ok) throw new Error('History request failed')
