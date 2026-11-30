@@ -15,9 +15,7 @@ export const publicMetadata: Metadata = {
   ...documentMetadata,
   title: { default: `${site.tagline} | ${site.name}`, template: `%s | ${site.name}` },
   description: site.description,
-  alternates: { canonical: '/' },
   openGraph: { siteName: site.name, type: 'website', locale: 'en_GB' },
-  robots: { index: false, follow: false },
   icons: { icon: '/images/favicon.png', shortcut: '/favicon.ico' },
 }
 

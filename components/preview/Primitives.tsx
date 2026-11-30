@@ -5,10 +5,7 @@ import { Eyebrow } from '@/components/ui'
 import { seo } from '@/lib/seo'
 import { preview } from '@/lib/preview'
 
-export const previewSeo = (title: string, description: string, path: string) => ({
-  ...seo({ title, description, path }),
-  robots: { index: false, follow: false },
-})
+export const previewSeo = (title: string, description: string, path: string) => seo({ title, description, path })
 
 export const panelClass = 'rounded-panel border border-white/10 bg-surface/60 p-6 sm:p-8'
 export const headingClass = 'text-balance text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl'

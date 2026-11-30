@@ -25,7 +25,6 @@ try {
 
 const PAGES = [
   ['/', 'Home', 'en-GB'],
-  ['/en', 'English homepage', 'en-GB'],
   ['/spn', 'Spanish homepage', 'es'],
   ['/por', 'Portuguese homepage', 'pt-BR'],
   ['/chin', 'Chinese homepage', 'zh-Hans'],

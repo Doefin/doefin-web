@@ -24,7 +24,6 @@ export async function homeMetadata(language: Language): Promise<Metadata> {
     ...metadata,
     alternates: { ...metadata.alternates, languages: homeAlternates },
     openGraph: { ...metadata.openGraph, locale: languages[language].openGraph },
-    robots: { index: false, follow: false },
   }
 }
 

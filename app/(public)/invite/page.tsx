@@ -79,8 +79,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const meta = partner ? inviteCopy.meta.partner : inviteCopy.meta.generic
   return {
     ...seo({ title: fill(meta.title, { partner }), description: meta.description, path: '/invite', absoluteTitle: true }),
-    // A personal link: never indexed.
-    robots: { index: false, follow: false },
   }
 }
 

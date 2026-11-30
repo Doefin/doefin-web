@@ -9,7 +9,9 @@ async function load(path) {
 }
 const policy = await load('lib/v3-publication.ts')
 const glossary = await load('content/glossary.ts')
-assert.equal(policy.publicationMode, 'preview', 'Publication cutover must remain inactive')
+const indexing = await load('lib/indexing.ts')
+assert.equal(indexing.indexingEnabled, process.env.NEXT_PUBLIC_SITE_INDEXING === 'on', 'Indexing follows NEXT_PUBLIC_SITE_INDEXING only')
+assert(indexing.unindexedPaths.includes('/invite'), 'Invite links are never indexed')
 assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 'Tools', 'Data & research', 'Learn'])
 for (const path of ['/research', '/research/example', '/data/scoreboard', '/methodology/difficulty-index', '/learn', '/learn/difficulty-exposure', '/academy/guides/hosting-effective-rate', '/blog/tag/uncertainty', '/glossary/hashrate', '/glossary/?ref=a#b', '/newsletter', '/newsletter?ref=research#sample-issue']) {
   assert(policy.isCommentaryPath(path), path)
@@ -55,4 +57,4 @@ assert(!tutorialRelated.includes('useSiteVersion'), 'The selected V3 tutorial mu
 assert(tutorialRelated.includes("href: '/docs/how-settlement-works'"), 'Tutorial must point to neutral settlement documentation')
 assert(tutorialRelated.includes('action={action}'), 'Tutorial calculator actions must retain their supplied props')
 assert(!tutorialRelated.includes('/product/settlement'), 'The V3 next-reading override must not promote the product route')
-console.log('V3 publication contracts passed: commentary/product routes, four-job discovery, inactive cutover, empty promotion layer, and 19 short glossary definitions.')
+console.log('V3 publication contracts passed: commentary/product routes, four-job discovery, indexing switch, empty promotion layer, and 19 short glossary definitions.')

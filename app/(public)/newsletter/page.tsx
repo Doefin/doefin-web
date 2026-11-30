@@ -6,7 +6,7 @@ import { NewsletterForm } from '@/components/v3/NewsletterForm'
 import { researchCapture, researchSummary } from '@/lib/research-data'
 import { dateLong } from '@/lib/format'
 
-export const metadata: Metadata = { ...seo({ title: 'Read a sample research email', description: 'Read an example research email and try the email preferences demo. Reports and datasets are public; this demo does not create a subscription.', path: '/newsletter' }), robots: { index: false, follow: false } }
+export const metadata: Metadata = { ...seo({ title: 'Read a sample research email', description: 'Read an example research email and try the email preferences demo. Reports and datasets are public; this demo does not create a subscription.', path: '/newsletter' }) }
 
 export default function Newsletter() {
   return <Container className="py-12 sm:py-16">
