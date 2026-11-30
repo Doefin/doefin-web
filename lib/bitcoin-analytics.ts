@@ -1,7 +1,8 @@
 import 'server-only'
+import { apiBaseUrl } from '@/lib/environment'
 import { apiFailure, parseCurrentHashrate, parseDifficultyAnalytics, type BackendData, type CurrentHashrate, type DifficultyAnalytics } from './bitcoin-analytics-contract'
 
-const apiBase = () => (process.env.DOFIN_API_BASE_URL || 'https://api.doefin.com').replace(/\/+$/, '')
+const apiBase = apiBaseUrl
 async function fetchEndpoint<T>(path: string, parse: (value: unknown) => T | null): Promise<BackendData<T>> {
   const receivedAt = new Date().toISOString()
   let url: URL

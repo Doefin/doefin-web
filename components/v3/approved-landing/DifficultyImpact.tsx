@@ -65,11 +65,13 @@ export function DifficultyImpactLoading({ copy }: { copy: LandingCopy }) {
   )
 }
 
-export function DifficultyImpact({ initialResult, initialNow, copy, language }: {
+export function DifficultyImpact({ initialResult, initialNow, copy, language, sourceUrl }: {
   copy: LandingCopy
   language: Language
   initialResult: DifficultyImpactResult
   initialNow: number
+  /** The API this deployment reads, passed from the server. */
+  sourceUrl: string
 }) {
   const locale = languages[language].tag
   const [change, setChange] = useState(0)
@@ -247,7 +249,7 @@ export function DifficultyImpact({ initialResult, initialNow, copy, language }: 
 
       <div className="landing-impact-footer">
         <div className="landing-impact-source">
-          <p>{copy.source}{' '}<a href="https://api.doefin.com/v1/block/analytics" target="_blank" rel="noreferrer">{copy.doefinApi}</a>{' '}{copy.block2}{' '}{snapshot.blockHeight.toLocaleString(locale)}</p>
+          <p>{copy.source}{' '}<a href={sourceUrl} target="_blank" rel="noreferrer">{copy.doefinApi}</a>{' '}{copy.block2}{' '}{snapshot.blockHeight.toLocaleString(locale)}</p>
           <p>{copy.retrieved}{' '}<time dateTime={snapshot.receivedAt}>{retrievedLabel(snapshot.receivedAt, locale)}</time></p>
         </div>
         <details className="landing-impact-details">
