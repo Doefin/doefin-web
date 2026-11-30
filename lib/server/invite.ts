@@ -1,4 +1,5 @@
 import 'server-only'
+import { apiBaseUrl } from '@/lib/environment'
 import { cache } from 'react'
 
 /**
@@ -51,7 +52,7 @@ const formatBonus = (value: unknown): string | null => {
   return amounts.length ? amounts.map(formatTokenAmount).join(' or ') : null
 }
 
-const apiBase = () => (process.env.DOFIN_API_BASE_URL || 'https://api.doefin.com').replace(/\/+$/, '')
+const apiBase = apiBaseUrl
 
 /**
  * The public `GET /v3/rewards/codes/{code}`: the affiliate's name (null for a personal

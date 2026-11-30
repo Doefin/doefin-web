@@ -47,12 +47,12 @@
     "@phosphor-icons/react": "2.1.10",
     "@sanity/client": "8.11.0",
     "@sanity/ui": "4.4.10",
-    "next": "^16.3.3",
+    "next": "^16.4.6",
     "next-sanity": "13.4.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sanity": "6.20.0",
-    "styled-components": "6.1.19"
+    "styled-components": "6.7.0"
   },
   "devDependencies": {
     "@types/node": "^22",

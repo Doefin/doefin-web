@@ -1,4 +1,5 @@
 import 'server-only'
+import { apiBaseUrl } from '@/lib/environment'
 
 import { unstable_cache } from 'next/cache'
 import { getDifficultyImpactSnapshot } from './difficulty-impact'
@@ -64,7 +65,7 @@ export async function getLandingHistory() {
     // Wait for six blocks before adding a newly observed adjustment.
     const latestBoundary = Math.floor((tip.snapshot.blockHeight - 6) / BLOCKS_PER_EPOCH) * BLOCKS_PER_EPOCH
     if (latestBoundary < ADJUSTMENTS * BLOCKS_PER_EPOCH) return null
-    const origin = process.env.DOFIN_API_BASE_URL || 'https://api.doefin.com'
+    const origin = apiBaseUrl()
     return await readHistory(origin, latestBoundary)
   } catch {
     return null

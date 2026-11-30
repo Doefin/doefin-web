@@ -1,6 +1,7 @@
 import { draftMode } from 'next/headers'
-import { NextRequest, NextResponse } from 'next/server'
-export async function GET(request: NextRequest) {
+// A relative Location keeps the visitor on the host they used. Behind Amplify,
+// request.url carries the server's internal address (https://localhost:3000).
+export async function GET() {
   ;(await draftMode()).disable()
-  return NextResponse.redirect(new URL('/glossary', request.url), { headers: { 'Cache-Control': 'no-store' } })
+  return new Response(null, { status: 307, headers: { Location: '/glossary', 'Cache-Control': 'no-store' } })
 }
