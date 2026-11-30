@@ -24,7 +24,7 @@ export const v3SocialImage = {
   url: `${site.url}/social-image`,
   width: 1200,
   height: 630,
-  alt: 'Doefin. Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty. Educational prototype with illustrative examples.',
+  alt: 'Doefin. Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty.',
 } as const
 
 /**

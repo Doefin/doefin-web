@@ -8,13 +8,14 @@ import { MarketReviewButton } from './MarketReviewButton'
 import { Arrow } from './Arrow'
 import { CollateralSelect, OutcomeChip, TokenChip } from './AudienceControls'
 import styles from './audience.module.css'
+import type { PublicMarketSnapshot } from '@/lib/public-markets'
 
 const integer = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 })
 const difficulty = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 4 })
 const price = (value: string) => Number(value) > 0 && Number(value) < 0.000001 ? '<0.000001' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 6 })
 
-export function InstitutionsExplorer() {
-  const { snapshot, loading, error, stale, refresh } = usePublicMarkets()
+export function InstitutionsExplorer({ initialSnapshot = null }: { initialSnapshot?: PublicMarketSnapshot | null }) {
+  const { snapshot, loading, error, stale, refresh } = usePublicMarkets(initialSnapshot)
   const [currency, setCurrency] = useState('all')
   const [selection, setSelection] = useState<PublicMarket | null>(null)
   const [side, setSide] = useState<'yes' | 'no'>('yes')
@@ -55,9 +56,9 @@ export function InstitutionsExplorer() {
       <article className={styles.inspector} ref={inspector} aria-labelledby="contract-inspector-title">
         {!selected ? <div className={styles.inspectorEmpty}><p className={styles.eyebrow}>Contract inspector</p><h3 id="contract-inspector-title">{selection ? 'This contract is no longer available.' : 'Choose a contract to inspect.'}</h3><p>{selection ? `Your ${selection.currency} / block ${integer(selection.targetBlock)} / ${difficulty(selection.difficultyTrillions)}T selection is missing from the current snapshot. Choose an available contract to continue.` : 'Select an available contract to compare the Yes and No outcomes and see its settlement block.'}</p></div> : <>
           <div className={styles.inspectorHeading}><span className={styles.eyebrow}>Contract inspector</span><span className={styles.collateral}><TokenChip currency={selected.currency} /> collateral</span></div>
-          <h3 id="contract-inspector-title">Will difficulty be at or above <strong>{difficulty(selected.difficultyTrillions)}T</strong> at block <strong>{integer(selected.targetBlock)}</strong>?</h3>
+          <h3 id="contract-inspector-title">Will difficulty be above <strong>{difficulty(selected.difficultyTrillions)}T</strong> at block <strong>{integer(selected.targetBlock)}</strong>?</h3>
           <dl className={styles.contractFacts}><div><dt>Observation block</dt><dd>{integer(selected.targetBlock)}</dd></div><div><dt>Settlement block</dt><dd>{integer(selected.settlementBlock)}</dd></div></dl>
-          <fieldset className={styles.outcomes}><legend>Choose the outcome to review</legend>{(['yes', 'no'] as const).map(outcome => <label key={outcome} className={side === outcome ? styles.outcomeSelected : styles.outcome}><input type="radio" name="desk-outcome" value={outcome} checked={side === outcome} onChange={() => setSide(outcome)} /><span className={styles.outcomeTop}><OutcomeChip side={outcome} /> <strong>{price(outcome === 'yes' ? selected.yesPrice : selected.noPrice)}</strong></span><span>{outcome === 'yes' ? `At or above ${difficulty(selected.difficultyTrillions)}T` : `Below ${difficulty(selected.difficultyTrillions)}T`}</span></label>)}</fieldset>
+          <fieldset className={styles.outcomes}><legend>Choose the outcome to review</legend>{(['yes', 'no'] as const).map(outcome => <label key={outcome} className={side === outcome ? styles.outcomeSelected : styles.outcome}><input type="radio" name="desk-outcome" value={outcome} checked={side === outcome} onChange={() => setSide(outcome)} /><span className={styles.outcomeTop}><OutcomeChip side={outcome} /> <strong>{price(outcome === 'yes' ? selected.yesPrice : selected.noPrice)}</strong></span><span>{outcome === 'yes' ? `Above ${difficulty(selected.difficultyTrillions)}T` : `At or below ${difficulty(selected.difficultyTrillions)}T`}</span></label>)}</fieldset>
           <p className={styles.priceNote}>Prices show the cost in {selected.currency} per unit of winning payout. They are indicative, not forecasts or quotes for your order size. Fees and available orders affect execution.</p>
           <div className={styles.handoff}><MarketReviewButton market={selected} side={side} disabled={stale || loading || !!error} className={styles.reviewButton}>Review the {side === 'yes' ? 'Yes' : 'No'} side in the app</MarketReviewButton><p>{stale || error ? 'Refresh this snapshot before opening the market.' : 'We check that this contract is still available before opening it. Enter your amount and review execution in the app.'}</p></div>
           <details className={styles.mechanics}><summary>What determines the payout? <span aria-hidden="true">+</span></summary><p>The outcome compares Bitcoin network difficulty with the threshold at the observation block. Each winning share has a fixed payout, however far difficulty moves beyond the threshold. Your profit or loss also depends on the position cost and fees.</p><Link href="/docs/how-settlement-works" className={styles.textLink}>Read settlement mechanics <Arrow /></Link></details>

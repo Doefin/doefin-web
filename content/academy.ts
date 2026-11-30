@@ -91,7 +91,7 @@ export const academy: AcademyPost[] = [
     glossaryTerms: ['confidence-interval', 'calibration', 'difficulty-adjustment'],
     keyFigures: [
       { value: '2-3x', label: 'How far Poisson bands understate error', asOf: '2026-08-18', confidence: 'measured', href: '/methodology/difficulty-index' },
-      { value: '95%', label: 'Band a calibrated forecaster must hit', asOf: '2026-08-18', confidence: 'measured', href: '/data/scoreboard' },
+      { value: '95%', label: 'Band a calibrated forecaster must hit', asOf: '2026-08-18', confidence: 'measured', href: '/research/evaluating-a-forecast' },
     ],
     faq: [
       {

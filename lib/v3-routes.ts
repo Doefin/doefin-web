@@ -18,15 +18,16 @@ import * as Report from '@/components/v3/V3ReportPage'
 import * as Data from '@/components/v3/V3DataIndex'
 import * as Difficulty from '@/components/v3/V3Difficulty'
 import * as Hashrate from '@/components/v3/V3Hashrate'
-import * as Scoreboard from '@/components/v3/V3Scoreboard'
 import * as Methodology from '@/components/v3/V3Methodology'
 import * as Example from '@/components/v3/pages/WorkedExamplePage'
 import * as About from '@/components/v3/V3About'
+import * as Contact from '@/components/v3/V3Contact'
+import * as Diligence from '@/components/v3/V3Diligence'
 import * as Privacy from '@/components/v3/V3Privacy'
 import * as Terms from '@/components/v3/pages/TermsPage'
 
 type PageResult = ReactNode | Promise<ReactNode>
-type StaticPage = { default: () => PageResult; metadata: Metadata }
+type StaticPage = { default: () => PageResult } & ({ metadata: Metadata } | { generateMetadata: () => Promise<Metadata> })
 type DynamicPage<P extends Record<string, string>> = {
   default: (props: { params: Promise<P> }) => PageResult
   generateStaticParams: () => P[]
@@ -44,7 +45,8 @@ function staticRoute(path: string, page: StaticPage): V3Route {
   return {
     path,
     render: () => createElement(page.default),
-    metadata: () => page.metadata,
+    // A page whose title carries live data exports generateMetadata instead.
+    metadata: () => 'generateMetadata' in page ? page.generateMetadata() : page.metadata,
   }
 }
 
@@ -78,10 +80,11 @@ export const v3Routes: readonly V3Route[] = [
   staticRoute('data', Data),
   staticRoute('data/difficulty', Difficulty),
   staticRoute('data/hashrate', Hashrate),
-  staticRoute('data/scoreboard', Scoreboard),
   ...dynamicRoutes(Methodology, ({ metric }) => `methodology/${metric}`),
   ...dynamicRoutes(Example, ({ tool, case: example }) => `tools/${tool}/example/${example}`),
   staticRoute('about', About),
+  staticRoute('contact', Contact),
+  staticRoute('diligence', Diligence),
   staticRoute('privacy', Privacy),
   staticRoute('terms', Terms),
 ]

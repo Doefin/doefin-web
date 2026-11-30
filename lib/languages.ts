@@ -1,8 +1,8 @@
 export const languages = {
   en: { tag: 'en-GB', openGraph: 'en_GB', name: 'English', code: 'EN', path: '/', flag: 'gb' },
-  spn: { tag: 'es', openGraph: 'es_ES', name: 'Español', code: 'ES', path: '/spn', flag: 'es' },
-  por: { tag: 'pt-BR', openGraph: 'pt_BR', name: 'Português', code: 'PT', path: '/por', flag: 'br' },
-  chin: { tag: 'zh-Hans', openGraph: 'zh_CN', name: '简体中文', code: '中文', path: '/chin', flag: 'cn' },
+  spn: { tag: 'es', openGraph: 'es_ES', name: 'Español', code: 'ES', path: '/es', flag: 'es' },
+  por: { tag: 'pt-BR', openGraph: 'pt_BR', name: 'Português', code: 'PT', path: '/pt-br', flag: 'br' },
+  chin: { tag: 'zh-Hans', openGraph: 'zh_CN', name: '简体中文', code: '中文', path: '/zh-hans', flag: 'cn' },
 } as const
 
 export type Language = keyof typeof languages

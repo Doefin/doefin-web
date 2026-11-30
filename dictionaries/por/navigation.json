@@ -8,7 +8,6 @@
   "How settlement works": "Como funciona a liquidação",
   "Reference and company": "Referências e empresa",
   "Documentation": "Documentação",
-  "Contract and audit evidence": "Contratos e relatórios de auditoria",
   "Risks and limitations": "Riscos e limitações",
   "About Doefin": "Sobre a Doefin",
   "Start here": "Comece aqui",
@@ -30,11 +29,8 @@
   "Mining data": "Dados de mineração",
   "Difficulty estimate": "Estimativa de dificuldade",
   "Network hashrate": "Hashrate da rede",
-  "Forecast evaluation": "Avaliação das previsões",
   "Difficulty index methodology": "Metodologia do índice de dificuldade",
-  "Research and updates": "Pesquisa e atualizações",
   "Research": "Pesquisa",
-  "Newsletter demo": "Demonstração do boletim",
   "Explore the evidence": "Explore os dados",
   "Bitcoin mining research": "Pesquisa sobre mineração de Bitcoin",
   "Read the findings and the methods behind them.": "Leia os resultados e veja como foram obtidos.",
@@ -65,5 +61,8 @@
   "Academy & guides": "Academia e guias",
   "Connect": "Contato",
   "Contact the team": "Fale com a equipe",
-  "Enter app ↗": "Abrir app ↗"
+  "Enter app ↗": "Abrir app ↗",
+  "Diligence": "Due diligence",
+  "Contact": "Contato",
+  "Rewards terms": "Termos de recompensas"
 }

@@ -82,6 +82,14 @@ export function hashrateHpsToEhps(value: string): string | null {
   return output
 }
 
+/**
+ * The analytics API gives no time for its reading. Its estimated adjustment time does:
+ * once that time has passed, the reading is out of date and must not be shown as current.
+ */
+export function difficultyFreshness(data: DifficultyAnalytics, now = Date.now()): 'current' | 'stale' {
+  return data.next_adjustment_timestamp * 1000 < now ? 'stale' : 'current'
+}
+
 export const HASHRATE_STALE_AFTER_MS = 30 * 60 * 1000
 export function hashrateFreshness(timestamp: number, receivedAt: string): 'current' | 'stale' | 'future' | 'unknown' {
   const age = Date.parse(receivedAt) - timestamp * 1000

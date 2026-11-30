@@ -76,7 +76,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const code = normalizeInviteCode((await searchParams).ref)
   const lookup = code ? await lookupInvite(code) : null
   const partner = lookup?.status === 'found' ? lookup.partner : null
-  const meta = partner ? inviteCopy.meta.partner : inviteCopy.meta.generic
+  const meta = lookup?.status === 'not-found' ? inviteCopy.meta.invalid : partner ? inviteCopy.meta.partner : inviteCopy.meta.generic
   return {
     ...seo({ title: fill(meta.title, { partner }), description: meta.description, path: '/invite', absoluteTitle: true }),
   }

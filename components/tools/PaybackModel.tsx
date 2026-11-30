@@ -5,6 +5,7 @@ import { CashPositionChart } from './CashPositionChart'
 import { useCalculatorMeasurement } from '@/components/v3/Measurement'
 import { useSiteVersion } from '@/components/routing/SiteVersionContext'
 import { fleetPaybackDefaults as DEFAULTS, simulateFleetPayback } from '@/lib/fleet-payback'
+import type { LiveDifficulty } from './ExposureSizer'
 import {
   Hint,
   InputSection,
@@ -30,9 +31,11 @@ import { hintFor, presetsFor, resultHintFor } from '@/content/tool-micro'
 const SLUG = 'fleet-payback'
 const BOUNDS = { th: [100, 20000], jPerTh: [12, 40], power: [0.02, 0.15], capex: [5000, 2000000], price: [20000, 200000], diffT: [1, 1000], growth: [0, 8], months: [2, 120] } as const
 
-export function PaybackModel({ enhanced = false, nextStep }: { enhanced?: boolean; nextStep?: React.ReactNode }) {
+export function PaybackModel({ enhanced = false, nextStep, liveDifficulty }: { enhanced?: boolean; nextStep?: React.ReactNode; liveDifficulty?: LiveDifficulty }) {
   const isV3 = useSiteVersion() === 'v3'
-  const [v, writeV] = useUrlState(DEFAULTS, enhanced ? BOUNDS : undefined)
+  // Current network difficulty, read on the server, replaces the stored default when present.
+  const defaults = useMemo(() => liveDifficulty ? { ...DEFAULTS, diffT: liveDifficulty.diffT } : DEFAULTS, [liveDifficulty])
+  const [v, writeV] = useUrlState(defaults, enhanced ? BOUNDS : undefined)
   const presets = presetsFor(SLUG)
 
   const runs = useMemo(() => {

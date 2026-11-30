@@ -4,6 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { guideDiscovery, getExposureTutorial, previewTools } from '@/content'
 import { seo } from '@/lib/seo'
 import { Arrow } from './Arrow'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
 export const metadata = seo({
   title: 'Mining calculators: hosting, production and payback',
@@ -48,6 +49,7 @@ export default async function V3ToolsIndex() {
   const effective = productive / (1 - hostingSample.pool / 100)
 
   return <GuidesPublicationProvider slugs={unavailable ? null : guides.map(row=>row.slug)}><Container className="pb-14 pt-7 sm:pb-20 sm:pt-10 [overflow-wrap:anywhere]">
+    <BreadcrumbData items={[{ name: 'Tools', href: '/tools' }]} />
     <header className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-14">
       <div><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Doefin / Mining calculators</p><h1 className="mt-3 max-w-2xl text-balance text-[34px] font-extrabold leading-[1.12] tracking-[-0.04em] sm:text-[50px]">Work through the numbers.</h1></div>
       <p className="max-w-lg text-[15px] leading-[1.8] text-subtle">Compare a hosting quote, estimate a change in BTC production or test when a fleet could recover its cost.</p>
@@ -133,7 +135,7 @@ export default async function V3ToolsIndex() {
     </div>
 
     <aside aria-labelledby="tools-note-title" className="mt-8 grid gap-5 border-y border-white/10 py-6 sm:mt-10 sm:grid-cols-[1fr_1fr] sm:gap-12 sm:py-7">
-      <div><h2 id="tools-note-title" className="text-sm font-bold">Use your own assumptions.</h2><p className="mt-2 max-w-xl text-xs leading-[1.9] text-subtle">Each calculator starts with example inputs, not live data. Enter your own numbers. The page URL saves the scenario so you can return to it or share it.</p></div>
+      <div><h2 id="tools-note-title" className="text-sm font-bold">Use your own assumptions.</h2><p className="mt-2 max-w-xl text-xs leading-[1.9] text-subtle">The difficulty and payback calculators start from current network difficulty; the other inputs are examples. Enter your own numbers. The page URL saves the scenario so you can come back to it or share it.</p></div>
       <div><p className="text-sm font-bold">Production and contract settlement are different.</p><p className="mt-2 text-xs leading-[1.9] text-subtle">A BTC production change is not a contract payout or an order size.</p><Link href="/product/settlement" className={`mt-2 inline-flex min-h-10 items-center gap-3 text-xs font-semibold text-highlight hover:underline ${focus}`}>Read how settlement works<Arrow className="h-4 w-4" /></Link></div>
     </aside>
   </Container></GuidesPublicationProvider>

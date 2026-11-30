@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from '@/components/routing/SiteLink'
 import { allV3Docs, getV3Doc } from '@/content'
-import { seo } from '@/lib/seo'
+import { jsonLd, publisherRef, seo } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { V3DocsLayout } from './V3DocsLayout'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -20,6 +21,7 @@ export default async function V3DocPage({ params }: { params: Promise<{ slug: st
   const next = ordered[position + 1]
 
   return <V3DocsLayout activeSlug={doc.slug} title={doc.title} summary={doc.summary} eyebrow={doc.group}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: doc.title, description: doc.summary, url: `${site.url}/docs/${doc.slug}`, ...(reviewedAt ? { dateModified: reviewedAt } : {}), publisher: publisherRef, author: publisherRef })} />
     {reviewedAt ? <p className="text-xs text-subtle">Reviewed <time dateTime={reviewedAt}>{reviewedLabel}</time></p> : null}
     <nav aria-label="On this page" className="mt-7 border-y border-white/10 py-4">
       <p className="text-xs font-semibold text-subtle">On this page</p>

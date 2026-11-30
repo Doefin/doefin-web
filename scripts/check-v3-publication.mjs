@@ -13,29 +13,21 @@ const indexing = await load('lib/indexing.ts')
 assert.equal(indexing.indexingEnabled, process.env.NEXT_PUBLIC_SITE_INDEXING === 'on', 'Indexing follows NEXT_PUBLIC_SITE_INDEXING only')
 assert(indexing.unindexedPaths.includes('/invite'), 'Invite links are never indexed')
 assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 'Tools', 'Data & research', 'Learn'])
-for (const path of ['/research', '/research/example', '/data/scoreboard', '/methodology/difficulty-index', '/learn', '/learn/difficulty-exposure', '/academy/guides/hosting-effective-rate', '/blog/tag/uncertainty', '/glossary/hashrate', '/glossary/?ref=a#b', '/newsletter', '/newsletter?ref=research#sample-issue']) {
-  assert(policy.isCommentaryPath(path), path)
-  assert(!policy.navigationForPath(path).some(group => group.label === 'Product'), `${path}: product acquisition navigation must be absent`)
-  assert.equal(policy.commentaryPromotionFor(path), null, `${path}: no approved promotion may be assumed`)
-}
-for (const path of ['/', '/product', '/product/settlement', '/for/miners', '/for/institutions', '/tools/difficulty-exposure', '/docs', '/data-unrelated', '/v4/research']) {
-  assert(!policy.isCommentaryPath(path), path)
-  assert.equal(policy.navigationForPath(path).length, 4)
-}
+// One menu on every page: there is no separate learning-page variant.
+assert.equal(policy.isCommentaryPath, undefined, 'Learning pages use the same header as every other page')
 const destinations = policy.navigationGroups.flatMap(group => group.sections.flatMap(section => section.items.map(item => item.href)))
 assert.deepEqual([...destinations].sort(), [
   '/product', '/product/settlement', '/for/miners', '/for/institutions',
-  '/docs', '/docs/smart-contracts', '/docs/risks-and-limitations', '/about',
+  '/docs', '/diligence', '/docs/risks-and-limitations', '/about', '/contact',
   '/tools', '/tools/difficulty-exposure', '/tools/hosting-effective-rate', '/tools/fleet-payback',
-  '/data', '/data/difficulty', '/data/hashrate', '/data/scoreboard',
-  '/methodology/difficulty-index', '/research', '/newsletter',
+  '/data', '/data/difficulty', '/data/hashrate',
+  '/methodology/difficulty-index', '/research',
   '/learn', '/learn/difficulty-exposure', '/academy', '/academy#guides', '/blog', '/glossary', '/resources',
 ].sort())
 for (const group of policy.navigationGroups) {
   assert(group.sections.some(section => section.items.includes(group.feature.item)), group.label)
 }
-assert.deepEqual(policy.navigationShortcuts(true).map(item => item.href), ['/tools/difficulty-exposure'])
-assert.deepEqual(policy.navigationShortcuts(false).map(item => item.href), ['/product', '/tools/difficulty-exposure'])
+assert.deepEqual(policy.navigationShortcuts().map(item => item.href), ['/product', '/tools/difficulty-exposure'])
 assert.equal(policy.plannedCanonicalPath('/v3'), '/')
 assert.equal(policy.plannedCanonicalPath('/v3/tools/difficulty-exposure?eh=2#result'), '/tools/difficulty-exposure?eh=2#result')
 assert.equal(policy.plannedCanonicalPath('/v1/glossary/hashrate'), '/glossary/hashrate')
@@ -45,10 +37,11 @@ assert.equal(glossary.glossary.length, 19)
 for (const term of glossary.glossary) assert(term.shortDef.length < 160, `${term.slug}: ${term.shortDef.length} characters`)
 const chrome = readFileSync('components/v3/Chrome.tsx', 'utf8')
 assert(!chrome.includes('V3 preview'), 'The shared layout must omit the preview banner')
+assert(chrome.includes('nextStepsFor(pathname)'), 'Every page takes its next step from lib/next-steps.ts')
 const header = readFileSync('components/v3/SiteHeader.tsx', 'utf8')
-assert(header.includes('!commentary && <a href={site.appUrl}'), 'Header app promotion must be conditional')
-assert(chrome.includes('For professional investors. You can lose the full amount paid for a position.'), 'Professional investor line and risk line must remain')
-assert(chrome.includes('commentaryPromotionFor(pathname)'), 'Commentary templates must use the separate optional promotion layer')
+assert(header.includes('<a href={site.appUrl}') && !header.includes('commentary'), 'Enter app is in the header on every page')
+const english = JSON.parse(readFileSync('dictionaries/en/landing.json', 'utf8'))
+assert(english.disclaimer.startsWith('For professional investors. You can lose the full amount paid for a position.'), 'Professional investor line and risk line must remain')
 assert(!readFileSync('components/v3/V3Learn.tsx', 'utf8').includes('site.appUrl'), 'Learning index must remain educational')
 const tutorial = readFileSync('components/v3/pages/TutorialPage.tsx', 'utf8')
 const tutorialRelated = readFileSync('components/v3/TutorialRelatedContent.tsx', 'utf8')
@@ -57,4 +50,4 @@ assert(!tutorialRelated.includes('useSiteVersion'), 'The selected V3 tutorial mu
 assert(tutorialRelated.includes("href: '/docs/how-settlement-works'"), 'Tutorial must point to neutral settlement documentation')
 assert(tutorialRelated.includes('action={action}'), 'Tutorial calculator actions must retain their supplied props')
 assert(!tutorialRelated.includes('/product/settlement'), 'The V3 next-reading override must not promote the product route')
-console.log('V3 publication contracts passed: commentary/product routes, four-job discovery, indexing switch, empty promotion layer, and 19 short glossary definitions.')
+console.log('V3 publication contracts passed: one menu on every page, four-job discovery, next steps, indexing switch, risk line, and 19 short glossary definitions.')

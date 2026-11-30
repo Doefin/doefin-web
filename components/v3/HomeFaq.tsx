@@ -1,5 +1,6 @@
 import Link from '@/components/routing/SiteLink'
 import { Arrow } from './Arrow'
+import { jsonLd } from '@/lib/seo'
 import { allHomeFaq } from '@/content/sanity/home-faq'
 import type { HomeFaqItem } from '@/content/sanity/home-faq-parse'
 
@@ -11,6 +12,7 @@ export async function HomeFaq({ localizedQuestions }: { localizedQuestions?: Hom
   if (unavailable) return <p role="status" className="text-sm text-subtle">Answers are temporarily unavailable. Please try again later.</p>
   if (!questions.length) return <p className="text-sm text-subtle">No questions are currently published.</p>
   return <div className="divide-y divide-white/10 border-y border-white/10">
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) })} />
     {questions.map(item => <details key={item.id} className="group">
       <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-5 text-left text-base font-semibold hover:text-highlight [&::-webkit-details-marker]:hidden">
         {item.question}

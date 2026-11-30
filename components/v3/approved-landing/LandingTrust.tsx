@@ -1,6 +1,7 @@
 import type { LandingCopy } from '@/dictionaries'
 import Image from 'next/image'
 import styles from './LandingTrust.module.css'
+import english from '@/dictionaries/en/landing.json'
 
 const investors = [
   { name: 'Further', file: 'further.webp', width: 377, height: 65 },
@@ -14,11 +15,13 @@ export function LandingTrust({ copy }: { copy: LandingCopy }) {
   const testimonials = [
     {
       quote: copy.theProductIsSimpleAnd,
+      original: english.theProductIsSimpleAnd,
       name: 'Kevin Hojnik',
       role: copy.headOfBdAtNicehash,
     },
     {
       quote: copy.asAMinerIThink,
+      original: english.asAMinerIThink,
       name: 'Robert Luft',
       role: copy.founderOfPotentiaDigital,
     },
@@ -43,9 +46,11 @@ export function LandingTrust({ copy }: { copy: LandingCopy }) {
 
       <h3 className={styles.subheading}>{copy.whatUsersSay}</h3>
       <div className={styles.quotes}>
-        {testimonials.map(({ quote, name, role }) => (
+        {testimonials.map(({ quote, original, name, role }) => (
           <figure key={name} className={styles.quote}>
-            <blockquote><p>“{quote}”</p></blockquote>
+            {/* The quoted words are theirs in English; a translation sits beneath, marked as ours. */}
+            <blockquote lang="en"><p>“{original}”</p></blockquote>
+            {quote !== original && <p className={styles.translation}>“{quote}”</p>}
             <figcaption>
               <strong>{name}</strong>
               <span>{role}</span>

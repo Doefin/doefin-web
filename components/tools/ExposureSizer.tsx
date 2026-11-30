@@ -30,11 +30,15 @@ import styles from './workbench.module.css'
  */
 const SLUG = 'difficulty-exposure'
 const DEFAULTS = exposureDefaults
+/** Current network difficulty, read on the server, replaces the stored default when present. */
+export type LiveDifficulty = { diffT: number; block: number }
 const BOUNDS = exposureBounds
 
-export function ExposureSizer({ enhanced = false, nextStep }: { enhanced?: boolean; nextStep?: React.ReactNode }) {
+export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { enhanced?: boolean; nextStep?: React.ReactNode; liveDifficulty?: LiveDifficulty }) {
   const isV3 = useSiteVersion() === 'v3'
-  const [v, writeV] = useUrlState(DEFAULTS, enhanced || isV3 ? BOUNDS : undefined, normalizeExposureInputs)
+  const defaults = useMemo(() => liveDifficulty ? { ...DEFAULTS, diffT: liveDifficulty.diffT } : DEFAULTS, [liveDifficulty])
+  const difficultyNote = liveDifficulty ? `Starts at current network difficulty, ${liveDifficulty.diffT}T at block ${liveDifficulty.block.toLocaleString('en-US')}. Change it to model another level.` : `Your chosen model input. The ${DEFAULTS.diffT}T default is a past level, not live difficulty.`
+  const [v, writeV] = useUrlState(defaults, enhanced || isV3 ? BOUNDS : undefined, normalizeExposureInputs)
   const presets = presetsFor(SLUG)
   const out = useMemo(() => calculateExposure(v), [v])
 
@@ -84,7 +88,7 @@ export function ExposureSizer({ enhanced = false, nextStep }: { enhanced?: boole
               <InputSection wideFirst number="03" title="Difficulty range" description="Set a starting difficulty, then choose an easier and a harder scenario.">
                 <div><Slider id="diffT" label="Starting difficulty" unit="T" value={v.diffT} min={1} max={1000} step={0.01}
                     onChange={n => setV({ ...v, diffT: n })} />
-                  <p className="mt-2 text-xs leading-relaxed text-subtle">Your chosen model input. The 127.48T sample default is not live difficulty.</p>
+                  <p className="mt-2 text-xs leading-relaxed text-subtle">{difficultyNote}</p>
                 </div>
                 <div className={styles.rangePair} role="group" aria-label="Difficulty change">
                   <Slider id="low" label="Easier case" unit="%" value={v.low} min={-15} max={0} step={0.1}
@@ -118,7 +122,7 @@ export function ExposureSizer({ enhanced = false, nextStep }: { enhanced?: boole
                 <div className="space-y-5">
                   {enhanced ? <div><Slider id="diffT" label="Starting difficulty" unit="T" value={v.diffT} min={1} max={1000} step={0.01}
                     onChange={n => setV({ ...v, diffT: n })} />
-                    <p className="mt-2 text-xs leading-relaxed text-subtle">Your chosen model input. The 127.48T sample default is not live difficulty.</p>
+                    <p className="mt-2 text-xs leading-relaxed text-subtle">{difficultyNote}</p>
                   </div> : null}
                   <Slider id="low" label="Best case: difficulty falls by" unit="%" value={v.low} min={-15} max={0} step={0.1}
                     normalizeValue={snapDifficultyChange}

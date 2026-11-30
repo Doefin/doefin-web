@@ -9,6 +9,7 @@ import styles from './TradeWalkthrough.module.css'
 const steps = ['Market', 'Order', 'Outcome']
 const observationBlock = '979,776'
 // Compare tenths of a trillion as integers so the equality case is exact.
+// The contract pays Yes only above the threshold: a reading equal to it is a No win.
 const threshold = 1372
 const readings = [1371, threshold, 1373]
 const cost = 60
@@ -45,7 +46,7 @@ export function TradeWalkthrough() {
     setStep(next)
   }
 
-  const yesWins = reading >= threshold
+  const yesWins = reading > threshold
   const payout = yesWins ? winningPayout : 0
   const net = payout - cost
 
@@ -82,8 +83,8 @@ export function TradeWalkthrough() {
               <>
                 <p className={styles.label}>Read difficulty at block {observationBlock}</p>
                 <div className={styles.rule}>
-                  <div><strong>No wins</strong><span>Below {difficulty(threshold)}</span></div>
-                  <div><strong>Yes wins</strong><span>{difficulty(threshold)} or higher</span></div>
+                  <div><strong>No wins</strong><span>At or below {difficulty(threshold)}</span></div>
+                  <div><strong>Yes wins</strong><span>Above {difficulty(threshold)}</span></div>
                 </div>
               </>
             }
@@ -146,7 +147,7 @@ export function TradeWalkthrough() {
                       <p className={styles.label}>{yesWins ? 'Yes wins' : 'No wins'} · Payout on Yes shares</p>
                       <strong>{payout} units</strong>
                       <p data-net data-direction={net > 0 ? 'gain' : 'loss'}>{signedUnits(net)} after cost, before fees</p>
-                      <p>{difficulty(reading)} {yesWins ? 'meets' : 'is below'} the threshold. {yesWins ? `The payout includes the ${cost}-unit cost.` : `The ${cost}-unit cost is lost in full.`}</p>
+                      <p>{difficulty(reading)} {yesWins ? 'is above' : reading === threshold ? 'equals' : 'is below'} the threshold. {yesWins ? `The payout includes the ${cost}-unit cost.` : `The ${cost}-unit cost is lost in full.`}</p>
                     </>
                   ) : (
                     <>

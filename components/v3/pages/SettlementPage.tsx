@@ -12,16 +12,16 @@ export default function SettlementPreview() {
   const sources = publishedDocs()
   return <>
     <PageIntro section="Product / Settlement" title="Production varies. Payouts are all or nothing."
-      description="The calculator compares BTC production under your assumptions. A Doefin position depends on whether difficulty is at or above a set level at the observation block." />
+      description="The calculator compares BTC production under your assumptions. A Doefin position depends on whether difficulty is above a set level at the observation block." />
     <Container className="py-12 sm:py-16">
       <section className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div><Eyebrow>A worked settlement example</Eyebrow><h2 className={headingClass}>Check the threshold, block and side.</h2>
-          <p className="mt-5 text-[17px] leading-[1.75] text-subtle">Suppose a market asks whether difficulty will be at or above <strong className="tabular text-body">130T</strong> at a specified observation block. The table shows the outcome for the Yes side, which pays at or above the threshold.</p>
+          <p className="mt-5 text-[17px] leading-[1.75] text-subtle">Suppose a market asks whether difficulty will be above <strong className="tabular text-body">130T</strong> at a specified observation block. The table shows the outcome for the Yes side, which pays only above the threshold. A reading equal to the threshold is a No win.</p>
           <p className="mt-4 text-sm leading-relaxed text-subtle">These values explain the rule. They are not an available market or a quote. “Full payout” means the amount specified by the contract. To work out profit or loss, you also need what you paid and any fees.</p>
         </div>
         <div className="min-w-0">
-          <DataTable caption="Example threshold: 130T · Yes side · 17 September 2026" head={['Observed difficulty', 'Threshold met?', 'Outcome']} rows={[
-            ['129T', 'No', 'No payout'], ['130T', 'Yes', 'Full payout'], ['135T', 'Yes', 'Full payout'],
+          <DataTable caption="Example threshold: 130T · Yes side · 17 September 2026" head={['Observed difficulty', 'Above the threshold?', 'Outcome']} rows={[
+            ['129T', 'No', 'No payout'], ['130T', 'No, equal', 'No payout'], ['135T', 'Yes', 'Full payout'],
           ]} />
           <p className="mt-4 text-xs leading-relaxed text-subtle">Difficulty is a dimensionless target ratio; T denotes one trillion. A larger move above the threshold does not increase the binary payout.</p>
         </div>

@@ -175,8 +175,8 @@ function LandingHistoryContent({ source, copy, language }: { source: Awaited<Ret
       </div>
     </details>
     <div className="landing-market-links">
-      <a href="/data/difficulty">{copy.reviewDifficultyData}{' '}<ArrowRight aria-hidden="true" /></a>
-      <a href="/data/hashrate">{copy.reviewNetworkHashrate}{' '}<ArrowRight aria-hidden="true" /></a>
+      <a href="/data/difficulty" hrefLang="en">{copy.reviewDifficultyData}{' '}<ArrowRight aria-hidden="true" /></a>
+      <a href="/data/hashrate" hrefLang="en">{copy.reviewNetworkHashrate}{' '}<ArrowRight aria-hidden="true" /></a>
     </div>
   </section>
 }

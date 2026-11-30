@@ -10,9 +10,10 @@ export async function fetchPublicMarkets(): Promise<PublicMarketSnapshot> {
   if (!isPublicSnapshot(data) || Date.now() - Date.parse(data.fetchedAt) > PUBLIC_MARKET_STALE_MS || Date.parse(data.fetchedAt) > Date.now() + 30_000) throw new Error('The market snapshot is out of date. Please refresh.')
   return data
 }
-export function usePublicMarkets() {
-  const [snapshot, setSnapshot] = useState<PublicMarketSnapshot | null>(null)
-  const [loading, setLoading] = useState(true)
+/** initial: the snapshot the server rendered with, so the page has markets before JavaScript runs. */
+export function usePublicMarkets(initial: PublicMarketSnapshot | null = null) {
+  const [snapshot, setSnapshot] = useState<PublicMarketSnapshot | null>(initial)
+  const [loading, setLoading] = useState(!initial)
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
   const sequence = useRef(0)

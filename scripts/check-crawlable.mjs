@@ -25,9 +25,9 @@ try {
 
 const PAGES = [
   ['/', 'Home', 'en-GB'],
-  ['/spn', 'Spanish homepage', 'es'],
-  ['/por', 'Portuguese homepage', 'pt-BR'],
-  ['/chin', 'Chinese homepage', 'zh-Hans'],
+  ['/es', 'Spanish homepage', 'es'],
+  ['/pt-br', 'Portuguese homepage', 'pt-BR'],
+  ['/zh-hans', 'Chinese homepage', 'zh-Hans'],
   ['/academy/guides/hosting-effective-rate', 'Calculator guide'],
   ['/docs', 'Docs index'],
   ['/docs/key-terms', 'Docs definitions'],

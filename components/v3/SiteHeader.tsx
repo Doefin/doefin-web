@@ -5,7 +5,7 @@ import { Container } from '@/components/layout/Container'
 import { Logo } from '@/components/layout/Logo'
 import Link from '@/components/routing/SiteLink'
 import { site } from '@/lib/site'
-import { navigationForPath, navigationShortcuts, type NavigationGroup, type NavigationItem } from '@/lib/v3-publication'
+import { navigationGroups, navigationShortcuts, type NavigationGroup, type NavigationItem } from '@/lib/v3-publication'
 import { LanguageSelector } from '@/components/localization/LanguageSelector'
 import { languages, type Language } from '@/lib/languages'
 import type { ChromeLabels } from './Chrome'
@@ -40,10 +40,10 @@ function Chevron() {
   </svg>
 }
 
-export function SiteHeader({ pathname, commentary, isLanding, language, labels, translate }: {
-  pathname: string; commentary: boolean; isLanding: boolean; language: Language; labels: ChromeLabels; translate: (text: string) => string
+export function SiteHeader({ pathname, isLanding, language, labels, translate }: {
+  pathname: string; isLanding: boolean; language: Language; labels: ChromeLabels; translate: (text: string) => string
 }) {
-  const groups = navigationForPath(pathname)
+  const groups = navigationGroups
   const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -151,7 +151,6 @@ export function SiteHeader({ pathname, commentary, isLanding, language, labels, 
       ref={header}
       className={styles.header}
       data-homepage={isLanding || undefined}
-      data-publication-surface={commentary ? 'commentary' : 'product'}
       onBlur={event => {
         // Touch browsers can blur to null before dispatching a link click.
         // Outside pointer presses already close the drawer; only a known
@@ -223,8 +222,9 @@ export function SiteHeader({ pathname, commentary, isLanding, language, labels, 
           </ul>
         </nav>
         <div className={styles.actions}>
-          {isLanding && <LanguageSelector language={language} label={labels.language} />}
-          {!commentary && <a href={site.appUrl} className={styles.app} data-v3-cta="app" data-v3-placement="header">{labels.enterApp} <Arrow diagonal /></a>}
+          <LanguageSelector language={language} label={labels.language} />
+          <Link href="/contact" className={styles.contactLink} data-v3-cta="contact" data-v3-placement="header">{labels.contact}</Link>
+          <a href={site.appUrl} className={styles.app} data-v3-cta="app" data-v3-placement="header">{labels.enterApp} <Arrow diagonal /></a>
           <button
             ref={mobileToggle}
             type="button"
@@ -251,7 +251,7 @@ export function SiteHeader({ pathname, commentary, isLanding, language, labels, 
 
       <nav className={styles.mobile} id="v3-mobile-menu" aria-label={labels.main} hidden={!mobileOpen} inert={!mobileOpen}>
         <div ref={mobileContent} className={styles.mobileContent}>
-          <MobileGroups labels={labels} translate={translate} commentary={commentary} groups={groups} renderLink={renderLink} renderItems={renderItems} />
+          <MobileGroups labels={labels} translate={translate} groups={groups} renderLink={renderLink} renderItems={renderItems} />
         </div>
       </nav>
     </header>
@@ -259,9 +259,8 @@ export function SiteHeader({ pathname, commentary, isLanding, language, labels, 
 }
 
 function MobileGroups({
-  commentary, groups, renderLink, renderItems, labels, translate,
+  groups, renderLink, renderItems, labels, translate,
 }: {
-  commentary: boolean
   labels: ChromeLabels
   translate: (text: string) => string
   groups: readonly NavigationGroup[]
@@ -270,7 +269,7 @@ function MobileGroups({
 }) {
   return <>
     <p className={styles.drawerTitle}>{labels.browseDoefin}</p>
-    <div className={styles.shortcuts}>{navigationShortcuts(commentary).map(item => (
+    <div className={styles.shortcuts}>{navigationShortcuts().map(item => (
       <div key={item.href}>{renderLink(item, true)}</div>
     ))}</div>
     <div className={styles.mobileGroups}>
@@ -296,6 +295,6 @@ function MobileGroups({
         </details>
       ))}
     </div>
-    {!commentary && <a className={styles.contact} href={'mailto:' + site.contactEmail}>{labels.contact} <Arrow diagonal /></a>}
+    <Link className={styles.contact} href="/contact">{labels.contact} <Arrow /></Link>
   </>
 }

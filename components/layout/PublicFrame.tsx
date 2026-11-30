@@ -27,8 +27,13 @@ export async function PublicFrame({ children, language = 'en' }: { children: Rea
     '@type': 'Organization',
     '@id': ID.org,
     name: site.name,
+    legalName: site.legalName,
     url: site.url,
+    logo: `${site.url}/images/logo/logo-white.png`,
     description: site.description,
+    address: { '@type': 'PostalAddress', addressLocality: site.addressLocality, addressCountry: site.addressCountry },
+    founder: { '@type': 'Person', name: 'Matteo Spinosa' },
+    email: site.contactEmail,
     ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
   }
   const website = {

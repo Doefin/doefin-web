@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ExposureInputs } from '@/lib/exposure'
 import { site } from '@/lib/site'
-import { NewsletterDelivery } from './NewsletterDelivery'
 import {
   createScenarioBrief,
   formatScenarioBtc,
@@ -113,7 +112,6 @@ export function ScenarioBrief({ inputs }: { inputs: ExposureInputs }) {
         </button>
         {brief.scenarioUrl ? <a href={scenarioDiscussionHref(brief, site.contactEmail)} className="mt-4 flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-highlight hover:underline"><BriefIcon kind="mail" />Draft an email to Doefin <span aria-hidden>↗</span></a> : <span className="mt-4 flex min-h-11 items-center gap-2 px-1 text-sm text-subtle"><BriefIcon kind="mail" />Preparing email draft…</span>}
         <p className="mt-1 text-xs leading-relaxed text-subtle">Opens a draft in your email app for you to review and send.</p>
-        <NewsletterDelivery kind="scenario" inputs={inputs} />
         {isLocalScenarioUrl(brief.scenarioUrl) ? <p className="mt-4 border-t border-white/[0.07] pt-3 text-xs leading-relaxed text-subtle">{localScenarioNotice}</p> : null}
       </div>
     </div>

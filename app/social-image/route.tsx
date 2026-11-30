@@ -17,7 +17,7 @@ export function GET() {
         <div style={{ fontSize: 42, marginTop: 18, color: colors.highlight }}>through markets on mining difficulty.</div>
       </div>
       <div style={{ display: 'flex', marginTop: 'auto', paddingTop: 28, borderTop: `1px solid ${colors.active}`, color: colors.subtle, fontSize: 24 }}>
-        Educational prototype · Illustrative examples
+        For professional investors · Markets on Bitcoin mining difficulty
       </div>
     </div>,
     { width: 1200, height: 630, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },

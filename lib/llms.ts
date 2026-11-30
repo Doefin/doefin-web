@@ -12,29 +12,51 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
     .join('\n')
 
   const markdownText = (value: string) => value.replace(/[\r\n]+/g, ' ').replace(/([\\`*_[\]<>])/g, '\\$1')
+  const today = new Date().toISOString().slice(0, 10)
   const body = `# ${site.name}
 
 > ${site.description}
 
-This file describes the V3 website prototype. Data figures, forecast ranges,
-research reports and historical samples on those routes are illustrative examples.
-They do not establish a live forecast service, measured model performance, an
-operational API or current trading availability. V3 remains a noindex preview.
+## Key facts (as of ${today})
 
-## Prototype examples
+- What it is: markets on Bitcoin mining difficulty. Each market asks whether difficulty will be above a threshold at a set block. Yes wins above the threshold; No wins at or below it.
+- Who may use it: professional investors only. Nothing here is investment advice.
+- Company: ${site.legalName}, registered in ${site.registeredIn}.
+- Chain and collateral: Base mainnet; positions are backed by ${site.collateral} locked in the contract.
+- Live since: September 2026.
+- Contact: ${site.contactEmail}
 
-- [Difficulty example](${u('/data/difficulty')}): sample forecast and interval presentation using illustrative inputs
-- [Scoreboard example](${u('/data/scoreboard')}): a comparison-table prototype, not verified estimator rankings
-- [Epoch examples](${u('/data/difficulty')}): sample historical-page formats, not a verified archive
-- [Methodology concept](${u('/methodology/difficulty-index')}): an explanation of a proposed calculation and reporting approach
+## Product
+
+- [How difficulty markets work](${u('/product')}): the contract, the observation block and settlement
+- [How settlement works](${u('/product/settlement')}): worked outcomes either side of a threshold
+- [For miners](${u('/for/miners')}): estimate production exposure and the markets that relate to it
+- [For funds and desks](${u('/for/institutions')}): market terms, collateral and review steps
+- [Diligence](${u('/diligence')}): company, contracts, oracle, collateral, audit status and risks in one place
+- [About Doefin](${u('/about')}): who runs Doefin and how to reach the team
+
+## Live data
+
+- [Next Bitcoin difficulty adjustment](${u('/data/difficulty')}): the current estimate with its block, and the last 25 adjustments
+- [Network hashrate](${u('/data/hashrate')}): estimates over 120, 144 and 2,016 blocks
+- [Mining data](${u('/data')}): current readings and the last eight adjustments
+
+## Calculators
+
+- [Difficulty exposure](${u('/tools/difficulty-exposure')}): BTC production under your own difficulty scenarios
+- [Fleet payback](${u('/tools/fleet-payback')}): payback as difficulty changes
+- [Hosting cost](${u('/tools/hosting-effective-rate')}): effective cost per productive kWh
 
 ## Reference
 
-- [Glossary](${u('/glossary')}): every term in mining difficulty and hashrate economics, defined once
-- [Learn](${u('/academy')}): how difficulty adjustment works, what hashprice measures, why forecasts need error bars
-- [Tools](${u('/tools')}): educational calculations based on user-entered assumptions
-- [Documentation](${u('/docs')}): prototype documentation; verify operational details against the current application
-- [Research examples](${u('/research')}): sample reports and explanatory formats
+- [Documentation](${u('/docs')}): contract mechanics, funding, trading and risks
+- [Academy](${u('/academy')}): how difficulty adjustment works and what hashprice means
+- [Glossary](${u('/glossary')}): mining difficulty and hashrate terms, defined once
+- [Research](${u('/research')}): reports and datasets
+
+## Languages
+
+The homepage is also published in [Spanish](${u('/es')}), [Brazilian Portuguese](${u('/pt-br')}) and [Simplified Chinese](${u('/zh-hans')}). Other pages are in English.
 
 ## Educational articles
 
@@ -50,17 +72,9 @@ ${guides.map(({slug,guide}) => `- [${markdownText(guide.article.title)}](${u(`/a
 
 ## Definitions
 
-These definitions are drawn from the prototype glossary. They are educational text,
-not current market observations.
+Each definition is the short form published on the glossary page.
 
 ${glossary}
-
-## Status
-
-This prototype is not evidence of a legal entity's registration, user eligibility,
-an available trading service or a data licence. Nothing here is investment advice.
-Use the linked pages as educational examples and verify any operational claim
-independently before relying on it.
 `
 
   return body

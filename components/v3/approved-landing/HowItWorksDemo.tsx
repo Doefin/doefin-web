@@ -76,7 +76,6 @@ export function HowItWorksDemo({ copy }: { copy: HowItWorksCopy }) {
   }
 
   function chooseDeposit(method: DepositMethod) {
-    if (method === 'bitcoin') return
     clearTimers()
     setDeposit(method)
     setDepositForm(false)
@@ -122,13 +121,13 @@ export function HowItWorksDemo({ copy }: { copy: HowItWorksCopy }) {
             <div ref={depositOptionsRef} className={styles.depositOptions} aria-hidden={depositForm} inert={depositForm}>
               <p className={styles.panelTitle}>{copy.deposit}</p>
               <DepositOption method="transfer" title={copy.transferCrypto} description={copy.anyWalletShowQr} selected={deposit === 'transfer'} onClick={chooseDeposit} />
-              <DepositOption method="bitcoin" title={copy.depositBitcoin} description={copy.btcToCbbtcComingSoon} selected={false} onClick={chooseDeposit} disabled />
+              <DepositOption method="bitcoin" title={copy.depositBitcoin} description={copy.btcToCbbtcComingSoon} selected={deposit === 'bitcoin'} onClick={chooseDeposit} />
               <DepositOption method="extension" title={copy.fromExtension} description={copy.connectedWalletDirectTransfer} selected={deposit === 'extension'} onClick={chooseDeposit} />
             </div>
             <div className={styles.depositForm} aria-hidden={!depositForm} inert={!depositForm}>
               <p className={styles.panelTitle}>{copy.depositFromExtension}</p>
               <label className={styles.amountLabel} htmlFor="how-deposit-amount">{copy.amount}</label>
-              <div className={styles.amountInput}><input ref={amountInputRef} id="how-deposit-amount" value="0.5 cbBTC" inputMode="decimal" readOnly /><button type="button">{copy.max}</button></div>
+              <div className={styles.amountInput}><input ref={amountInputRef} id="how-deposit-amount" value="0.5 cbBTC" inputMode="decimal" readOnly tabIndex={-1} /><button type="button" tabIndex={-1}>{copy.max}</button></div>
               <p className={styles.gasHint}>{copy.gasHint}</p>
               <div className={styles.formActions}><button type="button" onClick={cancelDeposit}>{copy.cancel}</button><button type="button" disabled>{copy.deposit}</button></div>
             </div>
@@ -138,9 +137,9 @@ export function HowItWorksDemo({ copy }: { copy: HowItWorksCopy }) {
 
         <li className={styles.step}>
           <div className={`${styles.stage} ${styles.tradeStage}`}>
-            <div className={styles.tradeBar}><div className={styles.orderToggle}><button type="button" aria-pressed="true">{copy.market}<span>{copy.marketDescription}</span></button><button type="button">{copy.limit}<span>{copy.limitDescription}</span></button></div></div>
+            <div className={styles.tradeBar}><div className={styles.orderToggle}><button type="button" tabIndex={-1} aria-pressed="true">{copy.market}<span>{copy.marketDescription}</span></button><button type="button" tabIndex={-1}>{copy.limit}<span>{copy.limitDescription}</span></button></div></div>
             <div className={styles.outcomes} role="group" aria-label={copy.tradeOutcome}><Outcome copy={copy} side="Yes" price="0.62" chance="62" active /><Outcome copy={copy} side="No" price="0.41" chance="41" /></div>
-            <div className={styles.orderForm}><div className={styles.orderLabel}><label htmlFor="how-sell-amount">{copy.howManySharesSell}</label></div><div className={styles.orderInput}><input id="how-sell-amount" value="0.5" inputMode="decimal" readOnly /><span>{copy.shares}</span></div><button type="button" className={styles.sellButton}>{copy.sellYes}</button></div>
+            <div className={styles.orderForm}><div className={styles.orderLabel}><label htmlFor="how-sell-amount">{copy.howManySharesSell}</label></div><div className={styles.orderInput}><input id="how-sell-amount" value="0.5" inputMode="decimal" readOnly tabIndex={-1} /><span>{copy.shares}</span></div><button type="button" tabIndex={-1} className={styles.sellButton}>{copy.sellYes}</button></div>
           </div>
           <div className={styles.copy}><span>03</span><h3>{copy.tradeOrSettle}</h3><p>{copy.tradeOrSettleDescription}</p></div>
         </li>
@@ -157,5 +156,5 @@ function DepositOption({ method, title, description, selected, disabled, onClick
 }
 
 function Outcome({ side, price, chance, active = false, copy }: { side: 'Yes' | 'No'; price: string; chance: string; active?: boolean; copy: HowItWorksCopy }) {
-  return <button type="button" className={styles.outcome} data-side={side.toLowerCase()} aria-pressed={active}><span><strong>{side === 'Yes' ? copy.sellYes : copy.sellNo}{side === 'Yes' ? '↑' : '↓'}</strong><b>{price} <small>mUSDT</small></b></span><em>{copy.chance.replace('{chance}', chance)}</em></button>
+  return <button type="button" tabIndex={-1} className={styles.outcome} data-side={side.toLowerCase()} aria-pressed={active}><span><strong>{side === 'Yes' ? copy.sellYes : copy.sellNo}{side === 'Yes' ? '↑' : '↓'}</strong><b>{price} <small>cbBTC</small></b></span><em>{copy.chance.replace('{chance}', chance)}</em></button>
 }

@@ -1,5 +1,5 @@
 import Link from '@/components/routing/SiteLink'
-import { hashrateFreshness, hashrateHpsToEhps, HASHRATE_STALE_AFTER_MS, type BackendData, type CurrentHashrate, type DifficultyAnalytics } from '@/lib/bitcoin-analytics-contract'
+import { difficultyFreshness, hashrateFreshness, hashrateHpsToEhps, HASHRATE_STALE_AFTER_MS, type BackendData, type CurrentHashrate, type DifficultyAnalytics } from '@/lib/bitcoin-analytics-contract'
 import { readableDifficulty, readableHashrate, readablePercentageChange } from '@/lib/readable-numbers'
 import { DataFields, dataPanel } from './DataDetail'
 import { Arrow } from './Arrow'
@@ -20,6 +20,10 @@ export function DifficultyReadingPanel({ result, detail = false }: { result: Bac
     return <article role="status" className={`${dataPanel} border-caution/30`}><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold tracking-tight">Next difficulty adjustment estimate</h2><span className="text-[10px] font-bold uppercase tracking-wider text-caution">Server request unavailable</span></div><p className="mt-4 text-sm font-semibold text-body">{state.heading}</p><p className="mt-2 text-xs leading-relaxed text-subtle">{state.message}</p><p className="mt-3 text-[11px] text-subtle">Response checked {receivedAt(result.receivedAt)}.</p><p className="mt-4 border-t border-white/10 pt-4 text-xs leading-relaxed text-subtle">This panel shows no substitute example values. The API does not publish a forecast range.</p><BrowserAnalyticsFallback kind="difficulty" serverStatus={result.status} apiBase={apiBaseUrl()} />{!detail && <Link href="/data/difficulty" className="mt-3 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-highlight hover:underline">Open difficulty guide <Arrow className="h-4 w-4" /></Link>}</article>
   }
   const data = result.data
+  if (difficultyFreshness(data) === 'stale') {
+    // The estimated adjustment time has passed, so the API stopped updating. Say so instead of showing old figures.
+    return <article role="status" className={`${dataPanel} border-caution/30`}><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold tracking-tight">Next difficulty adjustment estimate</h2><span className="text-[10px] font-bold uppercase tracking-wider text-caution">Data delayed</span></div><p className="mt-4 text-sm font-semibold text-body">Data delayed. Last reading: block {data.current_block_height.toLocaleString('en-US')}.</p><p className="mt-2 text-xs leading-relaxed text-subtle">That reading expected the next adjustment at {receivedAt(new Date(data.next_adjustment_timestamp * 1000).toISOString())}, which has passed. This panel shows no estimate until the API reports a current block.</p><p className="mt-3 text-[11px] text-subtle">Response checked {receivedAt(result.receivedAt)}.</p>{!detail && <Link href="/data/difficulty" className="mt-3 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-highlight hover:underline">Open difficulty guide <Arrow className="h-4 w-4" /></Link>}</article>
+  }
   const percent = data.next_difficulty_pct_changes * 100
   return <article className="overflow-hidden rounded-panel border border-chart/25 bg-gradient-to-br from-surfaceAlt/70 to-surface/20">
     <div className="p-5 sm:p-7"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold tracking-tight">Next difficulty adjustment estimate</h2><span className="text-[10px] font-bold uppercase tracking-wider text-highlight">Current API estimate</span></div>
@@ -40,7 +44,7 @@ export function DifficultyReadingPanel({ result, detail = false }: { result: Bac
         { label: 'Estimated difficulty change (ratio × 100)', value: `${String(percent)}%` },
       ]} /></div></div></details>
       <p className="mt-3 text-xs text-subtle">Values marked ~ are rounded. Exact source values are available above.</p>
-      <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-subtle">The API does not say when its current block was recorded, so this page cannot verify the data’s age. Response received {receivedAt(result.receivedAt)}.</p>
+      <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-subtle">As of block {data.current_block_height.toLocaleString('en-US')}, response received {receivedAt(result.receivedAt)}. If the estimated adjustment time passes without a new reading, this panel says Data delayed.</p>
     </div><div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 px-5 py-4 sm:px-7"><p className="tabular text-xs text-subtle">Last adjustment timestamp: {receivedAt(new Date(data.last_difficulty_adjsutment_timestamp * 1000).toISOString())}</p>{!detail && <Link href="/data/difficulty" className="inline-flex min-h-10 items-center gap-2 text-xs font-bold text-highlight hover:underline">Read the difficulty guide <Arrow className="h-4 w-4" /></Link>}</div>
   </article>
 }

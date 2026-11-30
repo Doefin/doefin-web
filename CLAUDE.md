@@ -132,12 +132,14 @@ this site, and are loaded here (paths inside it are relative to `vendor/doefin-b
   `vendor/doefin-brand/assets/logos/`. Never recolour or redraw it.
 - Panels use `rounded-panel` (22px); headers use `rounded-header` (30px).
 
-## Placeholder data
+## Live data, never placeholders
 
-While there is no backend, every figure renders with an **"Illustrative — not live
-data"** badge driven by the `isLive` flag in `content/sample-data.ts`. A
-plausible-looking fake number without that badge is worse than no number. When the
-backend arrives, replace that module with a fetch and set `isLive: true`.
+Every network figure comes from the Doefin data API (`lib/bitcoin-analytics.ts`,
+`lib/server/landing-history.ts`, `lib/server/public-market-snapshot.ts`) and shows the
+block it was read at. When the API falls behind (`difficultyFreshness`), the page says
+**Data delayed** and shows no substitute values. Never put a made-up number on a page;
+labelled teaching exercises (the forecast-evaluation guide) and calculator presets are
+the only exceptions. Each environment reads only its own API (`lib/environment.ts`).
 
 ## What this project deliberately does not have
 
