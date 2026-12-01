@@ -23,8 +23,9 @@ export const site = {
   /** The shared inbox. Every contact link on the site uses it. */
   contactEmail: 'info@doefin.com',
   xUrl: 'https://x.com/doefinofficial',
-  // The Organization sameAs. Add LinkedIn and GitHub once those profiles exist.
-  sameAs: ['https://x.com/doefinofficial'],
+  linkedinUrl: 'https://www.linkedin.com/company/doefin/',
+  // The Organization sameAs: the company's own public profiles.
+  sameAs: ['https://x.com/doefinofficial', 'https://www.linkedin.com/company/doefin/'],
 } as const
 
 export const nav = [
