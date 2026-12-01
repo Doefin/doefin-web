@@ -6,6 +6,8 @@ export type PublicMarket = {
 export type PublicMarketSnapshot = {
   fetchedAt: string; currentBlock: number; currentDifficultyTrillions: number;
   averageFeeBtc: string | null; markets: PublicMarket[];
+  /** Open markets left out of `markets` because a Yes or No price is missing. Pages explain them instead of showing zero. */
+  unpricedMarkets?: number;
 }
 export const PUBLIC_MARKET_STALE_MS = 180_000
 export type MarketSide = 'yes' | 'no'
@@ -42,12 +44,14 @@ export function normalizePublicSnapshot(analyticsValue: unknown, marketsValue: u
   if (!positiveInteger(currentBlock) || !positive(rawDifficulty) || !Array.isArray(payload.markets)) throw new Error('The network or market response is incomplete.')
   const currentDifficultyTrillions = rawDifficulty / 1e12
   const candidates: PublicMarket[] = []
+  let unpricedMarkets = 0
   for (const value of payload.markets) {
     const row = object(value)
     if (row.resolved !== false || !positiveInteger(row.marketId) || !positiveInteger(row.targetBlock) || row.targetBlock <= currentBlock || !positiveInteger(row.settlementBlock) || row.settlementBlock < row.targetBlock || !positive(row.difficultyThresholdTrillions) || typeof row.currency !== 'string' || !/^[A-Za-z0-9_-]{1,32}$/.test(row.currency) || typeof row.id !== 'string' || !row.id || row.id.length > 200) continue
     const yesPrice = price(row.yesPriceExact ?? row.yesPrice), noPrice = price(row.noPriceExact ?? row.noPrice)
     // A missing price cannot safely supply either side's estimate on the public site.
-    if (!yesPrice || !noPrice) continue
+    // The market is still open, so it is counted: pages say so rather than showing zero.
+    if (!yesPrice || !noPrice) { unpricedMarkets++; continue }
     candidates.push({ id: row.id, marketId: row.marketId, currency: row.currency, targetBlock: row.targetBlock, settlementBlock: row.settlementBlock, difficultyTrillions: row.difficultyThresholdTrillions, yesPrice, noPrice })
   }
   const keys = (market: PublicMarket) => [String(market.marketId), market.id, JSON.stringify([market.currency, market.targetBlock, market.difficultyTrillions])]
@@ -55,11 +59,11 @@ export function normalizePublicSnapshot(analyticsValue: unknown, marketsValue: u
   for (const market of candidates) keys(market).forEach((key, index) => counts.set(`${index}:${key}`, (counts.get(`${index}:${key}`) ?? 0) + 1))
   const markets = candidates.filter(market => keys(market).every((key, index) => counts.get(`${index}:${key}`) === 1)).sort((a, b) => a.targetBlock - b.targetBlock || a.difficultyTrillions - b.difficultyTrillions || a.currency.localeCompare(b.currency))
   const fee = object(feesValue).avg_fee_btc
-  return { fetchedAt, currentBlock, currentDifficultyTrillions, averageFeeBtc: validDecimal(fee) ? fee : null, markets }
+  return { fetchedAt, currentBlock, currentDifficultyTrillions, averageFeeBtc: validDecimal(fee) ? fee : null, markets, unpricedMarkets }
 }
 export function isPublicSnapshot(value: unknown): value is PublicMarketSnapshot {
   const row = object(value)
-  return typeof row.fetchedAt === 'string' && Number.isFinite(Date.parse(row.fetchedAt)) && positiveInteger(row.currentBlock) && positive(row.currentDifficultyTrillions) && (row.averageFeeBtc === null || validDecimal(row.averageFeeBtc)) && Array.isArray(row.markets) && row.markets.every(value => {
+  return typeof row.fetchedAt === 'string' && Number.isFinite(Date.parse(row.fetchedAt)) && positiveInteger(row.currentBlock) && positive(row.currentDifficultyTrillions) && (row.averageFeeBtc === null || validDecimal(row.averageFeeBtc)) && (row.unpricedMarkets === undefined || (Number.isSafeInteger(row.unpricedMarkets) && (row.unpricedMarkets as number) >= 0)) && Array.isArray(row.markets) && row.markets.every(value => {
     const m = object(value)
     return typeof m.id === 'string' && typeof m.currency === 'string' && positiveInteger(m.marketId) && positiveInteger(m.targetBlock) && positiveInteger(m.settlementBlock) && positive(m.difficultyTrillions) && price(m.yesPrice) !== null && price(m.noPrice) !== null
   })
