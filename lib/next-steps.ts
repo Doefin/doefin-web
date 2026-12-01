@@ -17,6 +17,11 @@ const step = {
   estimate: { label: 'Estimate your exposure', href: '/tools/difficulty-exposure', cta: 'calculator' },
   planHedge: { label: 'Plan a hedge', href: '/tools/hedge-planner', cta: 'planner' },
   openMarkets: { label: 'See open markets', href: '/markets', cta: 'institutions' },
+  bookCall: { label: 'Book a call on your numbers', href: '/contact', cta: 'contact' },
+  proposePilot: { label: 'Propose a pilot', href: '/contact', cta: 'contact' },
+  requestQuote: { label: 'Request a quote', href: '/contact', cta: 'contact' },
+  jointNote: { label: 'Plan a joint note', href: '/contact', cta: 'contact' },
+  pressContact: { label: 'Ask for the data', href: '/contact', cta: 'contact' },
   calculatorGuides: { label: 'Read the calculator guides', href: '/academy#guides', cta: 'guides' },
   dataset: { label: 'Download the dataset', href: '/api/v3/research/v1/dataset?format=csv', cta: 'dataset' },
   follow: { label: 'Follow adjustments on X', href: site.xUrl, cta: 'follow', external: true },
@@ -24,8 +29,14 @@ const step = {
 
 const rules: { match: RegExp; steps: NextSteps }[] = [
   { match: /^\/product(?:\/|$)/, steps: { primary: step.enterApp, secondary: step.contractDocs } },
-  { match: /^\/for\/miners$/, steps: { primary: step.planHedge, secondary: step.contact } },
-  { match: /^\/for\/funds$/, steps: { primary: step.openMarkets, secondary: step.contact } },
+  // Persona pages: each closes on its own call to action, as in its hero.
+  { match: /^\/for\/mining-companies$/, steps: { primary: step.bookCall, secondary: step.planHedge } },
+  { match: /^\/for\/miners$/, steps: { primary: step.enterApp, secondary: step.planHedge } },
+  { match: /^\/for\/pools-and-hosting$/, steps: { primary: step.proposePilot, secondary: step.contractDocs } },
+  { match: /^\/for\/funds$/, steps: { primary: step.openMarkets, secondary: step.requestQuote } },
+  { match: /^\/for\/lenders$/, steps: { primary: step.jointNote, secondary: step.estimate } },
+  { match: /^\/for\/media$/, steps: { primary: step.pressContact, secondary: step.follow } },
+  { match: /^\/for\/investors$/, steps: { primary: step.diligence, secondary: step.contact } },
   { match: /^\/about$/, steps: { primary: step.contact, secondary: step.diligence } },
   { match: /^\/diligence$/, steps: { primary: step.requestPack, secondary: step.enterApp } },
   { match: /^\/contact$/, steps: { primary: step.diligence } },

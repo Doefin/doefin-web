@@ -8,6 +8,12 @@ import { site } from '@/lib/site'
 import { audienceProof } from '@/lib/server/audience-proof'
 import { getLandingHistory } from '@/lib/server/landing-history'
 import { DataSeries } from '../DataDetail'
+import { getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
+import { difficultyFreshness } from '@/lib/bitcoin-analytics-contract'
+import { exposureDefaults } from '@/lib/exposure'
+import { dateLong, int } from '@/lib/format'
+import type { AudiencePage } from '@/content/audience-types'
+import { BorrowerCoverage, CopyCitation, FleetShortfall, PoolExposure, PriceView, ViewPosition, type DoorDifficulty } from './DoorWidgets'
 import { Arrow } from '../Arrow'
 import styles from '../audience.module.css'
 
@@ -24,24 +30,55 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
 const section = 'mt-14 sm:mt-16'
 const h2 = 'text-2xl font-extrabold tracking-[-0.025em] sm:text-[28px]'
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight'
+const signed = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(2)}%`
+
+type History = Awaited<ReturnType<typeof getLandingHistory>>
+type Analytics = Awaited<ReturnType<typeof getDifficultyAnalytics>>
+
+/** Media: the latest adjustment and the current estimate, each with its block, and a line to cite. */
+function MediaFigure({ history, analytics }: { history: History; analytics: Analytics }) {
+  const last = history?.points.at(-1)
+  const next = analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current' ? analytics.data : null
+  if (!last) return <div role="status" className="rounded-panel border border-caution/30 bg-surface/25 p-5 sm:p-7"><p className="text-sm font-semibold text-body">Data delayed.</p><p className="mt-2 text-xs leading-relaxed text-subtle">The latest adjustment could not be read from the data API. This page shows no substitute values.</p></div>
+  const citation = `Bitcoin mining difficulty changed by ${signed(last.changePct)} at block ${int(last.height)} on ${dateLong(last.date)}. Source: Doefin, doefin.com/data/difficulty.`
+  return <div className="grid gap-4 lg:grid-cols-3">
+    <div className="rounded-xl border border-white/10 bg-ink/40 p-4"><p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">Latest adjustment</p><p className="tabular mt-2 text-3xl font-extrabold tracking-[-0.03em] text-highlight">{signed(last.changePct)}</p><p className="mt-1 text-xs leading-relaxed text-subtle">Block {int(last.height)}, <time dateTime={last.date}>{dateLong(last.date)}</time>. {last.difficultyT ? `Difficulty ${last.difficultyT.toFixed(2)}T.` : ''}</p></div>
+    <div className="rounded-xl border border-white/10 bg-ink/40 p-4"><p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">Current estimate for the next one</p>{next ? <><p className="tabular mt-2 text-3xl font-extrabold tracking-[-0.03em] text-body">{signed(next.next_difficulty_pct_changes)}</p><p className="mt-1 text-xs leading-relaxed text-subtle">At block {int(next.next_difficulty_adjustment_block_height)}, expected around <time dateTime={new Date(next.next_adjustment_timestamp * 1000).toISOString()}>{dateLong(new Date(next.next_adjustment_timestamp * 1000).toISOString())}</time>. An estimate from the current period, read at block {int(next.current_block_height)}.</p></> : <p className="mt-2 text-sm text-subtle">Data delayed. No estimate is shown.</p>}</div>
+    <CopyCitation text={citation} />
+  </div>
+}
+
+function Widget({ page, difficulty, history, analytics }: { page: AudiencePage; difficulty: DoorDifficulty; history: History; analytics: Analytics }) {
+  switch (page.widget?.kind) {
+    case 'fleet-shortfall': return <FleetShortfall difficulty={difficulty} />
+    case 'view-position': return <ViewPosition difficulty={difficulty} />
+    case 'pool-exposure': return <PoolExposure difficulty={difficulty} />
+    case 'price-view': return <PriceView difficulty={difficulty} />
+    case 'borrower-coverage': return <BorrowerCoverage difficulty={difficulty} />
+    case 'media-figure': return <><MediaFigure history={history} analytics={analytics} /><div className="mt-6"><DataSeries metric="difficultyT" history={history} /></div></>
+    default: return null
+  }
+}
 
 /**
- * One short page per audience: what changes for them, how a market works, one chart, the
- * limits, the questions they ask, and links to the pages that carry the detail. No tool is
- * embedded; the tools have their own pages.
+ * One page per persona: their situation in their words, one small interactive piece on
+ * their own numbers, how a market works, why they can check it, their questions, and
+ * links to the tools and pages that carry the detail.
  */
 export default async function DoorPage({ params }: { params: Promise<Params> }) {
   const page = getAudience((await params).audience)
   if (!page) notFound()
-  const history = await getLandingHistory()
-  const proof = await audienceProof(page.proof, history)
+  const [history, analytics] = await Promise.all([getLandingHistory(), getDifficultyAnalytics()])
+  const proof = page.proof ? await audienceProof(page.proof, history) : null
+  const live = analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current' ? analytics.data : null
+  const difficulty: DoorDifficulty = live ? { diffT: Math.round(live.current_difficulty / 1e10) / 100, live: true, block: live.current_block_height } : { diffT: exposureDefaults.diffT, live: false }
   const path = `/for/${page.slug}`
   return <Container className="pb-14 pt-6 sm:pb-20 sm:pt-8">
     <BreadcrumbData items={[{ name: page.navLabel, href: path }]} />
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: page.seo.title, description: page.seo.description, url: `${site.url}${path}`, audience: { '@type': 'BusinessAudience', audienceType: page.audienceType }, publisher: publisherRef })} />
     <Link href="/#who-its-for" className="inline-flex min-h-10 items-center text-xs font-semibold text-subtle hover:text-body">← Who Doefin is for</Link>
 
-    <header className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,1fr)] lg:items-end lg:gap-14">
+    <header className={`mt-4 grid gap-8 lg:items-end lg:gap-14 ${proof ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,1fr)]' : ''}`}>
       <div>
         <p className={styles.eyebrow}>{page.eyebrow}</p>
         <h1 className={styles.title}>{page.h1}</h1>
@@ -51,12 +88,12 @@ export default async function DoorPage({ params }: { params: Promise<Params> }) 
           <Link href={page.secondaryCta.href} className={`inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-highlight hover:underline ${focus}`}>{page.secondaryCta.label}</Link>
         </div>
       </div>
-      <aside aria-labelledby="proof-label" className="rounded-panel border border-white/10 bg-surface/40 p-6 sm:p-7">
+      {proof && <aside aria-labelledby="proof-label" className="rounded-panel border border-white/10 bg-surface/40 p-6 sm:p-7">
         <p className="tabular text-[44px] font-extrabold leading-none tracking-[-0.045em] text-highlight sm:text-[52px]">{proof.value}</p>
         <p id="proof-label" className="mt-3 text-sm font-semibold text-body">{proof.label}{proof.asOf && <>, <time dateTime={proof.asOf.iso}>{proof.asOf.text}</time></>}</p>
         <p className="mt-3 text-xs leading-[1.8] text-subtle">{proof.detail}</p>
         <p className="mt-4 border-t border-white/10 pt-3 text-[11px] leading-relaxed text-subtle">Source: {proof.source}.</p>
-      </aside>
+      </aside>}
     </header>
 
     <section className={section} aria-labelledby="why-title">
@@ -66,29 +103,26 @@ export default async function DoorPage({ params }: { params: Promise<Params> }) 
       </ul>
     </section>
 
+    {page.widget && <section className={section} aria-labelledby="try-title">
+      <h2 id="try-title" className={h2}>{page.widget.title}</h2>
+      <p className="mt-3 max-w-2xl text-sm leading-[1.8] text-subtle">{page.widget.intro}</p>
+      <div className="mt-6"><Widget page={page} difficulty={difficulty} history={history} analytics={analytics} /></div>
+      {page.widget.tool && <Link href={page.widget.tool.href} className={`mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline ${focus}`}>{page.widget.tool.label}<Arrow className="h-4 w-4" /></Link>}
+    </section>}
+
     <section className={section} aria-labelledby="how-title">
       <h2 id="how-title" className={h2}>How it works</h2>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <ol className="grid gap-4" role="list">
-          {page.steps.map((step, index) => <li key={step.title} className="flex gap-4"><span aria-hidden="true" className="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-active/35 text-sm font-bold text-highlight">{index + 1}</span><div><h3 className="text-base font-bold">{step.title}</h3><p className="mt-1 text-sm leading-[1.75] text-subtle">{step.body}</p></div></li>)}
-        </ol>
-        <aside aria-label="Worked example" className="rounded-panel border border-white/10 bg-ink/40 p-5 sm:p-6">
-          <p className="inline-flex rounded-md border border-white/15 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-subtle">Illustrative</p>
-          <p className="mt-4 text-sm leading-[1.8] text-body">{page.example.text}</p>
-          <p className="mt-3 text-xs leading-relaxed text-subtle">{page.example.note}</p>
-        </aside>
-      </div>
+      <ol className="mt-6 grid gap-5 md:grid-cols-3" role="list">
+        {page.steps.map((step, index) => <li key={step.title} className="flex gap-4"><span aria-hidden="true" className="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-active/35 text-sm font-bold text-highlight">{index + 1}</span><div><h3 className="text-base font-bold">{step.title}</h3><p className="mt-1 text-sm leading-[1.75] text-subtle">{step.body}</p></div></li>)}
+      </ol>
     </section>
 
-    <section className={section} aria-labelledby="history-title">
-      <h2 id="history-title" className={h2}>Difficulty, adjustment by adjustment</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-[1.8] text-subtle">Every market settles on this number. It changes once every 2,016 blocks, about every two weeks.</p>
-      <div className="mt-6"><DataSeries metric="difficultyT" history={history} /></div>
-    </section>
-
-    <section className={section} aria-labelledby="limits-title">
-      <h2 id="limits-title" className={h2}>Before you trade</h2>
-      <p className="mt-4 max-w-3xl text-[15px] leading-[1.8] text-subtle">{page.trust}</p>
+    <section className={section} aria-labelledby="trust-title">
+      <h2 id="trust-title" className={h2}>Why you can check it</h2>
+      <ul className={`mt-6 grid gap-4 ${page.proofPoints.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`} role="list">
+        {page.proofPoints.map(point => <li key={point.title} className="border-l-2 border-brand/60 pl-4"><h3 className="text-base font-bold">{point.title}</h3><p className="mt-1 text-sm leading-[1.75] text-subtle">{point.body}</p></li>)}
+      </ul>
+      <p className="mt-8 max-w-3xl rounded-panel border border-white/10 bg-surface/25 p-5 text-sm leading-[1.8] text-subtle sm:p-6"><strong className="mb-1 block text-body">Before you trade</strong>{page.trust}</p>
     </section>
 
     <section className={section} aria-labelledby="faq-title">
@@ -112,4 +146,3 @@ export default async function DoorPage({ params }: { params: Promise<Params> }) 
     </nav>
   </Container>
 }
-

@@ -40,6 +40,8 @@ const PAGES = [
   ['/data/difficulty', 'Difficulty data'],
   ['/for/miners', 'Miners page'],
   ['/for/funds', 'Funds page'],
+  ['/for/mining-companies', 'Mining companies page'],
+  ['/for/media', 'Media page'],
   ['/tools/hedge-planner', 'Hedge planner'],
   ['/markets', 'Open markets'],
 ]

@@ -12,12 +12,13 @@ const glossary = await load('content/glossary.ts')
 const indexing = await load('lib/indexing.ts')
 assert.equal(indexing.indexingEnabled, process.env.NEXT_PUBLIC_SITE_INDEXING === 'on', 'Indexing follows NEXT_PUBLIC_SITE_INDEXING only')
 assert(indexing.unindexedPaths.includes('/invite'), 'Invite links are never indexed')
-assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 'Tools', 'Data & research', 'Learn'])
+assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 'Who it is for', 'Tools', 'Data & research', 'Learn'])
 // One menu on every page: there is no separate learning-page variant.
 assert.equal(policy.isCommentaryPath, undefined, 'Learning pages use the same header as every other page')
 const destinations = policy.navigationGroups.flatMap(group => group.sections.flatMap(section => section.items.map(item => item.href)))
 assert.deepEqual([...destinations].sort(), [
-  '/product', '/product/settlement', '/for/miners', '/for/funds', '/markets',
+  '/product', '/product/settlement', '/markets',
+  '/for/mining-companies', '/for/miners', '/for/pools-and-hosting', '/for/funds', '/for/lenders', '/for/media', '/for/investors',
   '/docs', '/diligence', '/docs/risks-and-limitations', '/about', '/contact',
   '/tools', '/tools/difficulty-exposure', '/tools/hosting-effective-rate', '/tools/fleet-payback', '/tools/hedge-planner',
   '/data', '/data/difficulty', '/data/hashrate',

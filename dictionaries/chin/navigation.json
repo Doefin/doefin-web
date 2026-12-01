@@ -66,5 +66,20 @@
   "Enter app ↗": "进入应用 ↗",
   "Diligence": "尽职调查",
   "Contact": "联系我们",
-  "Rewards terms": "奖励条款"
+  "Rewards terms": "奖励条款",
+  "Who it is for": "适用对象",
+  "Mining, capital and ecosystem": "矿业、资本与生态",
+  "Mining": "挖矿",
+  "Capital": "资本",
+  "Ecosystem": "生态",
+  "Mining companies": "矿业公司",
+  "Independent miners": "独立矿工",
+  "Pools and hosting": "矿池与托管",
+  "Funds and desks": "基金与交易台",
+  "Lenders and banks": "贷款方与银行",
+  "Media and data": "媒体与数据",
+  "Investors": "投资者",
+  "For mining operators": "面向矿场运营者",
+  "What difficulty takes from your fleet": "难度上升会让你的矿机少挖多少",
+  "See the BTC a difficulty rise takes, and what a position could offset.": "查看难度上升会让你少产出多少 BTC，以及一个头寸可以抵消其中多少。"
 }
