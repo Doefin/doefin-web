@@ -1,6 +1,6 @@
 export type ToolGuideContent = {
   /** Publishing metadata for the standalone long-form guide at /academy/guides/<slug>. */
-  article: { title: string; seoTitle: string; summary: string; publishedAt?: string }
+  article: { title: string; seoTitle: string; summary: string; publishedAt?: string; updatedAt?: string }
   whatItIs: string
   whoFor: string
   howToUse: string[]

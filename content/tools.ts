@@ -11,6 +11,10 @@ export type ToolExample = {
   inputs: [string, string][]
   steps: [string, string][]
   body: string[]
+  /** Dates per lib/content-dates.ts. Nothing is public before cutover, so none has publishedAt yet. */
+  publishedAt?: string
+  updatedAt?: string
+  reviewedAt?: string
 }
 
 export type Tool = {
@@ -79,6 +83,7 @@ export const TOOLS: Tool[] = [
 export const EXAMPLES: ToolExample[] = [
   {
     slug: 'advertised-6-5-cents',
+    reviewedAt: '2026-08-31',
     toolSlug: 'hosting-effective-rate',
     seoTitle: 'Hosting at $0.065/kWh: the effective cost',
     title: 'An advertised $0.065/kWh contract',
@@ -108,6 +113,7 @@ export const EXAMPLES: ToolExample[] = [
   },
   {
     slug: 'high-curtailment',
+    reviewedAt: '2026-08-31',
     toolSlug: 'hosting-effective-rate',
     seoTitle: 'Cheap hosting with heavy curtailment',
     title: 'A cheap rate with heavy curtailment',
@@ -137,6 +143,7 @@ export const EXAMPLES: ToolExample[] = [
   },
   {
     slug: 'well-run-site',
+    reviewedAt: '2026-08-31',
     toolSlug: 'hosting-effective-rate',
     seoTitle: 'Hosting at a well-run site: the effective cost',
     title: 'A well-run site',
@@ -170,6 +177,7 @@ export const EXAMPLES: ToolExample[] = [
 EXAMPLES.push(
   {
     slug: 'one-exahash-four-epochs',
+    reviewedAt: '2026-08-31',
     toolSlug: 'difficulty-exposure',
     seoTitle: '1 EH/s over four epochs: difficulty exposure',
     title: 'One exahash over four epochs',
@@ -201,6 +209,7 @@ EXAMPLES.push(
   },
   {
     slug: 'static-versus-range',
+    reviewedAt: '2026-08-31',
     toolSlug: 'fleet-payback',
     seoTitle: 'What a static difficulty assumption costs',
     title: 'A static assumption versus a range',

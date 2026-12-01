@@ -22,14 +22,14 @@ function object(value: unknown, fields: readonly string[]): Row {
 export function parseToolGuides(value: unknown): ToolGuide[] {
   parseGuideManifest(value)
   return (value as Row[]).map(row => {
-    if (!(guideTools as readonly unknown[]).includes(row.toolSlug) || !Number.isInteger(row.sortOrder) || Number(row.sortOrder) < 0 || (!guideDate(row.reviewedAt) || !guideDate((row.article as Row | null)?.publishedAt))) throw new Error('Invalid tool guide tool/order/date')
+    if (!(guideTools as readonly unknown[]).includes(row.toolSlug) || !Number.isInteger(row.sortOrder) || Number(row.sortOrder) < 0 || (!guideDate(row.reviewedAt) || !guideDate((row.article as Row | null)?.publishedAt) || !guideDate((row.article as Row | null)?.updatedAt))) throw new Error('Invalid tool guide tool/order/date')
     if ((guideTools as readonly unknown[]).includes(row.slug) && row.toolSlug !== row.slug) throw new Error('Canonical tool guide mapping changed')
     const article = object(row.article,['title','seoTitle','summary'])
-    const publishedAt = (row.article as Row).publishedAt
+    const { publishedAt, updatedAt } = row.article as Row
     if (!Array.isArray(row.inputs) || !row.inputs.length || !Array.isArray(row.readingResults) || !row.readingResults.length) throw new Error('Invalid tool guide inputs/results')
     const walkthrough = object(row.walkthrough,['title','setup','takeaway'])
     const guide = {
-      article: {...article,...(publishedAt ? {publishedAt}: {})},
+      article: {...article,...(publishedAt ? {publishedAt}: {}),...(updatedAt ? {updatedAt}: {})},
       ...object(row,['whatItIs','whoFor']), howToUse:strings(row.howToUse),
       inputs:row.inputs.map(input => object(input,['label','means','whereToFind','typical'])),
       readingResults:row.readingResults.map(result => object(result,['figure','means','soWhat'])),

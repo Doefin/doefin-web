@@ -7,7 +7,9 @@ import { Callout, DataTable, Eyebrow, Prose } from '@/components/ui'
 import { EXAMPLES, guideDiscovery, TOOLS } from '@/content'
 import { jsonLd, pageNodeId, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
-import { NextLinks, Reviewed } from '@/components/content/NextLinks'
+import { NextLinks } from '@/components/content/NextLinks'
+import { PageDates } from '@/components/content/PageDates'
+import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
 
 export function generateStaticParams() {
   return EXAMPLES.map((e) => ({ tool: e.toolSlug, case: e.slug }))
@@ -25,6 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
     title: e.seoTitle,
     description: `${e.headline}. ${e.summary}`,
     path: `/tools/${tool}/example/${c}`,
+    type: 'article',
+    ...datesOpenGraph(e),
   })
 }
 
@@ -39,7 +43,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ tool: 
 
   return (
     <GuidesPublicationProvider slugs={guides.map(row=>row.slug)}><Container size="narrow" className="py-16">
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: e.title, description: e.summary, mainEntityOfPage: `${site.url}/tools/${t.slug}/example/${e.slug}`, publisher: publisherRef, about: { '@id': pageNodeId(`/tools/${t.slug}`, 'app') } })} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: e.title, description: e.summary, mainEntityOfPage: `${site.url}/tools/${t.slug}/example/${e.slug}`, publisher: publisherRef, about: { '@id': pageNodeId(`/tools/${t.slug}`, 'app') }, ...datesJsonLd(e) })} />
       <Breadcrumbs
         items={[
           { name: 'Tools', href: '/tools' },
@@ -100,7 +104,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ tool: 
         ]}
       />
 
-      <Reviewed />
+      {(e.publishedAt || e.updatedAt || e.reviewedAt) && <p className="mt-12 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/[0.07] pt-6 text-xs text-muted/70"><PageDates dates={e} /></p>}
     </Container></GuidesPublicationProvider>
   )
 }

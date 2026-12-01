@@ -88,7 +88,7 @@ const identity = loadTypescript('studio/glossaryIdentity.ts')
 const sanity = { defineType: value => value, defineField: value => value, defineArrayMember: value => value }
 const topicSchema = loadTypescript('studio/schemaTypes/topic.ts', { sanity, '../glossaryIdentity': identity }).topic
 const anchorContract = loadTypescript('content/editorial-contract.ts')
-const articleSchema = loadTypescript('studio/schemaTypes/editorialArticle.ts', { sanity, '../glossaryIdentity': identity, '../../content/editorial-contract': anchorContract }).editorialArticle
+const articleSchema = loadTypescript('studio/schemaTypes/editorialArticle.ts', { sanity, '../glossaryIdentity': identity, '../../content/editorial-contract': anchorContract, './dateFields': loadTypescript('studio/schemaTypes/dateFields.ts', { sanity }) }).editorialArticle
 const validator = (schema, field) => {
   let callback
   const rule = { required() { return this }, min() { return this }, unique() { return this }, custom(fn) { callback = fn; return this } }
@@ -129,7 +129,7 @@ const actionClient = {
   patch(id) { assert.equal(id, draft._id); return { ifRevisionId(rev) { assert.equal(rev, draft._rev); return this }, setIfMissing(value) { stamp = value; return this }, async commit() { draft = { ...stamp, ...draft } } } },
 }
 const actionFactory = loadTypescript('studio/permanentSlugPublishAction.ts', {
-  react: { useState: value => [value, () => {}] }, '@sanity/ui/toast': { useToast: () => ({ push: () => assert.fail('Unexpected publish error') }) }, './glossaryIdentity': identity,
+  react: { useState: value => [value, () => {}] }, '@sanity/ui/toast': { useToast: () => ({ push: () => assert.fail('Unexpected publish error') }) }, './glossaryIdentity': identity, './publishDates': loadTypescript('studio/publishDates.ts'),
 }).permanentSlugPublishAction
 const publish = actionFactory(() => ({ label: 'Publish', onHandle() { assert.equal(draft.canonicalSlug, 'first-url'); assert.equal(draft.canonicalKind, 'blog'); delegated = true } }), { getClient: () => actionClient })
 await publish({ id: 'new-article-id' }).onHandle()
@@ -137,9 +137,10 @@ assert(delegated, 'Actual normal publish action stamps slug and kind before dele
 assert.notEqual(await articleSlugValidator({ current: 'renamed' }, noRowsContext(draft)), true)
 assert.notEqual(await kindValidator('academy', noRowsContext(draft)), true, 'Arbitrary-ID kind remains fixed after unpublish')
 assert.equal(await kindValidator('blog', noRowsContext(draft)), true)
-const config = loadTypescript('studio/sanity.config.ts', { sanity: { defineConfig: value => value }, 'sanity/structure': { structureTool: () => ({}) }, './permanentSlugPublishAction': { permanentSlugPublishAction: actionFactory }, './schemaTypes/glossaryTerm': { glossaryTerm: {} }, './schemaTypes/toolGuide': { toolGuide: {} }, './schemaTypes/faqItem': { faqItem: {} }, './schemaTypes/homeFaqPlacement': { homeFaqPlacement: {} }, './schemaTypes/docPage': {docPage:{}}, './schemaTypes/topic': { topic: topicSchema }, './schemaTypes/editorialArticle': { editorialArticle: articleSchema }, './schemaTypes/aboutPage': { aboutPage: {} }, './schemaTypes/authorProfile': { authorProfile: {} }, './schemaTypes/researchReport': { researchReport: {} }, './schemaTypes/researchMethodology': { researchMethodology: {} } }).default
+const config = loadTypescript('studio/sanity.config.ts', { sanity: { defineConfig: value => value }, 'sanity/structure': { structureTool: () => ({}) }, './permanentSlugPublishAction': { permanentSlugPublishAction: actionFactory }, './publishDates': loadTypescript('studio/publishDates.ts'), './schemaTypes/glossaryTerm': { glossaryTerm: {} }, './schemaTypes/toolGuide': { toolGuide: {} }, './schemaTypes/faqItem': { faqItem: {} }, './schemaTypes/homeFaqPlacement': { homeFaqPlacement: {} }, './schemaTypes/docPage': {docPage:{}}, './schemaTypes/topic': { topic: topicSchema }, './schemaTypes/editorialArticle': { editorialArticle: articleSchema }, './schemaTypes/aboutPage': { aboutPage: {} }, './schemaTypes/authorProfile': { authorProfile: {} }, './schemaTypes/researchReport': { researchReport: {} }, './schemaTypes/researchMethodology': { researchMethodology: {} } }).default
 for (const type of ['glossaryTerm', 'topic', 'editorialArticle']) {
   const actions = ['publish', 'duplicate', 'restore', 'unpublish'].map(name => Object.assign(() => ({ label: name }), { action: name }))
-  assert.deepEqual(config.document.actions(actions, { schemaType: type, getClient: () => actionClient }).map(action => action.action), ['publish', 'unpublish'])
+  // Dated types (studio/publishDates.ts) also get "Publish as update", which has no built-in action name.
+  assert.deepEqual(config.document.actions(actions, { schemaType: type, getClient: () => actionClient }).map(action => action.action), type === 'editorialArticle' ? ['publish', 'unpublish', undefined] : ['publish', 'unpublish'])
 }
 console.log('Passed editorial seed fidelity/anchors/dates, topic identities, safe draft-aware create-only import and idempotence, existing-record preservation, actual schema references/uniqueness, and publish/unpublish slug+kind permanence.')

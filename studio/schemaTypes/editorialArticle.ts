@@ -1,6 +1,7 @@
 import { isEditorialAnchor } from '../../content/editorial-contract'
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { isUniqueContentSlug, validatePermanentKind, validatePermanentSlug } from '../glossaryIdentity'
+import { publishedAtField, updatedAtField } from './dateFields'
 
 const nonBlank = (value: unknown) => typeof value === 'string' && value.trim().length > 0 || 'Enter nonempty text.'
 export const editorialArticle = defineType({
@@ -37,7 +38,8 @@ export const editorialArticle = defineType({
       return new Set(anchors).size === anchors.length || 'Every section needs a unique heading anchor.'
     }) }),
     defineField({ name: 'reviewedAt', title: 'Last reviewed date (optional)', type: 'date', description: 'Editorial review date. It is not a publication date.' }),
-    defineField({ name: 'publishedAt', title: 'First publication date (optional)', type: 'date', description: 'Set only when supported by publication evidence. Do not copy the review date into this field.' }),
+    publishedAtField(),
+    updatedAtField(),
     defineField({ name: 'reviewDateSource', type: 'string', hidden: true, readOnly: true, validation: rule => rule.custom(value => !value || value === 'legacy-shared-review-date' || 'Unknown migration provenance.') }),
   ],
   preview: { select: { title: 'title', subtitle: 'kind' } },

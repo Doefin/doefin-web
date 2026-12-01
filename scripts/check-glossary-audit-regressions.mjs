@@ -100,7 +100,7 @@ const identityClient = {
 }
 let delegated = false
 const actionFactory = loadTypescript('studio/permanentSlugPublishAction.ts', {
-  react: { useState: x => [x, () => {}] }, '@sanity/ui/toast': { useToast: () => ({ push: () => assert.fail('Unexpected publish error') }) }, './glossaryIdentity': identity,
+  react: { useState: x => [x, () => {}] }, '@sanity/ui/toast': { useToast: () => ({ push: () => assert.fail('Unexpected publish error') }) }, './glossaryIdentity': identity, './publishDates': loadTypescript('studio/publishDates.ts'),
 }).permanentSlugPublishAction
 const action = actionFactory(() => ({ label: 'Publish', onHandle() { assert.equal(draft.canonicalSlug, 'first-url'); delegated = true } }), { getClient: () => identityClient })
 await action({ id: 'new-editor-id' }).onHandle()
@@ -109,7 +109,7 @@ assert.notEqual(await validator({ current: 'renamed' }, context(draft)), true, '
 assert.equal(await validator({ current: 'first-url' }, context(draft)), true, 'Unpublish preserves ability to republish same URL')
 const studioConfig = loadTypescript('studio/sanity.config.ts', {
   sanity: { defineConfig: value => value }, 'sanity/structure': { structureTool: () => ({}) },
-  './permanentSlugPublishAction': { permanentSlugPublishAction: actionFactory }, './schemaTypes/glossaryTerm': { glossaryTerm: schema },
+  './permanentSlugPublishAction': { permanentSlugPublishAction: actionFactory }, './publishDates': loadTypescript('studio/publishDates.ts'), './schemaTypes/glossaryTerm': { glossaryTerm: schema },
   './schemaTypes/toolGuide': { toolGuide: {} }, './schemaTypes/faqItem': { faqItem: {} }, './schemaTypes/homeFaqPlacement': { homeFaqPlacement: {} }, './schemaTypes/docPage': { docPage: {name:'docPage'} },
   './schemaTypes/topic': { topic: { name: 'topic' } }, './schemaTypes/editorialArticle': { editorialArticle: { name: 'editorialArticle' } },
   './schemaTypes/aboutPage': { aboutPage: {} }, './schemaTypes/authorProfile': { authorProfile: {} }, './schemaTypes/researchReport': { researchReport: {} }, './schemaTypes/researchMethodology': { researchMethodology: {} },

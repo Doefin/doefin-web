@@ -16,5 +16,6 @@ export type V3EditorialArticle = {
   sortOrder: number
   reviewedAt?: string
   publishedAt?: string
+  updatedAt?: string
   reviewDateSource?: string
 }

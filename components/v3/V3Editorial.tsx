@@ -4,7 +4,8 @@ import { AutoLinkedProse } from '@/components/content/AutoLinkedProse'
 import { allGuides, allV3Editorial, getV3Editorial, getV3Topic, type V3EditorialArticle } from '@/content'
 import { authorNode, seo, jsonLd, publisherRef, v3SocialImage } from '@/lib/seo'
 import { site } from '@/lib/site'
-import { dateLong } from '@/lib/format'
+import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
+import { PageDates } from '@/components/content/PageDates'
 import { ContentLinks, ContentPage } from './ContentPage'
 import { V3BlogIndex } from './V3BlogIndex'
 import { V3BlogPost } from './V3BlogPost'
@@ -36,17 +37,17 @@ function article(kind: Kind) {
     generateMetadata: async ({ params }: { params: Promise<{ slug: string }> }) => {
       const item = await getV3Editorial(kind, (await params).slug)
       if (!item) notFound()
-      return seo({ title: item.title, description: item.summary, path: path(kind, item.slug), type: 'article', publishedTime: item.publishedAt })
+      return seo({ title: item.title, description: item.summary, path: path(kind, item.slug), type: 'article', ...datesOpenGraph(item) })
     },
     default: async function Article({ params }: { params: Promise<{ slug: string }> }) {
       const item = await getV3Editorial(kind, (await params).slug)
       if (!item) notFound()
       if (kind === 'blog') return <V3BlogPost article={item} />
       return <div className="[overflow-wrap:anywhere]"><ContentPage title={item.title} summary={item.summary} eyebrow="Educational guide" crumbs={[{ name: label(kind), href: path(kind) }, { name: item.title, href: path(kind, item.slug) }]}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: item.title, description: item.summary, publisher: publisherRef, mainEntityOfPage: site.url + path(kind, item.slug), datePublished: item.publishedAt, ...(item.reviewedAt ? { dateModified: item.reviewedAt } : {}), image: v3SocialImage.url, author: item.author && authorNode(item.author) })} />
-        {(item.author || item.reviewedAt) && <p className="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-xs text-subtle">
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: item.title, description: item.summary, publisher: publisherRef, mainEntityOfPage: site.url + path(kind, item.slug), ...datesJsonLd(item), image: v3SocialImage.url, author: item.author && authorNode(item.author) })} />
+        {(item.author || item.reviewedAt || item.publishedAt || item.updatedAt) && <p className="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-xs text-subtle">
           {item.author && <span>By {item.author.name}</span>}
-          {item.reviewedAt && <span>Guide reviewed <time dateTime={item.reviewedAt}>{dateLong(item.reviewedAt)}</time></span>}
+          <PageDates dates={item} />
         </p>}
         <AutoLinkedProse paragraphs={item.sections.flatMap(section => [{ heading: section.heading, id: section.id }, ...section.paragraphs])} />
         <ContentLinks links={[{ href: '/methodology/difficulty-index', label: 'Read how the forecast is calculated' }, { href: '/tools/difficulty-exposure', label: 'Compare your production scenarios' }, { href: '/data', label: 'Read the data examples' }]} />

@@ -1,4 +1,5 @@
 import Link from '@/components/routing/SiteLink'
+import { formatContentDate } from '@/lib/content-dates'
 
 /**
  * Slot S10 — where to go next.
@@ -30,20 +31,14 @@ export function NextLinks({ items, className = '' }: { items: { href: string; la
   )
 }
 
-/**
- * Slot S12 — provenance footer. Last element on the page, below the ask.
- *
- * One shared date, not a per-page invention: nothing here has an editorial review
- * cycle yet, and a fabricated per-page date would be worse than an honest shared one.
- */
-export const REVIEWED = '2026-08-31'
 
-export function Reviewed({ date = REVIEWED }: { date?: string }) {
+/** "Last reviewed <date>." at the foot of a page. Always pass the page's own review date. */
+export function Reviewed({ date }: { date: string }) {
   return (
     <p className="mt-12 border-t border-white/[0.07] pt-6 text-xs text-muted/70">
       Last reviewed{' '}
       <time dateTime={date}>
-        {new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+        {formatContentDate(date)}
       </time>
       .
     </p>

@@ -55,13 +55,13 @@ try {
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
     const reviewed = [...visible.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
       .filter(match => match[1].includes('Last reviewed'))
-    assert.equal(reviewed.length, 2, `${row.slug}: check every displayed review date`)
+    // The review date appears once, formatted, with its machine-readable <time> (it used to appear twice).
+    assert.equal(reviewed.length, 1, `${row.slug}: the review date is shown once`)
     assert.equal((visible.match(/Last reviewed/g) ?? []).length, reviewed.length, `${row.slug}: no review dates outside checked paragraphs`)
-    const renderedDate = new Date(reviewDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    const renderedDate = new Date(`${reviewDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     const dateTexts = reviewed.map(match => match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
-    assert.equal(dateTexts[0], `Last reviewed ${reviewDate}`, `${row.slug}: inline date must use CMS review date`)
-    assert.equal(dateTexts[1], `Last reviewed ${renderedDate}. Figures marked illustrative are placeholders, not live data.`, `${row.slug}: footer must use the same CMS review date`)
-    const semanticDates = [...reviewed[1][1].matchAll(/<time\b[^>]*dateTime="([^"]+)"/gi)].map(match => match[1])
+    assert.equal(dateTexts[0], `Last reviewed ${renderedDate}.`, `${row.slug}: the footer must use the CMS review date`)
+    const semanticDates = [...reviewed[0][1].matchAll(/<time\b[^>]*dateTime="([^"]+)"/gi)].map(match => match[1])
     assert.deepEqual(semanticDates, [reviewDate], `${row.slug}: semantic review date must agree`)
   }
   console.log('Passed hostile CMS text through actual built glossary index/detail/FAQ JSON-LD and all 19 term routes with nondefault CMS review date: every visible/semantic review date agrees. Isolated fixture process only; no Sanity writes.')

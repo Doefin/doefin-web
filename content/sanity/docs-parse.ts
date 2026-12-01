@@ -21,7 +21,7 @@ export function parseDocs(value: unknown): V3Doc[] {
   parseDocsManifest(value)
   const rows = value as Row[], byId = new Map(rows.map(row => [row._id as string, row]))
   return rows.map((row): V3Doc => {
-    if (!text(row.title) || !text(row.summary) || !v3DocGroups.includes(row.group as V3Doc['group']) || !Number.isInteger(row.sortOrder) || Number(row.sortOrder) < 0 || !date(row.reviewedAt) || (row.reviewDateSource != null && row.reviewDateSource !== 'legacy-shared-review-date') || !Array.isArray(row.sections) || !row.sections.length || (row.related != null && !Array.isArray(row.related))) throw new Error(`Invalid Sanity Docs content: ${row.slug}`)
+    if (!text(row.title) || !text(row.summary) || !v3DocGroups.includes(row.group as V3Doc['group']) || !Number.isInteger(row.sortOrder) || Number(row.sortOrder) < 0 || !date(row.reviewedAt) || !date(row.publishedAt) || !date(row.updatedAt) || (row.reviewDateSource != null && row.reviewDateSource !== 'legacy-shared-review-date') || !Array.isArray(row.sections) || !row.sections.length || (row.related != null && !Array.isArray(row.related))) throw new Error(`Invalid Sanity Docs content: ${row.slug}`)
     const anchors = new Set<string>()
     const sections = row.sections.map((input: unknown) => {
       if (!input || typeof input !== 'object') throw new Error('Invalid Docs section')
@@ -61,6 +61,6 @@ export function parseDocs(value: unknown): V3Doc[] {
       optionalLinks = row.optionalLinks.map(link => { if (hrefs.has(link.href)) throw new Error('Duplicate Docs optional link'); hrefs.add(link.href); return {href:link.href,label:link.label} })
     }
     return {slug:row.slug as string,title:row.title,summary:row.summary,group:row.group as V3Doc['group'],sortOrder:Number(row.sortOrder),sections,related,
-      ...(optionalLinks?.length ? {optionalLinks}:{}),...(row.reviewedAt ? {reviewedAt:row.reviewedAt as string}:{}),...(row.reviewDateSource ? {reviewDateSource:row.reviewDateSource as 'legacy-shared-review-date'}:{})}
+      ...(optionalLinks?.length ? {optionalLinks}:{}),...(row.reviewedAt ? {reviewedAt:row.reviewedAt as string}:{}),...(row.publishedAt ? {publishedAt:row.publishedAt as string}:{}),...(row.updatedAt ? {updatedAt:row.updatedAt as string}:{}),...(row.reviewDateSource ? {reviewDateSource:row.reviewDateSource as 'legacy-shared-review-date'}:{})}
   }).sort((a,b) => a.sortOrder-b.sortOrder || a.slug.localeCompare(b.slug))
 }

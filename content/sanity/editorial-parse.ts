@@ -32,7 +32,7 @@ export function parseEditorial(value: unknown): EditorialSnapshot {
   const articles = data.articles.map((input: unknown): V3EditorialArticle => {
     if (!input || typeof input !== 'object') throw new Error('Invalid Sanity editorial article')
     const row = input as Row
-    if (!publicId(row._id) || row._type !== 'editorialArticle' || articleIds.has(row._id as string) || !['blog', 'academy'].includes(String(row.kind)) || !slug(row.slug) || (row.kind === 'blog' && row.slug === 'tag') || (row.kind === 'academy' && row.slug === 'guides') || !text(row.title) || !text(row.summary) || !Number.isInteger(row.sortOrder) || Number(row.sortOrder) < 0 || !date(row.reviewedAt) || !date(row.publishedAt) || !Array.isArray(row.sections) || !row.sections.length || !Array.isArray(row.topics) || !row.topics.length) throw new Error(`Invalid Sanity editorial article: ${String(row._id)}`)
+    if (!publicId(row._id) || row._type !== 'editorialArticle' || articleIds.has(row._id as string) || !['blog', 'academy'].includes(String(row.kind)) || !slug(row.slug) || (row.kind === 'blog' && row.slug === 'tag') || (row.kind === 'academy' && row.slug === 'guides') || !text(row.title) || !text(row.summary) || !Number.isInteger(row.sortOrder) || Number(row.sortOrder) < 0 || !date(row.reviewedAt) || !date(row.publishedAt) || !date(row.updatedAt) || !Array.isArray(row.sections) || !row.sections.length || !Array.isArray(row.topics) || !row.topics.length) throw new Error(`Invalid Sanity editorial article: ${String(row._id)}`)
     const route = `${row.kind}/${row.slug}`
     if (routes.has(route)) throw new Error(`Duplicate editorial route: ${route}`)
     routes.add(route); articleIds.add(row._id as string)
@@ -53,7 +53,7 @@ export function parseEditorial(value: unknown): EditorialSnapshot {
     })
     const author = parseAuthor(row.author)
     return { kind: row.kind as V3EditorialArticle['kind'], slug: row.slug, title: row.title, ...(author ? { author } : {}), summary: row.summary, sortOrder: Number(row.sortOrder), topics, tags: topics.map(topic => topic.label), sections,
-      ...(row.reviewedAt ? { reviewedAt: row.reviewedAt as string } : {}), ...(row.publishedAt ? { publishedAt: row.publishedAt as string } : {}), ...(row.reviewDateSource ? { reviewDateSource: String(row.reviewDateSource) } : {}) }
+      ...(row.reviewedAt ? { reviewedAt: row.reviewedAt as string } : {}), ...(row.publishedAt ? { publishedAt: row.publishedAt as string } : {}), ...(row.updatedAt ? { updatedAt: row.updatedAt as string } : {}), ...(row.reviewDateSource ? { reviewDateSource: String(row.reviewDateSource) } : {}) }
   }).sort((a: V3EditorialArticle, b: V3EditorialArticle) => a.sortOrder - b.sortOrder || a.slug.localeCompare(b.slug))
   return { topics: [...topicIds.values()], articles }
 }

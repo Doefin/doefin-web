@@ -48,7 +48,7 @@ snapshot=[{...first,_id:'drafts.other'}];await assert.rejects(runToolGuidesImpor
 const realNow=Date.now;let time=0;Date.now=()=>time
 try{await assert.rejects(runToolGuidesImport({...client,withConfig(){return {fetch:async()=>{time=6000;return []}}}},{apply:true,editorsPaused:true}),/too old/)}finally{Date.now=realNow}
 const identity=loadTypescript('studio/glossaryIdentity.ts'),sanity={defineType:v=>v,defineField:v=>v,defineArrayMember:v=>v}
-const schema=loadTypescript('studio/schemaTypes/toolGuide.ts',{sanity,'../../content/tool-guide-contract':contract,'../glossaryIdentity':identity}).toolGuide
+const schema=loadTypescript('studio/schemaTypes/toolGuide.ts',{sanity,'../../content/tool-guide-contract':contract,'../glossaryIdentity':identity,'./dateFields':loadTypescript('studio/schemaTypes/dateFields.ts',{sanity})}).toolGuide
 const custom=field=>{let callback;const rule={required(){return this},integer(){return this},min(){return this},custom(value){callback=value;return this}};field.validation(rule);return callback}
 const field=name=>schema.fields.find(row=>row.name===name)
 const context=document=>({document,getClient:()=>({withConfig:()=>({fetch:async()=>[]})})})
@@ -59,7 +59,7 @@ assert.equal(custom(field('reviewedAt'))(undefined),true);assert.notEqual(custom
 assert.notEqual(custom(field('article').fields.find(row=>row.name==='title'))(''),true)
 let draft={_id:'drafts.future-guide',_type:'toolGuide',_rev:'r1',slug:{current:'second-hosting-guide'},toolSlug:'hosting-effective-rate'},delegated=0,failed=[]
 const actionClient={withConfig:()=>({fetch:async()=>[draft]}),patch(id){assert.equal(id,draft._id);return {ifRevisionId(rev){assert.equal(rev,draft._rev);return this},setIfMissing(value){this.value=value;return this},async commit(){draft={...this.value,...draft}}}}}
-const actionFactory=loadTypescript('studio/permanentSlugPublishAction.ts',{react:{useState:v=>[v,()=>{}]},'@sanity/ui/toast':{useToast:()=>({push:v=>failed.push(v)})},'./glossaryIdentity':identity}).permanentSlugPublishAction
+const actionFactory=loadTypescript('studio/permanentSlugPublishAction.ts',{react:{useState:v=>[v,()=>{}]},'@sanity/ui/toast':{useToast:()=>({push:v=>failed.push(v)})},'./glossaryIdentity':identity,'./publishDates':loadTypescript('studio/publishDates.ts')}).permanentSlugPublishAction
 const action=actionFactory(()=>({onHandle(){assert.equal(draft.canonicalToolSlug,'hosting-effective-rate');delegated++}}),{getClient:()=>actionClient})
 await action({id:'future-guide'}).onHandle();assert.equal(delegated,1);assert.equal(draft.canonicalSlug,'second-hosting-guide')
 draft={...draft,toolSlug:'fleet-payback'};await action({id:'future-guide'}).onHandle();assert.equal(delegated,1);assert.equal(failed.length,1)
