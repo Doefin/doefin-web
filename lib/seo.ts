@@ -50,14 +50,16 @@ export function authorNode(a: {
   description?: string
   metadataDescription?: string
   sameAs?: string[]
+  jobTitle?: string
 }) {
   const description = a.metadataDescription ?? a.description
   return {
     '@type': a.kind === 'person' ? 'Person' : 'Organization',
-    '@id': `${site.url}/#${a.slug}`,
+    '@id': a.kind === 'person' ? `${site.url}/team/${a.slug}#person` : `${site.url}/#${a.slug}`,
     name: a.name,
     ...(a.url ? { url: a.url.startsWith('/') ? `${site.url}${versionedPath(a.url)}` : a.url } : {}),
     ...(description ? { description } : {}),
+    ...(a.kind === 'person' && a.jobTitle ? { jobTitle: a.jobTitle } : {}),
     ...(a.kind === 'person'
       ? { worksFor: { '@id': ID.org } }
       : { parentOrganization: { '@id': ID.org } }),
@@ -69,7 +71,7 @@ type SeoInput = {
   title: string
   description: string
   path: string
-  type?: 'website' | 'article'
+  type?: 'website' | 'article' | 'profile'
   publishedTime?: string
   modifiedTime?: string
   /**

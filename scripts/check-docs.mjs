@@ -5,11 +5,12 @@ import NextLink from 'next/link.js'
 import * as jsxRuntime from 'react/jsx-runtime'
 import ts from 'typescript'
 import { readFileSync } from 'node:fs'
+import { authorParseModule } from './lib/author-parse-module.mjs'
 import { loadTypescript } from './lib/load-typescript.mjs'
 import { docsMigrationDocuments, docsSeed, docsId } from './lib/docs-migration.mjs'
 import { docsFixture } from './lib/docs-fixture.mjs'
 const contract=loadTypescript('content/docs-contract.ts',{'./editorial-contract':loadTypescript('content/editorial-contract.ts')})
-const {parseDocs,parseDocsManifest}=loadTypescript('content/sanity/docs-parse.ts',{'../docs-contract':contract})
+const {parseDocs,parseDocsManifest}=loadTypescript('content/sanity/docs-parse.ts',{'../docs-contract':contract,'./author-parse':authorParseModule()})
 const {docsLinkState}=loadTypescript('lib/docs-links.ts',{'./site':loadTypescript('lib/site.ts'),'./versioning':loadTypescript('lib/versioning.ts')})
 const source=loadTypescript('content/v3-docs.ts'),rows=docsFixture(),parsed=parseDocs(rows)
 assert.equal(parsed.length,18);assert.deepEqual(parsed.map(d=>d.slug),docsSeed.map(d=>d.slug))
@@ -90,7 +91,7 @@ assert.equal(docsLinkState('/docs/%2e/smart-contracts',['smart-contracts']),'pub
 assert.equal(docsLinkState({pathname:'/%2e%2e/docs/smart-contracts'},[]),'missing')
 let response={result:rows},status=200,calls=[]
 const originalFetch=globalThis.fetch
-const reader=loadTypescript('content/sanity/docs.ts',{'server-only':{},react:{cache:fn=>fn},'./config':loadTypescript('content/sanity/config.ts'),'./docs-parse':{parseDocs,parseDocsManifest}})
+const reader=loadTypescript('content/sanity/docs.ts',{'server-only':{},react:{cache:fn=>fn},'./authors':loadTypescript('content/sanity/authors.ts'),'./config':loadTypescript('content/sanity/config.ts'),'./docs-parse':{parseDocs,parseDocsManifest}})
 try{
  globalThis.fetch=async(url,init)=>{calls.push({url:new URL(url),init});return new Response(JSON.stringify(response),{status})}
  assert.equal((await reader.allV3Docs()).length,18);assert.equal((await reader.getV3Doc('overview')).slug,'overview');assert.equal(await reader.getV3Doc('unknown'),undefined)

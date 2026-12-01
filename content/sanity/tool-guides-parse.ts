@@ -1,5 +1,6 @@
 import { guideTools, guideText as text, guideSlug as slug, guideDate } from '../tool-guide-contract'
 import type { ToolGuide, ToolGuideContent } from '../tool-guide-types'
+import { parseAuthorRef } from './author-parse'
 type Row = Record<string, unknown>
 const publicId = (v: unknown): v is string => text(v) && !/^(drafts|versions)\./.test(v)
 export function parseGuideManifest(value: unknown): string[] {
@@ -36,6 +37,6 @@ export function parseToolGuides(value: unknown): ToolGuide[] {
       walkthrough:{...walkthrough,steps:strings((row.walkthrough as Row).steps)},
       mistakes:strings(row.mistakes),limits:strings(row.limits),
     } as ToolGuideContent
-    return {slug:row.slug as string,toolSlug:row.toolSlug as string,sortOrder:Number(row.sortOrder),...(row.reviewedAt ? {reviewedAt:row.reviewedAt as string}:{}),guide}
+    return {slug:row.slug as string,toolSlug:row.toolSlug as string,sortOrder:Number(row.sortOrder),...(row.reviewedAt ? {reviewedAt:row.reviewedAt as string}:{}),...(parseAuthorRef(row.author) ? {author:parseAuthorRef(row.author)}:{}),...(parseAuthorRef(row.reviewedBy) ? {reviewedBy:parseAuthorRef(row.reviewedBy)}:{}),guide}
   }).sort((a,b) => a.sortOrder-b.sortOrder || a.slug.localeCompare(b.slug))
 }

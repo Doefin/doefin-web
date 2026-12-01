@@ -11,6 +11,7 @@ import { ApprovedLanding } from '@/components/v3/approved-landing/ApprovedLandin
 import '@/components/v3/approved-landing/approved-landing.css'
 import '@/components/v3/approved-landing/difficulty-impact.css'
 import './home.css'
+import { teamPageSlugs } from '@/content'
 
 export async function homeMetadata(language: Language): Promise<Metadata> {
   const { landing: copy } = await getDictionary(language)
@@ -28,11 +29,11 @@ export async function homeMetadata(language: Language): Promise<Metadata> {
 }
 
 export async function V3Home({ language = 'en' }: { language?: Language }) {
-  const { landing: copy, faq, howItWorks } = await getDictionary(language)
+  const [{ landing: copy, faq, howItWorks }, teamPages] = await Promise.all([getDictionary(language), teamPageSlugs()])
   // The docs, resources and contact pages are in English; translated homepages say so.
   const linkLang = language === 'en' ? undefined : 'en'
   return <LandingMotion>
-    <ApprovedLanding copy={copy} howItWorks={howItWorks} language={language} />
+    <ApprovedLanding copy={copy} howItWorks={howItWorks} language={language} teamPages={teamPages} />
 
     <section id="faq" aria-labelledby="faq-title" className="v37-faq v37-section">
       <Container className="v37-faq-grid">

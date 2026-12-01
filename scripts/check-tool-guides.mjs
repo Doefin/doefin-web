@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import {loadTypescript} from './lib/load-typescript.mjs'
+import {authorParseModule} from './lib/author-parse-module.mjs'
 import {toolGuidesSeed,toolGuideMigrationDocuments,planToolGuidesImport,runToolGuidesImport} from './lib/tool-guides-migration.mjs'
 import {migrationDocuments,runGlossaryImport} from './lib/glossary-migration.mjs'
 import {editorialMigrationDocuments,runEditorialImport} from './lib/editorial-migration.mjs'
 import {docsMigrationDocuments,runDocsImport} from './lib/docs-migration.mjs'
 const contract=loadTypescript('content/tool-guide-contract.ts')
-const {parseToolGuides,parseGuideManifest}=loadTypescript('content/sanity/tool-guides-parse.ts',{'../tool-guide-contract':contract})
+const {parseToolGuides,parseGuideManifest}=loadTypescript('content/sanity/tool-guides-parse.ts',{'../tool-guide-contract':contract,'./author-parse':authorParseModule()})
 const documents=toolGuideMigrationDocuments(),publicRows=documents.map(doc=>({...doc,slug:doc.slug.current}))
 assert.equal(documents.length,3);assert.deepEqual(toolGuideMigrationDocuments(),documents)
 const parsed=parseToolGuides(publicRows)
@@ -74,7 +75,7 @@ assert.equal(toolGuideLinkState('/academy/guides/gone',[]),'missing');assert.equ
 console.log('Passed3-guide exact source parity, optional dates/hostile prose, permanent slug/tool action+revision guards, namespace/draft/version/all-type import safety, old58 preservation, combined61 verifier compatibility, create-only/idempotence and curated URL policy.')
 const config=loadTypescript('content/sanity/config.ts')
 const parser={parseToolGuides,parseGuideManifest},requests=[]
-const adapter=loadTypescript('content/sanity/tool-guides.ts',{'server-only':{},react:{cache:fn=>fn},'./config':config,'./tool-guides-parse':parser})
+const adapter=loadTypescript('content/sanity/tool-guides.ts',{'server-only':{},react:{cache:fn=>fn},'./authors':loadTypescript('content/sanity/authors.ts'),'./config':config,'./tool-guides-parse':parser})
 const realFetch=globalThis.fetch
 try{
  globalThis.fetch=async(input,init)=>{requests.push({url:new URL(input),init});return new Response(JSON.stringify({result:publicRows}),{status:200})}

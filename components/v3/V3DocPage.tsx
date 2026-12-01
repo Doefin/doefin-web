@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation'
 import Link from '@/components/routing/SiteLink'
 import { allV3Docs, getV3Doc } from '@/content'
-import { jsonLd, publisherRef, seo } from '@/lib/seo'
+import { authorNode, jsonLd, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
 import { PageDates } from '@/components/content/PageDates'
 import { V3DocsLayout } from './V3DocsLayout'
+import { Byline } from '@/components/content/Byline'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const doc = await getV3Doc((await params).slug)
@@ -21,8 +22,8 @@ export default async function V3DocPage({ params }: { params: Promise<{ slug: st
   const next = ordered[position + 1]
 
   return <V3DocsLayout activeSlug={doc.slug} title={doc.title} summary={doc.summary} eyebrow={doc.group}>
-    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: doc.title, description: doc.summary, url: `${site.url}/docs/${doc.slug}`, ...datesJsonLd(doc), publisher: publisherRef, author: publisherRef })} />
-    {(doc.publishedAt || doc.updatedAt || doc.reviewedAt) && <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle"><PageDates dates={doc} /></p>}
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: doc.title, description: doc.summary, url: `${site.url}/docs/${doc.slug}`, ...datesJsonLd(doc), publisher: publisherRef, author: doc.author ? authorNode(doc.author) : publisherRef })} />
+    {(doc.author || doc.reviewedBy || doc.publishedAt || doc.updatedAt || doc.reviewedAt) && <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle"><Byline author={doc.author} /><PageDates dates={doc} reviewer={doc.reviewedBy} /></p>}
     <nav aria-label="On this page" className="mt-7 border-y border-white/10 py-4">
       <p className="text-xs font-semibold text-subtle">On this page</p>
       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{doc.sections.map(section => <li key={section.id}><Link href={'#' + section.id} className="text-sm text-highlight underline-offset-4 hover:underline">{section.title}</Link></li>)}</ul>

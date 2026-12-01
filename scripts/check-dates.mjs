@@ -31,7 +31,7 @@ for (const path of paths) {
   const add = message => problems.push(`${path}: ${message}`)
 
   const visible = {}
-  for (const [, kind, iso] of html.matchAll(/data-date-kind="(published|updated|reviewed)"[^>]*>(?:[^<]|<!-- -->)*<time dateTime="([^"]+)"/g)) {
+  for (const [, kind, iso] of html.matchAll(/data-date-kind="(published|updated|reviewed)"[^>]*>(?:[^<]|<!-- -->|<a\b[^>]*>|<\/a>)*<time dateTime="([^"]+)"/g)) {
     if (visible[kind] && visible[kind] !== iso) add(`two different visible ${kind} dates`)
     visible[kind] = iso
   }

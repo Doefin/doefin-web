@@ -7,12 +7,13 @@ import { getV3Report } from '@/content'
 import { v3Reports } from '@/content/v3-research'
 import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
 import { PageDates } from '@/components/content/PageDates'
-import { seo, jsonLd, publisherRef } from '@/lib/seo'
+import { authorNode, seo, jsonLd, publisherRef } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { Arrow } from './Arrow'
 import styles from './article-reading.module.css'
 import { ResearchArchiveSummary } from './ResearchArchiveSummary'
 import { researchBase } from '@/lib/research-data'
+import { Byline } from '@/components/content/Byline'
 
 // Stable route inventory remains source-defined; all public report fields are CMS-only.
 export const generateStaticParams = () => v3Reports.map(report => ({ slug: report.slug }))
@@ -26,7 +27,7 @@ export default async function V3ReportPage({ params }: { params: Promise<{ slug:
   if (!report) notFound()
   const observed = report.slug === 'observed-difficulty-adjustments'
   return <Container className="pb-14 pt-6 sm:pt-9">
-    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: report.title, description: report.summary, ...datesJsonLd(report), publisher: publisherRef, mainEntityOfPage: `${site.url}/research/${report.slug}` }, 'v3')} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: report.title, description: report.summary, ...(report.author ? { author: authorNode(report.author) } : {}), ...datesJsonLd(report), publisher: publisherRef, mainEntityOfPage: `${site.url}/research/${report.slug}` }, 'v3')} />
     {observed && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Dataset', name: report.title, description: report.summary, url: `${site.url}/research/${report.slug}`, ...datesJsonLd(report), creator: publisherRef, publisher: publisherRef, isAccessibleForFree: true, distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${site.url}/api/v3/research/v1/dataset?format=csv` }, { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${site.url}/api/v3/research/v1/dataset?format=json` }] })} />}
     <div className="hidden sm:block"><Breadcrumbs schemaVersion="v3" items={[{ name: 'Research', href: '/research' }, { name: report.title, href: '/research/' + report.slug }]} /></div>
     <header className="mt-2 border-b border-white/10 pb-7 sm:mt-6 sm:pb-9">
@@ -34,7 +35,7 @@ export default async function V3ReportPage({ params }: { params: Promise<{ slug:
       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-highlight">{observed ? 'Observed network research' : 'Comparison criteria'}</p>
       <h1 className="mt-3 max-w-3xl text-balance text-3xl font-extrabold leading-[1.15] tracking-[-0.035em] sm:text-[42px]">{report.title}</h1>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-subtle">{report.summary}</p>
-      <p className="mt-5 text-[11px] text-subtle"><span className="flex flex-wrap gap-x-3 gap-y-1"><span>{observed ? 'Observed network report' : 'Educational comparison guide'}</span><PageDates dates={report} style="short" /></span></p>
+      <p className="mt-5 text-[11px] text-subtle"><span className="flex flex-wrap gap-x-3 gap-y-1"><span>{observed ? 'Observed network report' : 'Educational comparison guide'}</span><Byline author={report.author} /><PageDates dates={report} style="short" reviewer={report.reviewedBy} /></span></p>
     </header>
     <div className="mt-7 grid items-start gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
       <nav aria-label="Report sections" className="hidden lg:sticky lg:top-28 lg:block"><p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-subtle">In this report</p><ol className="space-y-2">{report.sections.map((section, i) => <li key={section.id}><a href={'#' + section.id} className="flex min-h-11 gap-3 py-2 text-xs leading-relaxed text-subtle hover:text-highlight"><span className="tabular text-[10px] text-highlight">{String(i + 1).padStart(2, '0')}</span>{section.heading}</a></li>)}</ol></nav>

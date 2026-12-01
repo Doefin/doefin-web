@@ -32,7 +32,7 @@ export async function PublicFrame({ children, language = 'en' }: { children: Rea
     logo: `${site.url}/images/logo/logo-white.png`,
     description: site.description,
     address: { '@type': 'PostalAddress', addressLocality: site.addressLocality, addressCountry: site.addressCountry },
-    founder: { '@type': 'Person', name: 'Matteo Spinosa' },
+    founder: { '@type': 'Person', '@id': `${site.url}/team/matteo-spinosa#person`, name: 'Matteo Spinosa' },
     email: site.contactEmail,
     ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
   }

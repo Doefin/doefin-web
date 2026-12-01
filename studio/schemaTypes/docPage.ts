@@ -15,6 +15,8 @@ export const docPage = defineType({
     defineField({ name: 'group', type: 'string', options: { list: v3DocGroups.map(group => ({ title: group, value: group })) },
       validation: rule => rule.required().custom(value => (v3DocGroups as readonly unknown[]).includes(value) || 'Choose a documentation navigation group.') }),
     defineField({ name: 'sortOrder', type: 'number', initialValue: 1000, description: 'Global reading order. Existing documentation retains its original 0–17 sequence.', validation: rule => rule.required().integer().min(0) }),
+    defineField({ name: 'author', title: 'Author (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who wrote it. Leave empty for Doefin Research.' }),
+    defineField({ name: 'reviewedBy', title: 'Reviewed by (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who checked it, shown with the review date.' }),
     defineField({ name: 'reviewedAt', title: 'Last reviewed date (optional)', type: 'date', description: 'Set only when the page was editorially reviewed. This is not a publication date.' }),
     publishedAtField(),
     updatedAtField(),

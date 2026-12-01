@@ -16,6 +16,7 @@ import { PageDates } from '@/components/content/PageDates'
 import { jsonLd, publisherRef, authorNode, v3SocialImage } from '@/lib/seo'
 import { site } from '@/lib/site'
 import type { SiteVersion } from '@/lib/versioning'
+import { Byline } from '@/components/content/Byline'
 
 // Shared server renderers accept an explicit schema version. Next page wrappers
 // keep their normal PageProps, and all retained content uses V3 URLs.
@@ -191,7 +192,7 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
           description: g.article.summary,
           ...datesJsonLd(g.article),
           image: v3SocialImage.url,
-          author: authorNode(getAuthor('doefin-research')),
+          author: authorNode(row?.author ?? getAuthor('doefin-research')),
           publisher: publisherRef,
           about: { '@type': 'Thing', name: tool.title },
           mainEntityOfPage: `${site.url}/academy/guides/${slug}`,
@@ -213,7 +214,7 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">{g.article.summary}</p>
         <p className="mt-5 border-b border-white/[0.07] pb-6 text-sm text-muted/80">
-          <span className="flex flex-wrap gap-x-4 gap-y-1"><span>Doefin Research</span><PageDates dates={{ ...g.article, reviewedAt: row?.reviewedAt }} /></span>
+          <span className="flex flex-wrap gap-x-4 gap-y-1">{row?.author ? <Byline author={row.author} /> : <span>Doefin Research</span>}<PageDates dates={{ ...g.article, reviewedAt: row?.reviewedAt }} reviewer={row?.reviewedBy} /></span>
         </p>
 
         <GuideArticle g={g} slug={tool.slug} toolTitle={tool.title} />
