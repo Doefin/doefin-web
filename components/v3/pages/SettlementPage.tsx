@@ -10,6 +10,7 @@ import { difficultyFreshness } from '@/lib/bitcoin-analytics-contract'
 import { exposureDefaults } from '@/lib/exposure'
 import { int } from '@/lib/format'
 import { SettlementSimulator } from '../settlement/SettlementSimulator'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
 export const metadata = previewSeo('How a difficulty market settles', 'Move the difficulty at the specified block and see which side wins, what each side receives and when the market settles.', preview.settlement)
 
@@ -21,6 +22,7 @@ export default async function SettlementPreview() {
   const threshold = live ? Math.round(live.current_difficulty / 1e12 * 2) / 2 : Math.round(exposureDefaults.diffT * 2) / 2
   const block = live?.next_difficulty_adjustment_block_height
   return <>
+    <BreadcrumbData items={[{ name: 'Product', href: '/product' }, { name: 'Settlement', href: '/product/settlement' }]} />
     <PageIntro section="Product / Settlement" title="Production varies. Payouts are all or nothing."
       description="Move the difficulty at the specified block and see which side wins, what each side receives and when the market settles." />
     <Container className="py-12 sm:py-16">

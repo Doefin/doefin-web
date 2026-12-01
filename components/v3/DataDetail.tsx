@@ -4,6 +4,8 @@ import { Breadcrumbs } from '@/components/content/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import type { HistoryPoint } from '@/lib/server/landing-history'
 import { dateShort, int, pct } from '@/lib/format'
+import { jsonLd, pageNodeId, publisherRef } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { Arrow } from './Arrow'
 import styles from './data-detail.module.css'
 
@@ -44,7 +46,41 @@ export function DataFields({ rows }: { rows: { label: string; value: ReactNode; 
 /** Adjustment history from the data API, one point per difficulty adjustment. */
 export type SeriesHistory = { points: HistoryPoint[]; retrievedAt: string } | null
 
-export function DataSeries({ metric, history }: { metric: 'difficultyT' | 'hashrateEH'; history: SeriesHistory }) {
+/**
+ * Dataset markup for the series a data page shows, built from the same points as its chart
+ * and table, so it describes exactly what the page shows and is absent when the data is delayed.
+ */
+function seriesDataset(path: string, metric: 'difficultyT' | 'hashrateEH', title: string, points: (HistoryPoint & { v: number })[], retrievedAt: string) {
+  const isDifficulty = metric === 'difficultyT'
+  const first = points[0].date.slice(0, 10)
+  const last = points[points.length - 1].date.slice(0, 10)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': pageNodeId(path, 'dataset'),
+    name: title,
+    description: isDifficulty
+      ? `Bitcoin mining difficulty set at each of the last ${points.length} difficulty adjustments, with the block height and date of each adjustment and the percentage change from the one before. Read from the Doefin data API.`
+      : `Average Bitcoin network hashrate in each of the last ${points.length} difficulty adjustment periods, with the block height and date of each adjustment. Each value is implied from the period's difficulty and the time its 2,016 blocks took. Read from the Doefin data API.`,
+    url: `${site.url}${path}`,
+    creator: publisherRef,
+    publisher: publisherRef,
+    isAccessibleForFree: true,
+    temporalCoverage: `${first}/${last}`,
+    dateModified: retrievedAt,
+    variableMeasured: [
+      isDifficulty
+        ? { '@type': 'PropertyValue', name: 'Mining difficulty', unitText: 'T (trillions)' }
+        : { '@type': 'PropertyValue', name: 'Average network hashrate', unitText: 'EH/s' },
+      { '@type': 'PropertyValue', name: 'Block height of the adjustment' },
+      { '@type': 'PropertyValue', name: 'Difficulty change at the adjustment', unitText: 'percent' },
+    ],
+    ...(isDifficulty ? {} : { measurementTechnique: "Implied from each period's difficulty and the time its 2,016 blocks took; an estimate, not a count of machines." }),
+  }
+}
+
+/** Pass `dataset` (the page path) only on the page that publishes the series, so each dataset has one home. */
+export function DataSeries({ metric, history, dataset }: { metric: 'difficultyT' | 'hashrateEH'; history: SeriesHistory; dataset?: string }) {
   const isDifficulty = metric === 'difficultyT'
   const unit = isDifficulty ? 'T' : 'EH/s'
   const gap = isDifficulty ? '' : ' '
@@ -64,6 +100,7 @@ export function DataSeries({ metric, history }: { metric: 'difficultyT' | 'hashr
   const first = points[0]
   const last = points[points.length - 1]
   return <div className="overflow-hidden rounded-panel border border-white/10 bg-surface/20">
+    {dataset && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(seriesDataset(dataset, metric, title, points, history.retrievedAt))} />}
     <figure className="p-5 sm:p-7">
       <figcaption className="text-sm font-bold">{title} <span className="tabular text-xs font-normal text-subtle">· last {points.length} adjustments</span></figcaption>
       <p className="tabular mt-3 text-xl font-bold tracking-tight text-highlight">{value(first.v)} → {value(last.v)}{gap}<span className="text-sm font-semibold">{unit}</span></p>

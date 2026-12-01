@@ -6,6 +6,7 @@ import { Arrow } from '@/components/v3/Arrow'
 import { BrandIcon } from '@/components/v3/BrandIcon'
 import { allV3Editorial, allV3Reports, guideDiscovery } from '@/content'
 import { seo } from '@/lib/seo'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
 export const metadata: Metadata = {
   ...seo({ title: 'Resources: guides, tools and mining glossary', description: 'Find guides, calculators and definitions for Bitcoin mining difficulty. Explore recorded adjustments and clearly labelled exercises with made-up data.', path: '/resources' }),
@@ -24,6 +25,7 @@ export default async function Resources() {
   const {guides,unavailable} = await guideDiscovery()
 
   return <GuidesPublicationProvider slugs={unavailable ? null : guides.map(row=>row.slug)}><Container className="py-12 sm:py-16 [overflow-wrap:anywhere]">
+    <BreadcrumbData items={[{ name: 'Resources', href: '/resources' }]} />
     <header className="max-w-3xl">
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-highlight">Resources</p>
       <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.1] tracking-[-0.04em] sm:text-5xl">Understand difficulty.<br />Work with your own numbers.</h1>

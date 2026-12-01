@@ -1,6 +1,6 @@
 import { AutoLinkedProse } from '@/components/content/AutoLinkedProse'
 import { aboutAuthorsSnapshot } from '@/content'
-import { seo } from '@/lib/seo'
+import { ID, jsonLd, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { ContentLinks, ContentPage } from './ContentPage'
 
@@ -9,6 +9,7 @@ export const metadata = seo({ title: 'About Doefin', description: 'Doefin Ltd, r
 export default async function V3About() {
   const { sections, author } = await aboutAuthorsSnapshot()
   return <ContentPage title="About Doefin" summary="Doefin runs markets on Bitcoin mining difficulty. Professional investors buy Yes or No on whether difficulty will be above a set threshold at a set block. Markets settle on Base in cbBTC and have been live since September 2026. Doefin Ltd is registered in Port Louis, Mauritius." eyebrow="About" crumbs={[{ name: 'About', href: '/about' }]}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Doefin', url: `${site.url}/about`, mainEntity: { '@id': ID.org }, publisher: publisherRef })} />
     <section id="company-facts" aria-labelledby="company-facts-title" className="mb-10 rounded-panel border border-white/10 bg-surface/25 p-5 sm:p-7">
       <h2 id="company-facts-title" className="text-lg font-bold">Company facts</h2>
       <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-[12rem_1fr]">

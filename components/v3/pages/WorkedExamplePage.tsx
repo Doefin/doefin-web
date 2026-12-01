@@ -5,7 +5,8 @@ import { Breadcrumbs } from '@/components/content/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { Callout, DataTable, Eyebrow, Prose } from '@/components/ui'
 import { EXAMPLES, guideDiscovery, TOOLS } from '@/content'
-import { seo } from '@/lib/seo'
+import { jsonLd, pageNodeId, publisherRef, seo } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { NextLinks, Reviewed } from '@/components/content/NextLinks'
 
 export function generateStaticParams() {
@@ -38,6 +39,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ tool: 
 
   return (
     <GuidesPublicationProvider slugs={guides.map(row=>row.slug)}><Container size="narrow" className="py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: e.title, description: e.summary, mainEntityOfPage: `${site.url}/tools/${t.slug}/example/${e.slug}`, publisher: publisherRef, about: { '@id': pageNodeId(`/tools/${t.slug}`, 'app') } })} />
       <Breadcrumbs
         items={[
           { name: 'Tools', href: '/tools' },

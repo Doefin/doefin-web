@@ -6,7 +6,8 @@ import { PreviewCalculator } from '@/components/preview/PreviewCalculator'
 import { previewSeo, RelatedContent } from '@/components/preview/Primitives'
 import { previewTools, getPreviewTool, examplesFor, guideDiscovery } from '@/content'
 import { preview } from '@/lib/preview'
-import { jsonLd, publisherRef } from '@/lib/seo'
+import { jsonLd, pageNodeId, publisherRef } from '@/lib/seo'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 import { getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
 import { difficultyFreshness } from '@/lib/bitcoin-analytics-contract'
 import { site } from '@/lib/site'
@@ -37,7 +38,8 @@ export default async function V3ToolPage({ params }: { params: Promise<{ slug: s
   const guide = guides.find(row=>row.slug===slug)?.guide
   const active = tools.find(t => t.slug === slug)!
   return <GuidesPublicationProvider slugs={unavailable ? null : guides.map(row=>row.slug)}><Container className="pb-14 pt-8 sm:pt-10 [overflow-wrap:anywhere]">
-    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'WebApplication', name: tool.seoTitle, description: tool.description, url: `${site.url}/tools/${slug}`, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: publisherRef })} />
+    <BreadcrumbData items={[{ name: 'Tools', href: '/tools' }, { name: active.name, href: `/tools/${slug}` }]} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'WebApplication', '@id': pageNodeId(`/tools/${slug}`, 'app'), name: tool.seoTitle, description: tool.description, url: `${site.url}/tools/${slug}`, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, publisher: publisherRef })} />
     <div className="mb-6 text-xs text-subtle">
       <Link href="/tools" className="py-1 hover:text-highlight">Tools <span aria-hidden> / </span><span className="text-body">Mining analysis</span></Link>
     </div>

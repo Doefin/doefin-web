@@ -14,7 +14,7 @@ export default async function V3Hashrate() {
       <p className={dataCopy}>A longer window smooths short-term variation. Each of the 120-, 144- and 2,016-block estimates is a separate source value. The gap between them is not a forecast range.</p>
     </DataSection>
     <DataSection title="Hashrate over the last 25 adjustment periods." description="Each point is the average hashrate implied by one period: its difficulty and the time its 2,016 blocks took.">
-      <DataSeries metric="hashrateEH" history={history} />
+      <DataSeries metric="hashrateEH" history={history} dataset="/data/hashrate" />
     </DataSection>
     <DataNext items={[{ href: '/data/difficulty', label: 'Read difficulty estimates', note: 'Inspect the current point estimate and its limitations.' }, { href: '/methodology/difficulty-index', label: 'Inspect the methodology', note: 'See which inputs a forecast uses and how it is calculated.' }]} />
   </DataDetail>

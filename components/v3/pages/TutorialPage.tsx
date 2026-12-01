@@ -5,6 +5,7 @@ import { PageIntro, panelClass, headingClass, previewSeo } from '@/components/pr
 import { TutorialRelatedContent } from '@/components/v3/TutorialRelatedContent'
 import { getExposureTutorial } from '@/content'
 import { preview } from '@/lib/preview'
+import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
 export const metadata = previewSeo('Tutorial: estimate difficulty exposure', 'Follow four steps, inspect an annotated example and open the exposure calculator with the sample loaded.', preview.tutorial)
 
@@ -12,6 +13,7 @@ export default function TutorialPreview() {
   const tutorial = getExposureTutorial()
   const result = tutorial.example
   return <>
+    <BreadcrumbData items={[{ name: 'Learn', href: '/learn' }, { name: 'Tutorial', href: '/learn/difficulty-exposure' }]} />
     <PageIntro section="Learn / Tutorial" title={tutorial.title} description={tutorial.description}>
       <div className="flex flex-wrap items-center gap-5"><Button href={tutorial.calculatorHref}>Open the worked example →</Button><span className="text-xs text-subtle">4 steps · No account required · 17 September 2026</span></div>
     </PageIntro>

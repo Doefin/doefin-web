@@ -2,7 +2,8 @@ import { GuidesPublicationProvider } from '@/components/routing/GuidesPublicatio
 import Link from '@/components/routing/SiteLink'
 import { Container } from '@/components/layout/Container'
 import { guideDiscovery, getExposureTutorial, previewTools } from '@/content'
-import { seo } from '@/lib/seo'
+import { jsonLd, seo } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { Arrow } from './Arrow'
 import { BreadcrumbData } from '@/components/content/Breadcrumbs'
 
@@ -51,6 +52,7 @@ export default async function V3ToolsIndex() {
 
   return <GuidesPublicationProvider slugs={unavailable ? null : guides.map(row=>row.slug)}><Container className="pb-14 pt-7 sm:pb-20 sm:pt-10 [overflow-wrap:anywhere]">
     <BreadcrumbData items={[{ name: 'Tools', href: '/tools' }]} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Mining calculators', itemListElement: choices.map((choice, i) => ({ '@type': 'ListItem', position: i + 1, name: choice.name, url: `${site.url}/tools/${choice.slug}` })) })} />
     <header className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-14">
       <div><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Doefin / Mining calculators</p><h1 className="mt-3 max-w-2xl text-balance text-[34px] font-extrabold leading-[1.12] tracking-[-0.04em] sm:text-[50px]">Work through the numbers.</h1></div>
       <p className="max-w-lg text-[15px] leading-[1.8] text-subtle">Compare a hosting quote, estimate a change in BTC production or test when a fleet could recover its cost.</p>
