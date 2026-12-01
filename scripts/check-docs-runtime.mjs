@@ -55,7 +55,7 @@ try{
  fixture.docs=fixture.docs.filter(doc=>doc.slug!=='smart-contracts').map(doc=>({...doc,related:doc.related.map(ref=>ref._ref==='docs-smart-contracts'?{...ref,target:null}:ref)}));await save()
  await get('/docs/smart-contracts',404)
  assert(!(await get('/llms.txt')).includes('/docs/smart-contracts'))
- for(const path of ['/','/product','/for/institutions','/resources','/about','/docs/overview']){
+ for(const path of ['/','/product','/for/funds','/resources','/about','/docs/overview']){
   const body=dom(await get(path));assert(!body.includes('href="/docs/smart-contracts"'),path+' absent target');assert(body.includes('data-docs-fallback="missing"'),path+' labeled fallback')
  }
  // Canonical absolute CMS links share relative availability; external origins

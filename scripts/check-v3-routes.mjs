@@ -30,7 +30,7 @@ for (const [href, version, expected] of cases) {
   assert.equal(versionedPath(href, version), expected, `${version ?? 'legacy'}: ${href}`)
 }
 console.log(`Passed ${cases.length} V3 path cases, including retained content-link normalization.`)
-assert(readFileSync('components/v3/MinersPage.tsx', 'utf8').includes('href="/#who-its-for"'), 'Miners page returns to the home page anchor')
+assert(readFileSync('components/v3/door/DoorPage.tsx', 'utf8').includes('href="/#who-its-for"'), 'Audience pages return to the home page anchor')
 assert(readFileSync('lib/bitcoin-analytics.ts', 'utf8').includes("fetchEndpoint<CurrentHashrate>('/v3/bitcoin/hashrate/current'"), 'Server hashrate lookup retains the backend V3 endpoint')
 
 if (process.argv.includes('--built')) {

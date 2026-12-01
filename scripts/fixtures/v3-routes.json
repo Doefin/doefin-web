@@ -37,7 +37,7 @@
   "/docs/what-doefin-settles-on",
   "/docs/withdrawing-funds",
   "/docs/your-first-trade",
-  "/for/institutions",
+  "/for/funds",
   "/for/miners",
   "/glossary",
   "/glossary/block-height",
@@ -84,5 +84,12 @@
   "/tools/hosting-effective-rate/example/high-curtailment",
   "/tools/hosting-effective-rate/example/well-run-site",
   "/contact",
-  "/diligence"
+  "/diligence",
+  "/markets",
+  "/tools/hedge-planner",
+  "/for/mining-companies",
+  "/for/pools-and-hosting",
+  "/for/lenders",
+  "/for/media",
+  "/for/investors"
 ]

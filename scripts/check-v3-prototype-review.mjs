@@ -22,7 +22,7 @@ review.appendPrototypeEvent({ ...event, payload: { ...event.payload, email: 'pri
 assert.equal(review.readPrototypeEvents().length, 100)
 assert.doesNotMatch(JSON.stringify([...storage.values()]), /private@|example\.invalid/)
 for (const section of ['home', 'tools', 'research', 'institutions', 'newsletter']) {
-  const path = { home: '/', tools: '/tools/difficulty-exposure', research: '/research/example', institutions: '/for/institutions', newsletter: '/newsletter' }[section]
+  const path = { home: '/', tools: '/tools/difficulty-exposure', research: '/research/example', institutions: '/for/funds', newsletter: '/newsletter' }[section]
   assert.equal(review.measurementSection(path), section)
 }
 assert.equal(sanitizeMeasurement('identification_request', { kind: 'newsletter', result: 'subscribed' }), null)

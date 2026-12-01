@@ -76,3 +76,6 @@ export type { V3EditorialArticle, EditorialTopic } from './editorial-types'
 
 export { termsOfUse, privacyPolicy } from './legal'
 export type { LegalDocument } from './legal'
+
+export { allAudiences, getAudience } from './audiences'
+export type { AudiencePage } from './audience-types'

@@ -16,6 +16,7 @@ const choices = [
   { slug: 'hosting-effective-rate', name: 'Hosting comparison', output: 'Effective cost per kWh', number: '01' },
   { slug: 'difficulty-exposure', name: 'Difficulty exposure', output: 'Production across two scenarios', number: '02' },
   { slug: 'fleet-payback', name: 'Fleet payback', output: 'Payback under three growth assumptions', number: '03' },
+  { slug: 'hedge-planner', name: 'Hedge planner', output: 'Production with and without a position', number: '04' },
 ] as const
 
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight'
@@ -55,7 +56,7 @@ export default async function V3ToolsIndex() {
       <p className="max-w-lg text-[15px] leading-[1.8] text-subtle">Compare a hosting quote, estimate a change in BTC production or test when a fleet could recover its cost.</p>
     </header>
 
-    <nav aria-label="Choose a mining calculator" className="mb-7 mt-6 grid gap-0 divide-y divide-white/10 border-y border-white/10 sm:mb-9 sm:mt-8 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <nav aria-label="Choose a mining calculator" className="mb-7 mt-6 grid gap-0 divide-y divide-white/10 border-y border-white/10 sm:mb-9 sm:mt-8 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
       {choices.map(choice => <Link key={choice.slug} href={`/tools/${choice.slug}`} className={`group flex items-center justify-between gap-4 py-3.5 sm:items-start sm:px-5 sm:py-5 sm:first:pl-0 sm:last:pr-0 ${focus}`}>
         <div><p className="text-[13px] font-bold text-body group-hover:text-highlight"><span className="tabular mr-2.5 text-[10px] text-subtle">{choice.number}</span>{choice.name}</p><p className="mt-1.5 text-[11px] text-subtle">{choice.output}</p></div><Arrow className="mt-0.5 h-4 w-4 text-highlight transition-transform group-hover:translate-x-1" />
       </Link>)}
@@ -133,6 +134,19 @@ export default async function V3ToolsIndex() {
         <div className="mt-auto"><GuideLink slug={payback.slug} title={guideTitle(payback.slug)} /></div>
       </section>
     </div>
+
+    <section aria-labelledby="hedge-title" className="mt-5 grid gap-6 rounded-panel border border-white/10 bg-surface/35 p-5 sm:p-7 lg:grid-cols-[1fr_1fr] lg:gap-12">
+      <div>
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-highlight"><span className="tabular mr-3 text-subtle">04</span>Hedge planning</p>
+        <h2 id="hedge-title" className="mt-4 max-w-md text-balance text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[28px]">Could a position offset part of a production shortfall?</h2>
+        <p className="mt-3 text-sm leading-[1.8] text-subtle">Start from your fleet’s expected production. Then choose an open difficulty market and see the result if the position wins and if it loses.</p>
+        <div className="mt-5"><StartLink slug="hedge-planner">Plan a hedge</StartLink></div>
+      </div>
+      <div>
+        <Inputs>Fleet hashrate · production horizon · fee assumption</Inputs>
+        <p className="mt-3 text-xs leading-[1.8] text-subtle"><strong className="font-semibold text-body">You get</strong> expected production with and without a position, at indicative prices with the time they were read. Execution happens in the app.</p>
+      </div>
+    </section>
 
     <aside aria-labelledby="tools-note-title" className="mt-8 grid gap-5 border-y border-white/10 py-6 sm:mt-10 sm:grid-cols-[1fr_1fr] sm:gap-12 sm:py-7">
       <div><h2 id="tools-note-title" className="text-sm font-bold">Use your own assumptions.</h2><p className="mt-2 max-w-xl text-xs leading-[1.9] text-subtle">The difficulty and payback calculators start from current network difficulty; the other inputs are examples. Enter your own numbers. The page URL saves the scenario so you can come back to it or share it.</p></div>

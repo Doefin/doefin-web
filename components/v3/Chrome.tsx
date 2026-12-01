@@ -36,7 +36,8 @@ export function V3Chrome({ children, labels, language, navigation }: { children:
   // One footer and one next step for every page. The homepages carry their next step in the hero.
   const steps = isLanding ? null : nextStepsFor(pathname)
   const footerGroups = [
-    { title: 'Product', links: [['How it works', '/product'], ['For miners', '/for/miners'], ['For finance teams, funds & desks', '/for/institutions']] },
+    { title: 'Product', links: [['How it works', '/product'], ['How settlement works', '/product/settlement'], ['Open markets', '/markets']] },
+    { title: 'Who it is for', links: [['Mining companies', '/for/mining-companies'], ['Independent miners', '/for/miners'], ['Pools and hosting', '/for/pools-and-hosting'], ['Funds and desks', '/for/funds'], ['Lenders and banks', '/for/lenders'], ['Media and data', '/for/media'], ['Investors', '/for/investors']] },
     { title: 'Documentation', links: [['Start here', '/docs'], ['Contract mechanics', '/docs/what-doefin-settles-on'], ['Risks & limitations', '/docs/risks-and-limitations'], ['Technical review', '/docs/smart-contracts'], ['Key terms', '/docs/key-terms']] },
     { title: 'Resources', links: [['Mining data', '/data'], ['Calculators', '/tools'], ['Academy & guides', '/academy'], ['Articles', '/blog'], ['Research', '/research'], ['Mining glossary', '/glossary']] },
     { title: 'Connect', links: [['About Doefin', '/about'], ['Diligence', '/diligence'], ['Contact the team', '/contact'], ['Enter app ↗', site.appUrl]] },
@@ -49,7 +50,7 @@ export function V3Chrome({ children, labels, language, navigation }: { children:
     {steps && <NextStep steps={steps} />}
     <footer className={'border-t border-white/10 bg-surface/20' + (isLanding ? ' v37-chrome' : '')}>
       <Container className="py-7 sm:py-10">
-        <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:gap-10 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:gap-10 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1"><Logo href={language === 'en' ? '/' : languages[language].path} className="w-24" /><p className="mt-3 text-sm leading-relaxed text-subtle lg:max-w-[240px]">{labels.tagline}</p></div>
           {footerGroups.map(group => <div key={group.title}><h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-subtle">{translate(group.title)}</h2><ul className="mt-2 sm:mt-4">{group.links.map(([label, href]) => <li key={href}><Link href={href} hrefLang={href.startsWith('/') ? linkLang : undefined} className="inline-flex min-h-11 items-center text-sm text-subtle hover:text-body">{translate(label)}</Link></li>)}</ul></div>)}
         </div>

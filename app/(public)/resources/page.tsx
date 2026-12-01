@@ -41,7 +41,7 @@ export default async function Resources() {
       {[
         { icon: 'block' as const, title: 'Understand the market', description: 'See what a difficulty contract tracks, when difficulty is observed and how the outcome is decided. Use the docs for help with app tasks.', href: '/product', action: 'Read the product introduction' },
         { icon: 'mining' as const, title: 'Explore your production', description: 'See how difficulty affects a fleet’s expected BTC production, then try the calculation yourself.', href: '/for/miners#planning-example', action: 'Follow the miner example' },
-        { icon: 'market' as const, title: 'Prepare a market review', description: 'Review execution, collateral and the evidence your team needs before taking a position.', href: '/for/institutions#review-checklist', action: 'Open the review checklist' },
+        { icon: 'market' as const, title: 'Prepare a market review', description: 'Review execution, collateral and the evidence your team needs before taking a position.', href: '/for/funds#review-checklist', action: 'Open the review checklist' },
       ].map((item, index) => <Link key={item.href} href={item.href} className={'group flex flex-col rounded-panel border p-6 transition-colors hover:border-brand/50 ' + (index === 0 ? 'border-brand/30 bg-gradient-to-br from-brand/10 to-surface/60' : 'border-white/10 bg-surface/40')}>
         <BrandIcon name={item.icon} className="h-7 w-7 text-highlight" />
         <h2 className="mt-6 text-xl font-bold tracking-tight group-hover:text-highlight">{item.title}</h2>
