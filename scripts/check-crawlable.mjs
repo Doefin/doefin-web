@@ -39,6 +39,8 @@ const PAGES = [
   ['/learn/difficulty-exposure', 'Tutorial'],
   ['/data/difficulty', 'Difficulty data'],
   ['/for/miners', 'Miners planner'],
+  ['/tools/hedge-planner', 'Hedge planner'],
+  ['/markets', 'Open markets'],
 ]
 
 const text = (html) =>

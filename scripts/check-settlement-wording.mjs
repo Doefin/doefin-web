@@ -34,7 +34,7 @@ roots.forEach(walk)
 
 const base = process.argv.find(arg => arg.startsWith('--base='))?.slice(7)
 if (base) {
-  const pages = ['/', '/es', '/pt-br', '/zh-hans', '/product', '/product/settlement', '/for/miners', '/for/institutions',
+  const pages = ['/', '/es', '/pt-br', '/zh-hans', '/product', '/product/settlement', '/for/miners', '/for/institutions', '/markets', '/tools/hedge-planner',
     '/docs/overview', '/docs/how-settlement-works', '/docs/what-doefin-settles-on']
   for (const page of pages) {
     const response = await fetch(base + page)
