@@ -1,0 +1,46 @@
+# Site checks: types, content contracts, a production build, and the checks that read the
+# built site (SEO, crawlability, dates, orphan pages, routes, settlement wording). The brand
+# guard runs separately in brand.yml. No secrets: Sanity is read through its public API, and
+# the build reads the staging data API, as staging itself does (lib/environment.ts).
+name: Site checks
+
+on:
+  pull_request:
+  push:
+    branches: [staging, main]
+
+concurrency:
+  group: site-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOFIN_API_BASE_URL: https://api.staging.doefin.com
+      NEXT_PUBLIC_TRADING_APP_URL: https://app.staging.doefin.com
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Type check (site and Studio)
+        run: npm run typecheck && npx tsc --noEmit -p studio
+      - name: Static checks
+        run: node scripts/run-checks.mjs static
+      - name: Build
+        run: npm run build
+      - name: Start the built site
+        run: |
+          npx next start -p 3039 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3039/ && exit 0; sleep 1; done
+          cat next-start.log; exit 1
+      - name: Checks against the built site
+        run: node scripts/run-checks.mjs site --base=http://127.0.0.1:3039
+      - name: Runtime fixture checks
+        run: node scripts/run-checks.mjs runtime

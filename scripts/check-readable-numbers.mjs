@@ -64,11 +64,12 @@ function loadTsx(path, mocks) {
 const contract = loadTypescript('lib/bitcoin-analytics-contract.ts')
 const dataDetail = loadTsx('components/v3/DataDetail.tsx', {
   '@/components/routing/SiteLink': {}, '@/components/content/Breadcrumbs': {}, '@/components/layout/Container': {},
-  '@/content': {}, '@/lib/format': {}, './Arrow': {}, './data-detail.module.css': {},
+  '@/lib/format': {}, '@/lib/seo': {}, '@/lib/site': {}, './Arrow': {}, './data-detail.module.css': {},
 })
 const server = loadTsx('components/v3/data-reading.tsx', {
   '@/components/routing/SiteLink': {}, '@/lib/bitcoin-analytics-contract': contract, '@/lib/readable-numbers': format,
   './DataDetail': dataDetail, './Arrow': {}, './BrowserAnalyticsFallback': { BrowserAnalyticsFallback: () => null },
+  '@/lib/environment': { apiBaseUrl: () => 'https://api.example.test' },
 })
 const fixtures = {
   difficulty: { current_block_height: 970000, current_difficulty: 148364561003867.4, current_difficulty_epoch: 481, current_epoch_average_block_time: 582.545,
@@ -79,6 +80,9 @@ const fixtures = {
     rolling_avg_hashrate_120: '1039876543210123456789.123456789012345678',
     rolling_avg_hashrate_144: '1000000000000000000.000000', rolling_avg_hashrate_2016: null },
 }
+// Pin the clock to the fixtures' response time: difficultyFreshness() compares the
+// estimated adjustment time with Date.now(), and the fixture's time is now in the past.
+Date.now = () => 1794000060 * 1000
 const before = JSON.stringify(fixtures)
 for (const value of Object.values(fixtures)) Object.freeze(value)
 const result = kind => ({ status: 'available', httpStatus: 200, receivedAt: new Date(1794000060 * 1000).toISOString(), data: fixtures[kind] })
@@ -126,7 +130,10 @@ const serverHashrate = htmlFor('hashrate', false)
 assert.match(serverHashrate, /API record/)
 assert.match(htmlFor('hashrate', false, { ...result('hashrate'), receivedAt: new Date((1794000000 + 1801) * 1000).toISOString() }), /Stale source timestamp/)
 assert.match(htmlFor('hashrate', false, { ...result('hashrate'), receivedAt: new Date((1794000000 - 1) * 1000).toISOString() }), /Source clock mismatch/)
-assert.match(htmlFor('difficulty', false), /cannot verify the data’s age/)
+assert.match(htmlFor('difficulty', false), /If the estimated adjustment time passes without a new reading, this panel says Data delayed\./)
+Date.now = () => (fixtures.difficulty.next_adjustment_timestamp + 1) * 1000
+const delayed = htmlFor('difficulty', false)
+assert.match(delayed, /Data delayed\. Last reading: block 970,000\./); assert.doesNotMatch(delayed, /~148|~143|Show exact source values/)
 assert.equal(JSON.stringify(fixtures), before, 'rendering must preserve source objects')
 if (process.argv.includes('--prose')) console.log(prose.join('\n').replace(/<\/(?:p|dt|dd|summary|h2)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/ +/g, ' '))
 else console.log(JSON.stringify({ numericCases: cases, rendering: ['server HTML', 'browser recovery render'], exactSourcePreserved: true, failureAndMissingWindows: true, freshnessBranchesPreserved: true }, null, 2))

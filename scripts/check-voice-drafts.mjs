@@ -3,7 +3,11 @@
  * (studio/scripts/voice-drafts.mjs). Needs no credentials: it reads published content
  * the way the site does.
  *
- *   node scripts/check-voice-drafts.mjs [rewrite.json] [--snapshot=<published.json>]
+ *   node scripts/check-voice-drafts.mjs <rewrite.json> [--snapshot=<published.json>]
+ *
+ * Run it on a new rewrite, before its drafts are written. It has no default file: once a
+ * rewrite is published its before text no longer matches, which is the point, so a past
+ * rewrite always fails here. check-voice-draft-regressions holds the checker itself.
  *
  * Compares Change, Cut and Matteo rows with published text. Keep rows are checked
  * for before/after equality only; an editor reviews those fields separately.
@@ -17,8 +21,12 @@ import { isListItemCutPath, planVoiceDrafts } from './lib/voice-drafts.mjs'
 import { sanityApiVersion, sanityDataset, sanityProjectId } from '../content/sanity/config.ts'
 
 const argv = process.argv.slice(2)
-const file = argv.find(a => a.endsWith('.json') && !a.startsWith('--')) ?? 'studio/rewrites/2026-10-29-v3-voice.json'
+const file = argv.find(a => a.endsWith('.json') && !a.startsWith('--'))
 const snapshot = argv.find(a => a.startsWith('--snapshot='))?.slice(11)
+if (!file) {
+  console.error('Usage: node scripts/check-voice-drafts.mjs <rewrite.json> [--snapshot=<published.json>]')
+  process.exit(2)
+}
 
 // 1. The planner, on a fixture.
 {

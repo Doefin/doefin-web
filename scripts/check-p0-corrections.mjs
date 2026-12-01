@@ -47,9 +47,9 @@ await check('all three hosting examples reproduce the actual calculator formula'
   })
 })
 await check('payback example replays the actual simulation and does not equate finite horizon to never', () => {
-  const source = read('components/tools/PaybackModel.tsx')
-  const body = source.slice(source.indexOf('function simulate('), source.indexOf('\nconst BOUNDS'))
-  const { simulate } = compile(`const SUBSIDY = 3.125; const BLOCKS_DAY = 144; const networkEHFromDifficulty = (diffT: number) => diffT * 1e12 * 2 ** 32 / 600 / 1e18; ${body}; export { simulate }`, () => { throw Error('Unexpected import') })
+  // The simulation moved out of the component into lib/fleet-payback.ts (#20); replay that helper.
+  assert.match(read('components/tools/PaybackModel.tsx'), /simulateFleetPayback\(v, /, 'PaybackModel must use the shared simulation')
+  const { simulateFleetPayback: simulate } = load('lib/fleet-payback.ts')
   const example = EXAMPLES.find(e => e.toolSlug === 'fleet-payback')
   const low = simulate(example.calculatorInputs, 0), mid = simulate(example.calculatorInputs, 1.5), high = simulate(example.calculatorInputs, 4.5)
   assert.equal(low.paybackMonth, 24); assert.equal(mid.paybackMonth, 38); assert.equal(high.paybackMonth, null)

@@ -65,7 +65,7 @@ try {
   for(const topic of original.editorial.topics)await get('/blog/tag/'+topic.slug)
   await get('/academy/guides/difficulty-exposure') // Dedicated academy routes must not swallow retained guides.
   await get('/blog/no-published-article',404);await get('/academy/no-published-article',404);await get('/blog/tag/no-published-topic',404)
-  const feed=await get('/feed.xml');assert.equal((feed.match(/<pubDate>/g)||[]).length,1,'Only unchanged local research has a supported publication date')
+  const feed=await get('/feed.xml');assert.equal((feed.match(/<pubDate>/g)||[]).length,original.research.reports.length,'Only research reports have a publication date; fixture blog articles have none')
   const glossary=await get('/glossary/hashrate');assert(glossary.includes('/blog/reading-a-hashrate-chart-honestly'))
   const newTopic={_id:'topic-new-topic',_type:'topic',slug:'new-topic',label:'New topic'}
   const added={...structuredClone(original.editorial.articles[0]),_id:'editorial-blog-new-article',slug:'new-article',title:'New article',summary:'A newly published educational fixture.',sortOrder:1000,topics:[newTopic],sections:[{id:'stable-section',heading:'A stable section',paragraphs:['Network hashrate is an estimate. Review its observation window before comparing values.']}]}
@@ -78,7 +78,7 @@ try {
   assert((await get('/feed.xml')).includes('/blog/new-article'))
   assert((await get('/llms.txt')).includes('/blog/new-article'))
   fixture.editorial.topics.at(-1).label='Renamed topic label';fixture.editorial.articles.at(-1).topics[0].label='Renamed topic label';await save()
-  const renamed=await get('/blog/tag/new-topic');assert(renamed.includes('Renamed topic label'));assert(renamed.includes('href="/blog/tag/new-topic"'))
+  const renamed=await get('/blog/tag/new-topic');assert(renamed.includes('Renamed topic label'));assert(renamed.includes('href="/topics/new-topic"'),'/blog/tag/* 308s to its topic hub, which keeps the stored slug')
   await get('/blog/tag/renamed-topic-label',404)
   fixture.editorial.articles.at(-1).sections[0].heading='Edited heading text';await save()
   assert((await get('/blog/new-article')).includes('id="stable-section"'),'Heading edits preserve stored anchor')

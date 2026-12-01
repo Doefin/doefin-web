@@ -56,7 +56,9 @@ if (process.argv.includes('--built')) {
   assert.equal(redirects.find(route => route.source === '/v3')?.destination, '/', 'Legacy V3 root redirects home')
   assert.equal(redirects.find(route => route.source === '/v3/:path*')?.destination, '/:path*', 'Legacy V3 pages redirect to root paths')
   assert(!redirects.some(route => /^\/v[124](?:\/|$)/.test(route.destination)), 'Redirects must not target removed versions')
-  assert(routeSet.has('/newsletter'), 'V3 must expose the explicitly labelled newsletter demo')
+  // The newsletter demo was removed in 8de490e; its address sends readers to research until a real newsletter exists.
+  assert(!routeSet.has('/newsletter'), 'The removed newsletter demo must not be built as a page')
+  assert.equal(redirects.find(route => route.source === '/newsletter')?.destination, '/research', '/newsletter redirects to research')
   assert(routeSet.has('/prototype-review'), 'V3 must expose the internal journey review')
   if (base) {
     const legacy = await fetch(base + '/v3/tools?ref=legacy', { redirect: 'manual' })

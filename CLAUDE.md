@@ -20,7 +20,14 @@ npm run check:crawlable -- --base=http://127.0.0.1:3039 # against a running site
 npm run check:seo -- --base=http://127.0.0.1:3039 # after build + start; titles, canonicals, h1s, schema
 npm run check:tools       # tool microcopy: hints match sliders, presets reachable, length caps
 npm run check:brand       # brand guard: copy you added + the vendored brand untouched (see Brand)
+npm run checks:static     # every content and contract check; no build needed
+npm run checks:site -- --base=http://127.0.0.1:3039   # after build + start: SEO, dates, orphans, routes, wording
+npm run checks:runtime    # after build: fixture servers for docs, editorial, glossary and guides
 ```
+
+CI (`.github/workflows/site-checks.yml`) runs all three groups and the type checks on every
+pull request; `brand.yml` runs the brand guard. A check that fails is fixed or retired in the
+same change, never skipped: a red check that everyone ignores guards nothing.
 
 ## Search and AI visibility
 
