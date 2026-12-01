@@ -1,6 +1,6 @@
 {
-  "tradeBitcoin": "Opera con el",
-  "hashrate": "hashrate de Bitcoin.",
+  "tradeAndHedgeBitcoin": "Opera y cubre tu exposición al",
+  "hashrateExposure": "hashrate de Bitcoin.",
   "aBitcoinNativeMarketFor": "Un mercado nativo de Bitcoin basado en la dificultad de minado.",
   "enterApp": "Abrir app",
   "talkToUs": "Habla con nosotros",
@@ -181,5 +181,8 @@
   "loadingNetworkData": "Cargando datos de la red.",
   "estimateYourExposure": "Calcula tu exposición",
   "forFundsAndDesks": "Para fondos y mesas de negociación",
-  "forProfessionalInvestors": "Solo para inversores profesionales."
+  "forProfessionalInvestors": "Solo para inversores profesionales.",
+  "putYourHashrateViewToWork": "Pon a trabajar tu visión del hashrate",
+  "forPoolsAndHosting": "Para pools y alojamiento",
+  "giveYourMinersAWayToHedge": "Da a tus mineros una forma de cubrirse ante la dificultad."
 }

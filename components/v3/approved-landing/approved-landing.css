@@ -78,18 +78,19 @@
   margin-left: -2px;
 }
 
-/* The translated accent includes "de/do Bitcoin", so size it to the copy column. */
-.approved-landing .hero-copy:is(:lang(es), :lang(pt)) {
+/* The headline ("Trade and hedge Bitcoin hashrate exposure.") is sized to the copy column
+   in every language, so it wraps inside the column instead of running under the chart. */
+.approved-landing .hero-copy {
   container-type: inline-size;
 }
-.approved-landing .hero-copy:is(:lang(es), :lang(pt)) h1 {
+.approved-landing .hero-copy h1 {
   font-size: clamp(2rem, 10cqi, 4.5rem);
 }
-.approved-landing .hero-copy:is(:lang(es), :lang(pt)) h1 span {
+.approved-landing .hero-copy h1 span {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.approved-landing .hero-copy:is(:lang(es), :lang(pt)) h1 .accent {
+.approved-landing .hero-copy h1 .accent {
   font-size: min(1.245em, 11.5cqi);
 }
 .approved-landing .lead {
@@ -112,6 +113,7 @@
 }
 .approved-landing .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-top: 34px;
@@ -177,7 +179,8 @@
   background: #10192a;
   overflow: hidden;
 }
-.approved-landing .chart-panel h2 {
+.approved-landing .chart-panel h2,
+.approved-landing .chart-panel .hero-chart-title {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -188,7 +191,8 @@
   color: var(--text);
   border-bottom: 1px solid rgba(153, 162, 181, 0.09);
 }
-.approved-landing .chart-panel h2:before {
+.approved-landing .chart-panel h2:before,
+.approved-landing .chart-panel .hero-chart-title:before {
   content: '';
   width: 17px;
   height: 12px;
@@ -462,7 +466,8 @@
   .approved-landing .chart {
     height: 232px;
   }
-  .approved-landing .chart-panel h2 {
+  .approved-landing .chart-panel h2,
+.approved-landing .chart-panel .hero-chart-title {
     padding: 19px 20px;
     font-size: 11px;
   }
@@ -562,7 +567,8 @@
   .approved-landing .chart {
     height: 260px;
   }
-  .approved-landing .chart-panel h2 {
+  .approved-landing .chart-panel h2,
+.approved-landing .chart-panel .hero-chart-title {
     font-size: 12px;
     padding: 22px 25px;
   }
@@ -669,12 +675,14 @@
     height: 249px;
     border-radius: 17px;
   }
-  .approved-landing .chart-panel h2 {
+  .approved-landing .chart-panel h2,
+.approved-landing .chart-panel .hero-chart-title {
     font-size: 11px;
     padding: 17px 16px;
     gap: 9px;
   }
-  .approved-landing .chart-panel h2:before {
+  .approved-landing .chart-panel h2:before,
+.approved-landing .chart-panel .hero-chart-title:before {
     width: 13px;
     height: 10px;
   }
@@ -2169,7 +2177,8 @@
   padding: 22px 25px;
   border-bottom: 1px solid rgba(153, 162, 181, 0.09);
 }
-.approved-landing .chart-header h2 {
+.approved-landing .chart-header h2,
+.approved-landing .chart-header .hero-chart-title {
   padding: 0;
   border: 0;
   line-height: 17.5px;
@@ -2236,7 +2245,8 @@
     flex-wrap: wrap;
     gap: 7px;
   }
-  .approved-landing .chart-header h2 {
+  .approved-landing .chart-header h2,
+.approved-landing .chart-header .hero-chart-title {
     flex: 1 0 100%;
     line-height: 14px;
   }
@@ -2287,5 +2297,41 @@
 
   .approved-landing .chart-source {
     inset: 64px auto auto 16px;
+  }
+}
+
+/* Three audience cards (miners, funds, pools): side by side from 901px, art above the text.
+   Below 901px the single-column layout above applies unchanged. */
+@media (min-width: 901px) {
+  .approved-landing .audience-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .approved-landing .audience-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    align-content: start;
+    row-gap: 14px;
+    min-height: 0;
+    padding: 28px;
+  }
+  .approved-landing .audience-art-control {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    width: 132px;
+    margin-bottom: 6px;
+  }
+  .approved-landing .audience-title {
+    grid-row: 2;
+    align-self: start;
+    font-size: 25px;
+  }
+  .approved-landing .audience-description {
+    grid-row: 3;
+    font-size: 15px;
+  }
+  .approved-landing .audience-panel .landing-copy-link {
+    grid-row: 4;
+    justify-self: start;
   }
 }

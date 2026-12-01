@@ -40,7 +40,7 @@ export async function HeroChart({ copy }: { copy: LandingCopy }) {
 function HeroChartFrame({ copy, children }: { copy: LandingCopy; children: React.ReactNode }) {
   return <figure className="chart-panel" aria-labelledby="chart-title">
     <div className="chart-header">
-      <h2 id="chart-title">{copy.bitcoinHashrateAndPrice}</h2>
+      <p className="hero-chart-title" id="chart-title">{copy.bitcoinHashrateAndPrice}</p>
       <div className="chart-legend" aria-label={copy.chartSeries}><span className="chart-key chart-key-hashrate">{copy.hashrate2}</span></div>
     </div>
     {children}
@@ -103,7 +103,7 @@ async function noMarketLine(copy: LandingCopy) {
 
 function HeroMarketFrame({ copy, children }: { copy: LandingCopy; children: React.ReactNode }) {
   return <section className="market-panel" aria-labelledby="market-title">
-    <h2 className="market-title" id="market-title">{copy.willBitcoinDifficultyBeAt}</h2>
+    <p className="market-title" id="market-title">{copy.willBitcoinDifficultyBeAt}</p>
     {children}
   </section>
 }
