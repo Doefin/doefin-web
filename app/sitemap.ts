@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { allGlossary, allGuides, allV3Docs, allV3Editorial, allV3Reports, getV3Methodology, EXAMPLES, teamWithPages } from '@/content'
 import { sitemapLastModified } from '@/lib/content-dates'
+import { allHubs } from '@/content/graph'
 import { getLandingHistory } from '@/lib/server/landing-history'
 import { indexingEnabled, isIndexablePath } from '@/lib/indexing'
 import { homeAlternates, languages } from '@/lib/languages'
@@ -24,8 +25,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     allGlossary(), allV3Docs(), allV3Editorial('blog'), allV3Editorial('academy'), allGuides(),
   ])
   // Newer reads: a failure costs their lastmod, never the whole sitemap.
-  const [reports, methodology, history, team] = await Promise.all([
-    allV3Reports().catch(() => []), getV3Methodology('difficulty-index').catch(() => null), getLandingHistory().catch(() => null), teamWithPages().catch(() => []),
+  const [reports, methodology, history, team, hubs] = await Promise.all([
+    allV3Reports().catch(() => []), getV3Methodology('difficulty-index').catch(() => null), getLandingHistory().catch(() => null), teamWithPages().catch(() => []), allHubs().catch(() => []),
   ])
   // A data series changes only at a difficulty adjustment, so that is its lastmod (and the Dataset's dateModified).
   const latestAdjustment = history?.points.at(-1)?.date
@@ -43,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...EXAMPLES.map(example => ({ path: `/tools/${example.toolSlug}/example/${example.slug}`, lastModified: sitemapLastModified(example) })),
     ...['/data', '/data/difficulty', '/data/hashrate'].map(path => ({ path, lastModified: adjusted })),
     ...(team.length ? ['/team', ...team.map(member => `/team/${member.slug}`)].map(path => ({ path })) : []),
+    ...['/topics', ...hubs.map(hub => `/topics/${hub.slug}`)].map(path => ({ path })),
     ...homes.map(path => ({ path, languages: homeLanguages })),
     ...v3Routes.map(route => ({ path: `/${route.path}` })),
     ...['/docs', '/glossary', '/blog', '/academy'].map(path => ({ path })),

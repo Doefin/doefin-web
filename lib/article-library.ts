@@ -5,7 +5,8 @@ export type ArticleLibraryEntry = {
   /** The one date a card shows (lib/content-dates.ts cardDate): its label word, ISO date and display text. */
   dateKind: 'Updated' | 'Published' | 'Reviewed' | null; dateIso: string | null; dateText: string | null; cover: EditorialCoverKind
 }
-export const articleTopicPath = (topic: EditorialTopic) => '/blog/tag/' + topic.slug
+/** A topic chip on an article or card goes to the topic hub (content/topic-hubs.ts). */
+export const articleTopicPath = (topic: EditorialTopic) => '/topics/' + topic.slug
 export const articleTopicLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)
 export const editorialCoverFor = (slug: string): EditorialCoverKind => slug === 'what-a-static-growth-assumption-costs-you' ? 'assumptions' : slug === 'reading-a-hashrate-chart-honestly' ? 'windows' : 'general'
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()

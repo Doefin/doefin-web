@@ -10,10 +10,6 @@
   "/academy/why-forecasts-need-error-bars",
   "/blog",
   "/blog/reading-a-hashrate-chart-honestly",
-  "/blog/tag/difficulty",
-  "/blog/tag/hashrate",
-  "/blog/tag/methodology",
-  "/blog/tag/mining-economics",
   "/blog/what-a-static-growth-assumption-costs-you",
   "/data",
   "/data/difficulty",
@@ -91,5 +87,11 @@
   "/for/pools-and-hosting",
   "/for/lenders",
   "/for/media",
-  "/for/investors"
+  "/for/investors",
+  "/topics",
+  "/topics/difficulty",
+  "/topics/hashrate",
+  "/topics/mining-economics",
+  "/topics/methodology",
+  "/topics/difficulty-markets"
 ]

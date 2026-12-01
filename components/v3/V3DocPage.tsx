@@ -7,6 +7,7 @@ import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
 import { PageDates } from '@/components/content/PageDates'
 import { V3DocsLayout } from './V3DocsLayout'
 import { Byline } from '@/components/content/Byline'
+import { AutoLinkedProse } from '@/components/content/AutoLinkedProse'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const doc = await getV3Doc((await params).slug)
@@ -31,7 +32,7 @@ export default async function V3DocPage({ params }: { params: Promise<{ slug: st
 
     <div className="mt-9 space-y-10">{doc.sections.map(section => <section id={section.id} key={section.id} className="scroll-mt-36">
       <h2 className="mb-4 text-2xl font-bold tracking-[-0.025em]">{section.title}</h2>
-      {section.paragraphs ? <div className="space-y-4 text-[17px] leading-[1.8] text-subtle">{section.paragraphs.map((paragraph,index) => <p key={index}>{paragraph}</p>)}</div> : null}
+      {section.paragraphs ? <AutoLinkedProse paragraphs={section.paragraphs} className="space-y-4 text-[17px] leading-[1.8] text-subtle" /> : null}
       {section.steps ? <ol className="list-decimal space-y-3 pl-5 text-[16px] leading-[1.8] text-subtle">{section.steps.map((step,index) => <li key={index}>{step}</li>)}</ol> : null}
       {section.definitions ? <dl className="divide-y divide-white/10 border-y border-white/10">{section.definitions.map((item,index) => <div key={index} className="py-4"><dt className="font-semibold">{item.term}</dt><dd className="mt-1.5 text-[16px] leading-[1.75] text-subtle">{item.definition}</dd></div>)}</dl> : null}
     </section>)}</div>

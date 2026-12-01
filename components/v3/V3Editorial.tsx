@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from '@/components/routing/SiteLink'
 import { AutoLinkedProse } from '@/components/content/AutoLinkedProse'
-import { allGuides, allV3Editorial, getV3Editorial, getV3Topic, type V3EditorialArticle } from '@/content'
+import { allGuides, allV3Editorial, getV3Editorial, type V3EditorialArticle } from '@/content'
 import { authorNode, seo, jsonLd, publisherRef, v3SocialImage } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
@@ -11,6 +11,7 @@ import { V3BlogIndex } from './V3BlogIndex'
 import { V3BlogPost } from './V3BlogPost'
 import { V3AcademyIndex } from './V3AcademyIndex'
 import { Byline } from '@/components/content/Byline'
+import { RelatedLinks } from '@/components/content/RelatedLinks'
 
 type Kind = V3EditorialArticle['kind']
 const label = (kind: Kind) => kind === 'academy' ? 'Academy' : 'Articles'
@@ -51,7 +52,7 @@ function article(kind: Kind) {
           <PageDates dates={item} reviewer={item.reviewedBy} />
         </p>}
         <AutoLinkedProse paragraphs={item.sections.flatMap(section => [{ heading: section.heading, id: section.id }, ...section.paragraphs])} />
-        <ContentLinks links={[{ href: '/methodology/difficulty-index', label: 'Read how the forecast is calculated' }, { href: '/tools/difficulty-exposure', label: 'Compare your production scenarios' }, { href: '/data', label: 'Read the data examples' }]} />
+        <RelatedLinks href={path(kind, item.slug)} />
       </ContentPage></div>
     },
   }
@@ -66,15 +67,3 @@ export const V3Blog = {
 export const V3Academy = { ...collection('academy'), default: V3AcademyIndex }
 export const V3Post = article('blog')
 export const V3Lesson = article('academy')
-export const V3Tag = {
-  generateMetadata: async ({ params }: { params: Promise<{ tag: string }> }) => {
-    const topic = await getV3Topic((await params).tag)
-    if (!topic) notFound()
-    return seo({ title: `${topic.label}: educational articles`, description: `Read educational articles on ${topic.label} and the assumptions behind mining data.`, path: '/blog/tag/' + topic.slug })
-  },
-  default: async function TaggedArticles({ params }: { params: Promise<{ tag: string }> }) {
-    const topic = await getV3Topic((await params).tag)
-    if (!topic) notFound()
-    return <V3BlogIndex topic={topic} />
-  },
-}

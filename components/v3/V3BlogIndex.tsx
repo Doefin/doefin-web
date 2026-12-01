@@ -10,7 +10,7 @@ import { Arrow } from './Arrow'
 import { ArticleLibrary } from './ArticleLibrary'
 import { editorialCoverFor } from '@/lib/article-library'
 
-const tagPath = (topic: EditorialTopic) => '/blog/tag/' + topic.slug
+const tagPath = (topic: EditorialTopic) => '/topics/' + topic.slug
 const topicLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)
 const minutes = (article: V3EditorialArticle) => readingMinutes(article.sections.flatMap(section => [{ heading: section.heading }, ...section.paragraphs]))
 

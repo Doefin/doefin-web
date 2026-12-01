@@ -17,6 +17,7 @@ import { jsonLd, publisherRef, authorNode, v3SocialImage } from '@/lib/seo'
 import { site } from '@/lib/site'
 import type { SiteVersion } from '@/lib/versioning'
 import { Byline } from '@/components/content/Byline'
+import { RelatedLinks } from '@/components/content/RelatedLinks'
 
 // Shared server renderers accept an explicit schema version. Next page wrappers
 // keep their normal PageProps, and all retained content uses V3 URLs.
@@ -220,15 +221,7 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
         <GuideArticle g={g} slug={tool.slug} toolTitle={tool.title} />
       </article>
 
-      <NextLinks
-        items={[
-          { href: '/glossary', label: 'Glossary', note: 'Plain definitions of every term used here.' },
-          { href: '/data/difficulty', label: 'Difficulty data', note: 'Read the current estimate and the last 25 adjustments.' },
-          schemaVersion === 'v3'
-            ? { href: '/tools', label: 'Mining calculators', note: 'Reproduce the method with your own assumptions.' }
-            : { href: '/for/miners', label: 'For miners', note: 'What difficulty risk looks like on a real site.' },
-        ]}
-      />
+      <RelatedLinks href={`/academy/guides/${slug}`} />
 
       <div className="mt-16">
         <Subscribe compact />

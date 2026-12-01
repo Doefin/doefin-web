@@ -148,6 +148,12 @@ Each person has one page, `/team/<slug>`, which is also their author page. The r
 - Bylines use `components/content/Byline.tsx`, and the review line uses `PageDates` with its `reviewer`.
 - A person's JSON-LD `@id` is `https://doefin.com/team/<slug>#person` everywhere, including the Organization's `founder`.
 
+## Topics and internal links
+
+- **Topic hubs** at `/topics/<slug>` gather every page on one subject. Hub copy and the hub of each page that has no Sanity topics (docs, guides, tools, data, research, audience pages) live in `content/topic-hubs.ts`. **When you add a page, give it a hub there**, or it will be missing from its hub and get no "Topic:" link.
+- **Related links** come from `content/graph.ts`: shared glossary terms and topics, normalised, at most one link of each kind, never padded. Use `<RelatedLinks href=… />` at the end of a page instead of hand-written link lists.
+- Glossary terms are linked at their first mention in each section by `AutoLinkedProse`.
+
 ## Live data, never placeholders
 
 Every network figure comes from the Doefin data API (`lib/bitcoin-analytics.ts`,

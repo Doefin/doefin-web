@@ -23,7 +23,7 @@ assert.deepEqual([...destinations].sort(), [
   '/tools', '/tools/difficulty-exposure', '/tools/hosting-effective-rate', '/tools/fleet-payback', '/tools/hedge-planner',
   '/data', '/data/difficulty', '/data/hashrate',
   '/methodology/difficulty-index', '/research',
-  '/learn', '/learn/difficulty-exposure', '/academy', '/academy#guides', '/blog', '/glossary', '/resources',
+  '/learn', '/learn/difficulty-exposure', '/academy', '/academy#guides', '/blog', '/topics', '/glossary', '/resources',
 ].sort())
 for (const group of policy.navigationGroups) {
   assert(group.sections.some(section => section.items.includes(group.feature.item)), group.label)

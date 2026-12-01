@@ -102,6 +102,7 @@ export const navigationGroups: readonly NavigationGroup[] = [
       ] },
       { label: 'Reference', items: [
         { label: 'Articles', href: '/blog' },
+        { label: 'Topics', href: '/topics' },
         { label: 'Mining glossary', href: '/glossary' },
         { label: 'All resources', href: '/resources' },
       ] },
