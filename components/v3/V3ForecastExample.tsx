@@ -3,10 +3,13 @@ import { Container } from '@/components/layout/Container'
 import { Breadcrumbs } from '@/components/content/Breadcrumbs'
 import { getForecastReport } from '@/content'
 import { dateShort } from '@/lib/format'
-import { seo } from '@/lib/seo'
+import { jsonLd, publisherRef, seo } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { Arrow } from './Arrow'
 
-export const metadata = seo({ title: 'Calculate forecast error: a worked example', description: 'Reproduce absolute error and mean absolute error on five synthetic difficulty-change pairs, then download the CSV to check the arithmetic.', path: '/research/evaluating-a-forecast' })
+const title = 'Calculate forecast error: a worked example'
+const description = 'Reproduce absolute error and mean absolute error on five synthetic difficulty-change pairs, then download the CSV to check the arithmetic.'
+export const metadata = seo({ title, description, path: '/research/evaluating-a-forecast' })
 
 const csvPath = '/research/evaluating-a-forecast/sample.csv'
 const comparisonPath = '/research/difficulty-forecast-accuracy-2026'
@@ -18,6 +21,7 @@ export default function V3ForecastExample() {
   const sum = errors.reduce((total, error) => total + error, 0)
   const mae = sum / report.rows.length
   return <Container className="pb-14 pt-6 sm:pt-9">
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description, mainEntityOfPage: `${site.url}/research/evaluating-a-forecast`, publisher: publisherRef })} />
     <div className="hidden sm:block"><Breadcrumbs schemaVersion="v3" items={[{ name: 'Research', href: '/research' }, { name: 'Forecast error calculation', href: '/research/evaluating-a-forecast' }]} /></div>
     <header className="mt-2 border-b border-white/10 pb-7 sm:mt-6 sm:pb-9">
       <Link href="/research" className="mb-4 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-highlight hover:underline"><span aria-hidden>←</span> All evaluation guides</Link>

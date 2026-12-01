@@ -52,7 +52,7 @@ export function V3Chrome({ children, labels, language, navigation }: { children:
       <Container className="py-7 sm:py-10">
         <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:gap-10 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1"><Logo href={language === 'en' ? '/' : languages[language].path} className="w-24" /><p className="mt-3 text-sm leading-relaxed text-subtle lg:max-w-[240px]">{labels.tagline}</p></div>
-          {footerGroups.map(group => <div key={group.title}><h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-subtle">{translate(group.title)}</h2><ul className="mt-2 sm:mt-4">{group.links.map(([label, href]) => <li key={href}><Link href={href} hrefLang={href.startsWith('/') ? linkLang : undefined} className="inline-flex min-h-11 items-center text-sm text-subtle hover:text-body">{translate(label)}</Link></li>)}</ul></div>)}
+          {footerGroups.map(group => <div key={group.title}><p className="text-xs font-semibold uppercase tracking-[0.1em] text-subtle">{translate(group.title)}</p><ul className="mt-2 sm:mt-4">{group.links.map(([label, href]) => <li key={href}><Link href={href} hrefLang={href.startsWith('/') ? linkLang : undefined} className="inline-flex min-h-11 items-center text-sm text-subtle hover:text-body">{translate(label)}</Link></li>)}</ul></div>)}
         </div>
         <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-white/10 pt-4 text-xs leading-relaxed text-subtle sm:mt-9 sm:gap-5 sm:pt-6">
           <p className="max-w-xl">{labels.risk}</p>

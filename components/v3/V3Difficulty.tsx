@@ -53,7 +53,7 @@ export default async function V3Difficulty() {
       <p className={dataCopy}>The percentage change shows how far the estimated next difficulty is above or below the current level. It is converted from the ratio returned by the API.</p>
     </DataSection>
     <DataSection id="history" title="How difficulty has changed over the last 25 adjustments." description="Difficulty is reset every 2,016 blocks. Each step below is one adjustment, read from the block where it took effect.">
-      <DataSeries metric="difficultyT" history={history} />
+      <DataSeries metric="difficultyT" history={history} dataset="/data/difficulty" />
     </DataSection>
     <DataNext items={[{ href: '/methodology/difficulty-index', label: 'Inspect the methodology', note: 'The inputs and calculation needed to repeat a forecast and assess its range.' }, { href: '/tools/difficulty-exposure', label: 'Estimate BTC production', note: 'Use your own fleet and difficulty scenarios.' }]} />
   </DataDetail>

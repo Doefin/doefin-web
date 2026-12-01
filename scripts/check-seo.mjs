@@ -49,6 +49,24 @@ const strip = (html) =>
 
 const one = (html, re) => (html.match(re) ?? [])[1]
 
+// The structured data each template must carry, keyed by the rendered file. Every page also
+// carries the site-wide Organization and WebSite nodes. A refactor that drops one of these
+// fails here instead of disappearing quietly.
+const TEMPLATE_TYPES = [
+  [/^for\/[^/]+\.html$/, ['WebPage', 'BreadcrumbList', 'FAQPage']],
+  [/^tools\.html$/, ['ItemList', 'BreadcrumbList']],
+  [/^tools\/[^/]+\.html$/, ['WebApplication', 'BreadcrumbList']],
+  [/^tools\/[^/]+\/example\/[^/]+\.html$/, ['Article', 'BreadcrumbList']],
+  [/^data\/(difficulty|hashrate)\.html$/, ['Dataset', 'BreadcrumbList']],
+  [/^methodology\/[^/]+\.html$/, ['TechArticle', 'BreadcrumbList']],
+  [/^docs\/[^/]+\.html$/, ['TechArticle', 'BreadcrumbList']],
+  [/^(blog|academy|academy\/guides|research)\/[^/]+\.html$/, ['Article', 'BreadcrumbList']],
+  [/^(academy|blog|research)\.html$/, ['ItemList', 'BreadcrumbList']],
+  [/^glossary\/[^/]+\.html$/, ['DefinedTerm', 'BreadcrumbList']],
+  [/^about\.html$/, ['AboutPage', 'BreadcrumbList']],
+  [/^(product\/settlement|resources|learn\/difficulty-exposure)\.html$/, ['BreadcrumbList']],
+]
+
 const base = process.argv.find(a => a.startsWith('--base='))?.slice(7)
 const files = await walk(ROOT)
 const rendered = new Map(await Promise.all(files.map(async file => [relative(ROOT, file), await readFile(file, 'utf8')])) )
@@ -110,6 +128,24 @@ for (const [rel, html] of rendered) {
     } catch {
       add('malformed JSON-LD')
     }
+  }
+
+  const types = new Set(blocks.flatMap(b => [b['@type']].flat()))
+  if (!isPreview) {
+    for (const type of ['Organization', 'WebSite']) if (!types.has(type)) add(`no ${type} structured data`)
+    for (const [pattern, required] of TEMPLATE_TYPES) {
+      if (!pattern.test(rel)) continue
+      for (const type of required) {
+        if (types.has(type)) continue
+        // A data page whose source is behind shows no series, so it carries no Dataset either.
+        if (type === 'Dataset' && strip(html).includes('Data delayed')) continue
+        add(`no ${type} structured data, which this template carries`)
+      }
+    }
+  }
+  for (const b of blocks) {
+    if (b['@type'] === 'Dataset' && (!b.name || (b.description ?? '').length < 50)) add('Dataset needs a name and a description of at least 50 characters')
+    if ((b['@type'] === 'Article' || b['@type'] === 'TechArticle') && (!b.headline || !(b.mainEntityOfPage || b.url))) add(`${b['@type']} needs a headline and the page it is (mainEntityOfPage or url)`)
   }
 
   // Structured data must describe what is actually on the page. Marking up

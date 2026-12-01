@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from '@/components/routing/SiteLink'
 import { Container } from '@/components/layout/Container'
 import { BreadcrumbData } from '@/components/content/Breadcrumbs'
+import { FaqData } from '@/components/content/FAQ'
 import { allAudiences, getAudience } from '@/content'
 import { jsonLd, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
@@ -126,6 +127,7 @@ export default async function DoorPage({ params }: { params: Promise<Params> }) 
     </section>
 
     <section className={section} aria-labelledby="faq-title">
+      <FaqData items={page.faq} />
       <h2 id="faq-title" className={h2}>Questions</h2>
       <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
         {page.faq.map(item => <details key={item.q} className="group">

@@ -8,8 +8,9 @@ export const site = {
   url: 'https://doefin.com',
   appUrl: `${tradingAppOrigin}/markets`,
   tagline: 'Trade and hedge Bitcoin hashrate exposure',
+  // Opens with the entity sentence decided on 1 Dec 2026. Organization, WebSite, llms.txt and the feed read it.
   description:
-    'Doefin provides markets for trading and hedging Bitcoin hashrate exposure. Documentation, calculators and data on Bitcoin mining difficulty.',
+    'Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty. Documentation, calculators and Bitcoin network data.',
   entity: 'Doefin',
   legalName: 'Doefin Ltd',
   registeredIn: 'Port Louis, Mauritius',

@@ -19,6 +19,12 @@ export const ID = {
 /** A reference to the canonical Organization node, never a fresh copy of it. */
 export const publisherRef = { '@id': ID.org } as const
 
+/**
+ * The @id of a node that lives on one page, such as the calculator on a tool page or the
+ * dataset on a data page, so other pages can point at it (a worked example is `about` its tool).
+ */
+export const pageNodeId = (path: string, node: 'app' | 'dataset') => `${site.url}${path}#${node}`
+
 /** Explicitly shared: Next.js replaces nested Open Graph metadata between layouts/pages. */
 export const v3SocialImage = {
   url: `${site.url}/social-image`,

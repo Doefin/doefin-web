@@ -17,18 +17,7 @@ export function FAQ({ items, title = 'Common questions' }: { items?: QA[]; title
   if (!items?.length) return null
   return (
     <section className="mt-14">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLd({
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: items.map((i) => ({
-            '@type': 'Question',
-            name: i.q,
-            acceptedAnswer: { '@type': 'Answer', text: i.a },
-          })),
-        })}
-      />
+      <FaqData items={items} />
       <h2 className="text-2xl font-extrabold tracking-[-0.02em]">{title}</h2>
       <dl className="mt-6 divide-y divide-white/[0.07] border-y border-white/[0.07]">
         {items.map((i) => (
@@ -42,4 +31,22 @@ export function FAQ({ items, title = 'Common questions' }: { items?: QA[]; title
       </dl>
     </section>
   )
+}
+
+/**
+ * The FAQPage schema alone, for a page that renders its own question list from the same
+ * array, such as the audience pages' collapsible questions. Pass exactly the items the page
+ * shows: `npm run check:seo` fails when a question or answer in the schema is not visible.
+ */
+export function FaqData({ items }: { items: readonly QA[] }) {
+  if (!items.length) return null
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((i) => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a },
+    })),
+  })} />
 }
