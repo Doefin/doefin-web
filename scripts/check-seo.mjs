@@ -64,11 +64,18 @@ const TEMPLATE_TYPES = [
   [/^(academy|blog|research)\.html$/, ['ItemList', 'BreadcrumbList']],
   [/^glossary\/[^/]+\.html$/, ['DefinedTerm', 'BreadcrumbList']],
   [/^about\.html$/, ['AboutPage', 'BreadcrumbList']],
+  [/^team\.html$/, ['ItemList', 'BreadcrumbList']],
+  [/^team\/[^/]+\.html$/, ['ProfilePage', 'BreadcrumbList']],
   [/^(product\/settlement|resources|learn\/difficulty-exposure)\.html$/, ['BreadcrumbList']],
 ]
 
 const base = process.argv.find(a => a.startsWith('--base='))?.slice(7)
-const files = await walk(ROOT)
+// A page that called notFound() at build time is prerendered as the 404 page (its .meta says so).
+// It is not a page a crawler indexes: /team, for example, is a 404 until someone has a team page.
+const isPrerendered404 = async file => {
+  try { return JSON.parse(await readFile(file.replace(/\.html$/, '.meta'), 'utf8')).status === 404 } catch { return false }
+}
+const files = (await Promise.all((await walk(ROOT)).map(async file => (await isPrerendered404(file)) ? null : file))).filter(Boolean)
 const rendered = new Map(await Promise.all(files.map(async file => [relative(ROOT, file), await readFile(file, 'utf8')])) )
 if (base) {
   const routes = JSON.parse(await readFile('scripts/fixtures/v3-routes.json', 'utf8'))

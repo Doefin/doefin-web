@@ -10,6 +10,8 @@ export const researchReport=defineType({name:'researchReport',title:'Research re
   defineField({name:'seoSummary',type:'text',validation:r=>r.custom(v=>v===undefined||nonBlank(v)===true||'Enter nonempty text.')}),
   defineField({...publishedAtField(),validation:r=>r.required()}),
   updatedAtField(),
+  defineField({ name: 'author', title: 'Author (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who wrote it. Leave empty for Doefin Research.' }),
+  defineField({ name: 'reviewedBy', title: 'Reviewed by (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who checked it, shown with the review date.' }),
   defineField({name:'sections',type:'array',of:[defineArrayMember({type:'object',name:'researchSection',fields:[
     defineField({name:'id',title:'Stable heading anchor',type:'string',description:'Deep links use this ID. Keep published IDs stable when editing heading text.',validation:r=>r.required().custom(v=>isResearchAnchor(v)||'Use a safe stable anchor.')}),
     defineField({name:'heading',type:'string',validation:r=>r.required().custom(nonBlank)}),

@@ -13,6 +13,7 @@ import { site } from '@/lib/site'
 import { EditorialCover } from './EditorialCover'
 import { Arrow } from './Arrow'
 import styles from './article-reading.module.css'
+import { Byline } from '@/components/content/Byline'
 
 export async function V3BlogPost({ article }: { article: V3EditorialArticle }) {
   const paragraphs = article.sections.flatMap(section => [{ heading: section.heading, id: section.id }, ...section.paragraphs])
@@ -33,7 +34,7 @@ export async function V3BlogPost({ article }: { article: V3EditorialArticle }) {
         <div><div className="flex flex-wrap items-center gap-x-4 gap-y-2">{article.topics.map(tag => <Link key={tag.slug} href={articleTopicPath(tag)} className="text-[11px] font-semibold text-highlight hover:underline">{articleTopicLabel(tag.label)}</Link>)}</div>
           <h1 className="mt-4 text-balance text-3xl font-extrabold leading-[1.15] tracking-[-0.035em] sm:text-[42px]">{article.title}</h1>
           <p className="mt-4 max-w-2xl text-base leading-[1.75] text-subtle">{article.summary}</p>
-          <p className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-subtle"><span>Educational article</span>{article.author && <span>By {article.author.name}</span>}<span className="tabular">{readingMinutes(paragraphs)} min read</span><PageDates dates={article} /></p>
+          <p className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-subtle"><span>Educational article</span><Byline author={article.author} /><span className="tabular">{readingMinutes(paragraphs)} min read</span><PageDates dates={article} reviewer={article.reviewedBy} /></p>
         </div>
         <div className="h-[120px] overflow-hidden rounded-xl border border-white/[0.07] sm:h-[170px] lg:h-[240px]"><EditorialCover kind={editorialCoverFor(article.slug)} compact /></div>
       </div>

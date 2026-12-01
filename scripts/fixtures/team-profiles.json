@@ -1,0 +1,7 @@
+{
+  "_comment": "Seed for scripts/seed-team-profiles.mjs. Role and bio are keys into dictionaries/en/landing.json (the approved homepage copy). sameAs: each person's public profile URLs; a team page appears only once at least one is set.",
+  "matteo-spinosa": { "role": "founderAndCeo", "bio": "matteoBio", "portrait": "/images/v3/team/matteo-spinosa.webp", "order": 1, "sameAs": [] },
+  "reza-jahankohan": { "role": "cto", "bio": "rezaBio", "portrait": "/images/v3/team/reza-jahankohan.webp", "order": 2, "sameAs": [] },
+  "fardin-vahdat": { "role": "frontendEngineer", "bio": "fardinBio", "portrait": "/images/v3/team/fardin-vahdat.webp", "order": 3, "sameAs": [] },
+  "dusan-sekulic": { "role": "backendDeveloper", "bio": "dusanBio", "portrait": "/images/v3/team/dusan-sekulic.jpg", "order": 4, "sameAs": [] }
+}

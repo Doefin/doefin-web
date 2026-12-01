@@ -1,5 +1,6 @@
 import { isDocsAnchor, isSafeDocsHref, v3DocGroups } from '../docs-contract'
 import type { V3Doc } from '../docs-types'
+import { parseAuthorRef } from './author-parse'
 type Row = Record<string, unknown>
 const text = (v: unknown): v is string => typeof v === 'string' && !!v.trim()
 const slug = (v: unknown): v is string => text(v) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)
@@ -61,6 +62,6 @@ export function parseDocs(value: unknown): V3Doc[] {
       optionalLinks = row.optionalLinks.map(link => { if (hrefs.has(link.href)) throw new Error('Duplicate Docs optional link'); hrefs.add(link.href); return {href:link.href,label:link.label} })
     }
     return {slug:row.slug as string,title:row.title,summary:row.summary,group:row.group as V3Doc['group'],sortOrder:Number(row.sortOrder),sections,related,
-      ...(optionalLinks?.length ? {optionalLinks}:{}),...(row.reviewedAt ? {reviewedAt:row.reviewedAt as string}:{}),...(row.publishedAt ? {publishedAt:row.publishedAt as string}:{}),...(row.updatedAt ? {updatedAt:row.updatedAt as string}:{}),...(row.reviewDateSource ? {reviewDateSource:row.reviewDateSource as 'legacy-shared-review-date'}:{})}
+      ...(optionalLinks?.length ? {optionalLinks}:{}),...(row.reviewedAt ? {reviewedAt:row.reviewedAt as string}:{}),...(row.publishedAt ? {publishedAt:row.publishedAt as string}:{}),...(row.updatedAt ? {updatedAt:row.updatedAt as string}:{}),...(parseAuthorRef(row.author) ? {author:parseAuthorRef(row.author)}:{}),...(parseAuthorRef(row.reviewedBy) ? {reviewedBy:parseAuthorRef(row.reviewedBy)}:{}),...(row.reviewDateSource ? {reviewDateSource:row.reviewDateSource as 'legacy-shared-review-date'}:{})}
   }).sort((a,b) => a.sortOrder-b.sortOrder || a.slug.localeCompare(b.slug))
 }

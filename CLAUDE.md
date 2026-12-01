@@ -141,6 +141,13 @@ Every dated page uses one model, in `lib/content-dates.ts`:
 
 The visible dates (`components/content/PageDates.tsx`), the JSON-LD, Open Graph and the sitemap all read these through that one file. Never write a date into a page by hand, and never copy a review date into `publishedAt`. `npm run check:dates -- --base=<running site>` fails when they disagree.
 
+## People and bylines
+
+Each person has one page, `/team/<slug>`, which is also their author page. The rules are in `content/team-contract.ts`: a page and every link to it exist only once the person chose to be listed and has a real photo on this site, a job title, an approved short bio and at least one public profile URL. Until then their name appears without a link.
+- Put a person's name on a piece only if they wrote it (`author`) or checked it (`reviewedBy`). Never invent an author or a reviewer. Automated data stays under Doefin Research.
+- Bylines use `components/content/Byline.tsx`, and the review line uses `PageDates` with its `reviewer`.
+- A person's JSON-LD `@id` is `https://doefin.com/team/<slug>#person` everywhere, including the Organization's `founder`.
+
 ## Live data, never placeholders
 
 Every network figure comes from the Doefin data API (`lib/bitcoin-analytics.ts`,

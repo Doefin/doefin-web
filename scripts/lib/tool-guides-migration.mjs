@@ -1,6 +1,7 @@
+import { authorParseModule } from './author-parse-module.mjs'
 import { loadTypescript } from './load-typescript.mjs'
 const contract=loadTypescript('content/tool-guide-contract.ts')
-const {parseToolGuides}=loadTypescript('content/sanity/tool-guides-parse.ts',{'../tool-guide-contract':contract})
+const {parseToolGuides}=loadTypescript('content/sanity/tool-guides-parse.ts',{'../tool-guide-contract':contract,'./author-parse':authorParseModule()})
 export const toolGuidesSeed=loadTypescript('content/tool-guides.ts').allGuides()
 export const guideId=slug=>`tool-guide-${slug}`
 export const normalizedGuideId=id=>id.startsWith('drafts.')?id.slice(7):id.startsWith('versions.')?id.split('.').slice(2).join('.'):id

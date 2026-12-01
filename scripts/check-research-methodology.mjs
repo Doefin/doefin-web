@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { researchDocuments, planResearchImport } from './lib/research-migration.mjs'
 import { loadTypescript } from './lib/load-typescript.mjs'
+import { authorParseModule } from './lib/author-parse-module.mjs'
 const source = loadTypescript('content/v3-research.ts')
 const docs = researchDocuments()
-const { parseResearch } = loadTypescript('content/sanity/research-parse.ts', { '../research-contract': loadTypescript('content/research-contract.ts', { './editorial-contract': loadTypescript('content/editorial-contract.ts') }) })
+const { parseResearch } = loadTypescript('content/sanity/research-parse.ts', { './author-parse': authorParseModule(), '../research-contract': loadTypescript('content/research-contract.ts', { './editorial-contract': loadTypescript('content/editorial-contract.ts') }) })
 assert.deepEqual(docs.reports.map(doc => doc._id), ['research-report-observed-difficulty-adjustments', 'research-report-difficulty-forecast-accuracy-2026'])
 assert.equal(docs.reports.reduce((n, doc) => n + doc.sections.length, 0), 7)
 assert.equal(docs.reports.reduce((n, doc) => n + doc.sections.reduce((m, section) => m + section.paragraphs.length, 0), 0), 14)

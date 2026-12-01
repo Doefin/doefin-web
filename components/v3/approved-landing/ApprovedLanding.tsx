@@ -12,7 +12,7 @@ import { LandingHistory, LandingHistoryFallback } from './LandingHistory'
 import { LandingTeam } from './LandingTeam'
 import { LandingTrust } from './LandingTrust'
 
-export function ApprovedLanding({ copy, language, howItWorks }: { copy: LandingCopy; language: Language; howItWorks: HowItWorksCopy }) {
+export function ApprovedLanding({ copy, language, howItWorks, teamPages = [] }: { copy: LandingCopy; language: Language; howItWorks: HowItWorksCopy; teamPages?: string[] }) {
   return (
     <ApprovedLandingMotion>
 
@@ -38,7 +38,7 @@ export function ApprovedLanding({ copy, language, howItWorks }: { copy: LandingC
 
       <LandingTrust copy={copy} />
 
-      <LandingTeam copy={copy} />
+      <LandingTeam copy={copy} teamPages={teamPages} language={language} />
 
       <Closing copy={copy} />
 

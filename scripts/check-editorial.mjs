@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import { authorParseModule } from './lib/author-parse-module.mjs'
 import { loadTypescript } from './lib/load-typescript.mjs'
 import { editorialFixture } from './lib/editorial-fixture.mjs'
 import { editorialSeed, editorialAnchor } from './lib/editorial-migration.mjs'
 const contract = loadTypescript('content/editorial-contract.ts')
 const docsContract = loadTypescript('content/docs-contract.ts', {'./editorial-contract': contract})
-const parser = loadTypescript('content/sanity/editorial-parse.ts', {'../editorial-contract': contract, '../docs-contract': docsContract})
+const parser = loadTypescript('content/sanity/editorial-parse.ts', {'../editorial-contract': contract, '../docs-contract': docsContract, './author-parse': authorParseModule()})
 const fixture = editorialFixture().editorial
 const view = parser.parseEditorial(fixture)
 assert.equal(view.topics.length, 4); assert.equal(view.articles.length, 5)
@@ -50,7 +51,7 @@ const config = loadTypescript('content/sanity/config.ts')
 let result = fixture, status = 200, options, url
 const realFetch = globalThis.fetch
 globalThis.fetch = async (input, init) => { url = new URL(input); options=init; return new Response(JSON.stringify({result}), {status}) }
-const adapter = loadTypescript('content/sanity/editorial.ts', {'server-only':{}, react:{cache:fn=>fn}, './config':config,'./editorial-parse':parser})
+const adapter = loadTypescript('content/sanity/editorial.ts', {'server-only':{}, react:{cache:fn=>fn}, './authors': loadTypescript('content/sanity/authors.ts'), './config':config,'./editorial-parse':parser})
 try {
   assert.equal((await adapter.allV3Editorial('blog')).length,2)
   assert.equal(url.searchParams.get('perspective'),'published'); assert.equal(options.cache,undefined); assert.deepEqual(options.next,{revalidate:300,tags:['sanity']}); assert(!options.headers)

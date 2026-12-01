@@ -37,6 +37,7 @@ export const editorialArticle = defineType({
       const anchors = value.map(section => section && typeof section === 'object' && 'id' in section ? section.id : undefined)
       return new Set(anchors).size === anchors.length || 'Every section needs a unique heading anchor.'
     }) }),
+    defineField({ name: 'reviewedBy', title: 'Reviewed by (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who checked it, shown with the review date.' }),
     defineField({ name: 'reviewedAt', title: 'Last reviewed date (optional)', type: 'date', description: 'Editorial review date. It is not a publication date.' }),
     publishedAtField(),
     updatedAtField(),

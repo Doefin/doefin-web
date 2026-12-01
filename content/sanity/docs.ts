@@ -2,7 +2,8 @@ import 'server-only'
 import { cache } from 'react'
 import { sanityApiVersion, sanityDataset, sanityOptionalContentTimeoutMs, sanityProjectId, sanityFetchCache } from './config'
 import { parseDocs, parseDocsManifest } from './docs-parse'
-export const docsQuery = `*[_type == "docPage"]{_id,_type,"slug":slug.current,title,summary,group,sortOrder,reviewedAt,publishedAt,updatedAt,reviewDateSource,
+import { authorProjection } from './authors'
+export const docsQuery = `*[_type == "docPage"]{_id,_type,"slug":slug.current,title,summary,group,sortOrder,reviewedAt,publishedAt,updatedAt,reviewDateSource,"author":author->${authorProjection},"reviewedBy":reviewedBy->${authorProjection},
   sections[]{id,title,paragraphs,steps,definitions[]{term,definition}},optionalLinks[]{href,label},related[]{_ref,"target":@->{_id,_type,"slug":slug.current}}}`
 export const docsManifestQuery = `*[_type == "docPage"]{_id,_type,"slug":slug.current}`
 async function read(query: string, timeoutMs = 10_000) {

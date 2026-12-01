@@ -10,6 +10,7 @@ import { ContentLinks, ContentPage } from './ContentPage'
 import { V3BlogIndex } from './V3BlogIndex'
 import { V3BlogPost } from './V3BlogPost'
 import { V3AcademyIndex } from './V3AcademyIndex'
+import { Byline } from '@/components/content/Byline'
 
 type Kind = V3EditorialArticle['kind']
 const label = (kind: Kind) => kind === 'academy' ? 'Academy' : 'Articles'
@@ -45,9 +46,9 @@ function article(kind: Kind) {
       if (kind === 'blog') return <V3BlogPost article={item} />
       return <div className="[overflow-wrap:anywhere]"><ContentPage title={item.title} summary={item.summary} eyebrow="Educational guide" crumbs={[{ name: label(kind), href: path(kind) }, { name: item.title, href: path(kind, item.slug) }]}>
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: item.title, description: item.summary, publisher: publisherRef, mainEntityOfPage: site.url + path(kind, item.slug), ...datesJsonLd(item), image: v3SocialImage.url, author: item.author && authorNode(item.author) })} />
-        {(item.author || item.reviewedAt || item.publishedAt || item.updatedAt) && <p className="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-xs text-subtle">
-          {item.author && <span>By {item.author.name}</span>}
-          <PageDates dates={item} />
+        {(item.author || item.reviewedBy || item.reviewedAt || item.publishedAt || item.updatedAt) && <p className="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-xs text-subtle">
+          <Byline author={item.author} />
+          <PageDates dates={item} reviewer={item.reviewedBy} />
         </p>}
         <AutoLinkedProse paragraphs={item.sections.flatMap(section => [{ heading: section.heading, id: section.id }, ...section.paragraphs])} />
         <ContentLinks links={[{ href: '/methodology/difficulty-index', label: 'Read how the forecast is calculated' }, { href: '/tools/difficulty-exposure', label: 'Compare your production scenarios' }, { href: '/data', label: 'Read the data examples' }]} />

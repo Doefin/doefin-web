@@ -12,4 +12,6 @@ export const researchMethodology=defineType({name:'researchMethodology',title:'R
   ]})],validation:r=>r.required().min(4).max(4)}),
   publishedAtField(),
   updatedAtField(),
+  defineField({ name: 'author', title: 'Author (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who wrote it. Leave empty for Doefin Research.' }),
+  defineField({ name: 'reviewedBy', title: 'Reviewed by (optional)', type: 'reference', to: [{ type: 'authorProfile' }], options: { disableNew: true }, description: 'Who checked it, shown with the review date.' }),
 ],preview:{prepare:()=>({title:'Difficulty forecast methodology'})}})

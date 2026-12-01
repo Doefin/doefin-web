@@ -2,28 +2,34 @@ import type { LandingCopy } from '@/dictionaries'
 import Image from 'next/image'
 import { Arrow } from '../Arrow'
 import styles from './LandingTeam.module.css'
+import Link from '@/components/routing/SiteLink'
 
-export function LandingTeam({ copy }: { copy: LandingCopy }) {
+/** `teamPages`: people whose /team/<slug> page exists; only their names link (English pages, so hreflang on translated homes). */
+export function LandingTeam({ copy, teamPages = [], language = 'en' }: { copy: LandingCopy; teamPages?: string[]; language?: string }) {
   const team = [
     {
+      slug: 'matteo-spinosa',
       name: 'Matteo Spinosa',
       role: copy.founderAndCeo,
       description: copy.matteoBio,
       portrait: 'matteo-spinosa.webp',
     },
     {
+      slug: 'reza-jahankohan',
       name: 'Reza Jahankohan',
       role: copy.cto,
       description: copy.rezaBio,
       portrait: 'reza-jahankohan.webp',
     },
     {
+      slug: 'fardin-vahdat',
       name: 'Fardin Vahdat',
       role: copy.frontendEngineer,
       description: copy.fardinBio,
       portrait: 'fardin-vahdat.webp',
     },
     {
+      slug: 'dusan-sekulic',
       name: 'Dusan Sekulic',
       role: copy.backendDeveloper,
       description: copy.dusanBio,
@@ -57,7 +63,7 @@ export function LandingTeam({ copy }: { copy: LandingCopy }) {
                 unoptimized
               />
               <div>
-                <h3 className={styles.name}>{member.name}</h3>
+                <h3 className={styles.name}>{teamPages.includes(member.slug) ? <Link href={`/team/${member.slug}`} hrefLang={language === 'en' ? undefined : 'en'} className="hover:underline">{member.name}</Link> : member.name}</h3>
                 <p className={styles.role}>{member.role}</p>
               </div>
               <p className={styles.description}>{member.description}</p>

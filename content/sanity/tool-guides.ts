@@ -2,7 +2,8 @@ import 'server-only'
 import { cache } from 'react'
 import { sanityApiVersion, sanityDataset, sanityOptionalContentTimeoutMs, sanityProjectId, sanityFetchCache } from './config'
 import { parseToolGuides, parseGuideManifest } from './tool-guides-parse'
-export const toolGuidesQuery = `*[_type == "toolGuide"]{_id,_type,"slug":slug.current,toolSlug,sortOrder,reviewedAt,article,whatItIs,whoFor,howToUse,inputs,readingResults,walkthrough,mistakes,limits}`
+import { authorProjection } from './authors'
+export const toolGuidesQuery = `*[_type == "toolGuide"]{_id,_type,"slug":slug.current,toolSlug,sortOrder,reviewedAt,"author":author->${authorProjection},"reviewedBy":reviewedBy->${authorProjection},article,whatItIs,whoFor,howToUse,inputs,readingResults,walkthrough,mistakes,limits}`
 export const toolGuidesManifestQuery = `*[_type == "toolGuide"]{_id,_type,"slug":slug.current}`
 async function read(query: string, timeoutMs = 10_000) {
   const url = new URL(`https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`)
