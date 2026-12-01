@@ -33,7 +33,7 @@ export const docs: Doc[] = [
     group: 'Positions',
     status: 'published',
     body: [
-      'Positions are binary. At the observation block, Yes wins if difficulty is above the threshold; No wins if it is at or below it. A winning position pays in full; a losing one pays nothing.',
+      'Positions are binary. At the specified block, Yes wins if difficulty is above the threshold; No wins if it is at or below it. A winning position pays in full; a losing one pays nothing.',
       'The size of the move does not change the payout. A small move past the threshold and a large one pay the same amount, which makes the payout simple to size against a production shortfall. It may still not match your actual production loss.',
       'Positions are fully collateralised. Check the selected market’s collateral token and payout terms in the app.',
     ],

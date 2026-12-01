@@ -51,7 +51,7 @@ export function HeroChartFallback({ copy }: { copy: LandingCopy }) {
   return <HeroChartFrame copy={copy}><p className="chart-source" role="status">{copy.loadingNetworkData}</p></HeroChartFrame>
 }
 
-/** Hero market card: the open markets for the nearest observation block, or the next adjustment estimate. */
+/** Hero market card: the open markets for the nearest specified block, or the next adjustment estimate. */
 export async function HeroMarkets({ copy }: { copy: LandingCopy }) {
   const snapshot = await getPublicMarketSnapshot().catch(() => null)
   const nearest = snapshot?.markets[0]?.targetBlock
@@ -69,7 +69,7 @@ export async function HeroMarkets({ copy }: { copy: LandingCopy }) {
             <th id="strike-heading" className="strike-heading" rowSpan={2} scope="col"><span className="table-eyebrow">{copy.difficultyThreshold}</span></th>
             <th colSpan={3} className="block-meta" scope="colgroup">
               <span className="table-eyebrow">{copy.block}{' '}<strong className="block-number">{nearest!.toLocaleString('en-US')}</strong></span>
-              <span className="table-meta">{copy.exampleObservationBlock}</span>
+              <span className="table-meta">{copy.exampleSpecifiedBlock}</span>
             </th>
           </tr>
           <tr className="column-row">

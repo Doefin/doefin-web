@@ -12,7 +12,7 @@ const link = 'font-semibold text-highlight hover:underline'
 
 const blocks: { id: string; title: string; body: React.ReactNode }[] = [
   { id: 'company', title: 'Company', body: <>{site.legalName}, registered in {site.registeredIn}. The team is Matteo Spinosa (founder and CEO), Reza Jahankohan (CTO), Fardin Vahdat (frontend engineer) and Dusan Sekulic (backend developer). <a href="/about" className={link}>About Doefin</a></> },
-  { id: 'product', title: 'Product and settlement', body: <>Each market asks whether Bitcoin mining difficulty will be above a threshold at an observation block. Yes wins above the threshold; No wins at or below it. <a href="/docs/what-doefin-settles-on" className={link}>What Doefin settles on</a></> },
+  { id: 'product', title: 'Product and settlement', body: <>Each market asks whether Bitcoin mining difficulty will be above a threshold at a specified block. Yes wins above the threshold; No wins at or below it. <a href="/docs/what-doefin-settles-on" className={link}>What Doefin settles on</a></> },
   { id: 'contracts', title: 'Contracts', body: <>Markets run on Base mainnet in one contract: <a href={`https://basescan.org/address/${contractAddress}`} className={`${link} break-all font-mono`}>{contractAddress}</a>. <a href="/docs/smart-contracts" className={link}>Technical review</a></> },
   { id: 'oracle', title: 'Oracle', body: <>The contract checks each Bitcoin block header against Bitcoin&apos;s proof-of-work and difficulty rules before it settles. Anyone may submit headers.</> },
   { id: 'collateral', title: 'Collateral', body: <>Every Yes and No pair is created by locking {site.collateral} in the contract, and that {site.collateral} pays the winning side. {site.collateral} issuer and custody risks remain.</> },

@@ -7,7 +7,7 @@ import { Arrow } from './Arrow'
 import styles from './TradeWalkthrough.module.css'
 
 const steps = ['Market', 'Order', 'Outcome']
-const observationBlock = '979,776'
+const specifiedBlock = '979,776'
 // Compare tenths of a trillion as integers so the equality case is exact.
 // The contract pays Yes only above the threshold: a reading equal to it is a No win.
 const threshold = 1372
@@ -62,7 +62,7 @@ export function TradeWalkthrough() {
 
       <dl className={styles.ticket} aria-label="Illustrative market">
         <div><dt>Difficulty threshold</dt><dd>{difficulty(threshold)}</dd></div>
-        <div><dt>Bitcoin block</dt><dd>{observationBlock}</dd></div>
+        <div><dt>Bitcoin block</dt><dd>{specifiedBlock}</dd></div>
         <div><dt>Side in this example</dt><dd>Yes shares</dd></div>
       </dl>
 
@@ -78,10 +78,10 @@ export function TradeWalkthrough() {
 
         <div ref={stages}>
           <Stage index={0} step={step} ready={ready} animate={selectedStep !== null} title="Choose the market"
-            description={`This market asks if Bitcoin difficulty will be at least ${difficulty(threshold)} at block ${observationBlock}. Only that block’s reading decides the winner.`}
+            description={`This market asks if Bitcoin difficulty will be above ${difficulty(threshold)} at block ${specifiedBlock}. Only that block’s reading decides the winner.`}
             visual={
               <>
-                <p className={styles.label}>Read difficulty at block {observationBlock}</p>
+                <p className={styles.label}>Read difficulty at block {specifiedBlock}</p>
                 <div className={styles.rule}>
                   <div><strong>No wins</strong><span>At or below {difficulty(threshold)}</span></div>
                   <div><strong>Yes wins</strong><span>Above {difficulty(threshold)}</span></div>
@@ -131,7 +131,7 @@ export function TradeWalkthrough() {
                   </div>
                 </fieldset>
                 <fieldset className={styles.control} hidden={!ready || exit !== 'hold'}>
-                  <legend>Difficulty at Bitcoin block {observationBlock}</legend>
+                  <legend>Difficulty at Bitcoin block {specifiedBlock}</legend>
                   <div className={styles.options}>
                     {readings.map(value => (
                       <label key={value}>

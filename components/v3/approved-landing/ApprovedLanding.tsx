@@ -624,7 +624,7 @@ function Why({ copy }: { copy: LandingCopy }) {
 
             <dt><Target aria-hidden="true" />{' '}{copy.bitcoinMiningDifficulty}</dt>
 
-            <dd><Emphasized text={copy.determinesEachMarketOutcomeEach} terms={[copy.difficultyThresholdInline, copy.settlementBlock]} /></dd>
+            <dd><Emphasized text={copy.determinesEachMarketOutcomeEach} terms={[copy.difficultyThresholdInline, copy.specifiedBlock]} /></dd>
 
           </div>
 

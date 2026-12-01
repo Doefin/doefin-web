@@ -28,7 +28,7 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
 
 ## Product
 
-- [How difficulty markets work](${u('/product')}): the contract, the observation block and settlement
+- [How difficulty markets work](${u('/product')}): the contract, the specified block and settlement
 - [How settlement works](${u('/product/settlement')}): worked outcomes either side of a threshold
 - [For mining companies](${u('/for/mining-companies')}): what a difficulty rise takes from a fleet, and what a position could offset
 - [For independent miners](${u('/for/miners')}): a view on difficulty as a position, with its payout and its loss

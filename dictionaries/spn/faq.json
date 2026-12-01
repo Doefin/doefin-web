@@ -10,7 +10,7 @@
     "id": "faq-market-settlement",
     "href": "/docs/how-settlement-works",
     "question": "¿Cómo se liquida un mercado?",
-    "answer": "Cada mercado fija un umbral de dificultad y un bloque de observación. Una vez determinado el resultado, los tokens de posiciones ganadoras se pueden canjear por el pago indicado. Los tokens perdedores no pagan nada. El canje y la retirada son pasos distintos.",
+    "answer": "Cada mercado fija un umbral de dificultad y un bloque especificado. Una vez determinado el resultado, los tokens de posiciones ganadoras se pueden canjear por el pago indicado. Los tokens perdedores no pagan nada. El canje y la retirada son pasos distintos.",
     "label": "Leer la guía de liquidación"
   },
   {

@@ -8,7 +8,7 @@
   "buyNo": "Buy No",
   "bitcoin": "Bitcoin",
   "chooseMarket": "Choose a difficulty market",
-  "chooseMarketDescription": "Buy Yes or No depending on where you expect Bitcoin difficulty to be at the observation block.",
+  "chooseMarketDescription": "Buy Yes or No depending on where you expect Bitcoin difficulty to be at the specified block.",
   "deposit": "Deposit",
   "transferCrypto": "Transfer Crypto",
   "anyWalletShowQr": "Any wallet · Show QR address",

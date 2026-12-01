@@ -8,7 +8,7 @@
   "buyNo": "买入「否」",
   "bitcoin": "比特币",
   "chooseMarket": "选择一个难度市场",
-  "chooseMarketDescription": "根据你对比特币难度在观测区块时水平的预期，选择买入「是」或「否」。",
+  "chooseMarketDescription": "根据你对比特币难度在指定区块时水平的预期，选择买入「是」或「否」。",
   "deposit": "充值",
   "transferCrypto": "转入加密货币",
   "anyWalletShowQr": "任意钱包 · 显示二维码地址",
