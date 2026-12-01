@@ -30,8 +30,13 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
 
 - [How difficulty markets work](${u('/product')}): the contract, the observation block and settlement
 - [How settlement works](${u('/product/settlement')}): worked outcomes either side of a threshold
-- [For miners](${u('/for/miners')}): estimate production exposure and the markets that relate to it
-- [For funds and desks](${u('/for/institutions')}): market terms, collateral and review steps
+- [For mining companies](${u('/for/mining-companies')}): what a difficulty rise takes from a fleet, and what a position could offset
+- [For independent miners](${u('/for/miners')}): a view on difficulty as a position, with its payout and its loss
+- [For pools and hosting](${u('/for/pools-and-hosting')}): what difficulty takes from your clients, and a pilot with a few of them
+- [For funds and desks](${u('/for/funds')}): a price as a probability, liquidity, collateral and costs
+- [For lenders and banks](${u('/for/lenders')}): how difficulty changes a borrower's production against its repayments
+- [For media and data](${u('/for/media')}): the latest adjustment and the current estimate, ready to cite
+- [For investors](${u('/for/investors')}): what Doefin is building and how it measures progress
 - [Open markets](${u('/markets')}): open difficulty markets with threshold, block and indicative Yes and No prices
 - [Diligence](${u('/diligence')}): company, contracts, oracle, collateral, audit status and risks in one place
 - [About Doefin](${u('/about')}): who runs Doefin and how to reach the team

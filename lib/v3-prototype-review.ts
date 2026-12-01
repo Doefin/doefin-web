@@ -48,7 +48,7 @@ export function appendPrototypeEvent(event: MeasurementEvent) {
 /** Coarse page category only: query strings, scenario URLs and free text stay out. */
 export function measurementSection(pathname: string): MeasurementPayloads['page_view']['section'] {
   if (/^\/?$/.test(pathname)) return 'home'
-  if (/^\/for\/institutions(?:\/|$)/.test(pathname)) return 'institutions'
+  if (/^\/for\/funds(?:\/|$)/.test(pathname)) return 'institutions'
   if (/^\/(?:product|for)(?:\/|$)/.test(pathname)) return 'product'
   if (/^\/tools(?:\/|$)/.test(pathname)) return 'tools'
   if (/^\/(?:learn|academy|glossary|blog)(?:\/|$)/.test(pathname)) return 'learn'

@@ -78,6 +78,8 @@ const nextConfig = {
       // The legal pages moved here from the app. Amplify's own forwarding rules for these
       // paths (cloudformation-templates, AmplifyStack.yml) run first; remove them to let these apply.
       { source: '/terms-of-use', destination: '/terms', permanent: true },
+      // The funds and desks page took a shorter, plainer address with the audience pages' rebuild.
+      { source: '/for/institutions', destination: '/for/funds', permanent: true },
       { source: '/privacy-policy', destination: '/privacy', permanent: true },
       // Language homepages use their language codes (lib/languages.ts).
       { source: '/spn', destination: '/es', permanent: true },

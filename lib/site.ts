@@ -60,7 +60,7 @@ export const footerNav = [
     title: 'For you',
     links: [
       { href: '/for/miners', label: 'For miners' },
-      { href: '/for/institutions', label: 'For funds & desks' },
+      { href: '/for/funds', label: 'For funds & desks' },
       { href: '/tools', label: 'Tools' },
       { href: '/resources', label: 'Resources' },
     ],

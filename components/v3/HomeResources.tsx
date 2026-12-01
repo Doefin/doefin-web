@@ -30,7 +30,7 @@ export async function HomeResources() {
           <Link href="/research/observed-difficulty-adjustments">Review 25 observed difficulty adjustments <Arrow className={styles.arrow} /></Link>
           <span>Sources and CSV in the report</span>
         </div>
-        <Link href="/for/institutions" data-v3-cta="institutions" data-v3-placement="resources">For funds and desks <Arrow className={styles.arrow} /></Link>
+        <Link href="/for/funds" data-v3-cta="institutions" data-v3-placement="resources">For funds and desks <Arrow className={styles.arrow} /></Link>
       </div>
     </div>
   )

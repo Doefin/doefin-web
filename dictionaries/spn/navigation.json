@@ -66,5 +66,20 @@
   "Enter app ↗": "Abrir app ↗",
   "Diligence": "Diligencia debida",
   "Contact": "Contacto",
-  "Rewards terms": "Condiciones de recompensas"
+  "Rewards terms": "Condiciones de recompensas",
+  "Who it is for": "Para quién es",
+  "Mining, capital and ecosystem": "Minería, capital y ecosistema",
+  "Mining": "Minería",
+  "Capital": "Capital",
+  "Ecosystem": "Ecosistema",
+  "Mining companies": "Empresas mineras",
+  "Independent miners": "Mineros independientes",
+  "Pools and hosting": "Pools y alojamiento",
+  "Funds and desks": "Fondos y mesas de negociación",
+  "Lenders and banks": "Prestamistas y bancos",
+  "Media and data": "Medios y datos",
+  "Investors": "Inversores",
+  "For mining operators": "Para operadores mineros",
+  "What difficulty takes from your fleet": "Lo que la dificultad le quita a tu flota",
+  "See the BTC a difficulty rise takes, and what a position could offset.": "Mira cuántos BTC te quita una subida de la dificultad y qué parte podría compensar una posición."
 }

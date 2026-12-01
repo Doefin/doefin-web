@@ -19,6 +19,7 @@ type OpenMenu = { id: string; source: 'hover' | 'press' }
 
 const icons: Record<string, string> = {
   product: 'M4 17h16M6 13V9m6 4V4m6 9V7',
+  who: 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M21 19v-1a4 4 0 0 0-3-3.87M16 4.13a3 3 0 0 1 0 5.74',
   tools: 'M6 3h12v18H6zM9 7h6m-6 5h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01',
   data: 'M4 18h16M5 14l4-4 4 2 5-6',
   learn: 'M12 6a7 7 0 0 0-8-1v13a7 7 0 0 1 8 1 7 7 0 0 1 8-1V5a7 7 0 0 0-8 1zm0 0v13',
@@ -26,7 +27,7 @@ const icons: Record<string, string> = {
 
 const navigationCtas: Record<string, string> = {
   '/for/miners': 'planner',
-  '/for/institutions': 'institutions',
+  '/for/funds': 'institutions',
   '/markets': 'institutions',
   '/tools/hedge-planner': 'planner',
   '/docs/smart-contracts': 'evidence',
