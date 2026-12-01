@@ -29,7 +29,8 @@ function load(file) {
 const { seo, jsonLd, authorNode, ID, v3SocialImage } = load('lib/seo.ts')
 const { site } = load('lib/site.ts')
 const { getAuthor } = load('content/authors.ts')
-const unsupported = /published confidence intervals|public accuracy scoreboard|scoring every estimator|registered in Mauritius|Port Louis|Publishes (?:forward )?difficulty forecasts/i
+// The registered office (Doefin Ltd, Port Louis, Mauritius) is a confirmed fact since 8de490e; a UK entity is not.
+const unsupported = /published confidence intervals|public accuracy scoreboard|scoring every estimator|Predexyo UK|UK company|Publishes (?:forward )?difficulty forecasts/i
 const truthful = value => assert(!unsupported.test(value), `Unsupported shared metadata claim: ${value}`)
 truthful(site.description)
 truthful(authorNode(getAuthor('doefin-research')).description)
@@ -52,8 +53,8 @@ assert.deepEqual(preview.openGraph.images, [v3SocialImage])
 assert.deepEqual(preview.twitter.images, [v3SocialImage])
 const llms = load('lib/llms.ts').renderLlms(load('content/glossary.ts').glossary)
 truthful(llms)
-assert(llms.includes('V3 website prototype'))
-assert(llms.includes('illustrative examples'))
+assert(llms.includes('## Key facts (as of '), 'llms.txt opens with dated key facts')
+assert(llms.includes(`Company: ${site.legalName}, registered in ${site.registeredIn}.`), 'llms.txt states the registered entity')
 assert(llms.includes(`${site.url}/glossary/mining-difficulty`))
 assert(!/\/v[124](?:\/|[)\s])/.test(llms), 'Discovery must not point to removed versions')
 
@@ -71,7 +72,8 @@ function checkPage(html, path) {
   const website = data.find(value => value['@id'] === ID.website)
   assert(org && website, `${path}: missing shared entity graph`)
   for (const entity of [org, website]) truthful(entity.description)
-  assert(!org.address && !org.legalName, `${path}: unverified legal entity metadata`)
+  assert.equal(org.legalName, site.legalName, `${path}: Organization legalName`)
+  assert.equal(org.address?.addressCountry, site.addressCountry, `${path}: Organization address`)
   // These retained reference pages opt into explicit server schema versions.
   if (/^\/(?:glossary|academy\/guides)(?:\/|$)/.test(path)) {
     for (const entity of data) {

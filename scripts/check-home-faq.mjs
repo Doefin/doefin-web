@@ -4,14 +4,17 @@ const seed=loadTypescript('content/home-faq.ts').homeFaqSeed
 const contract=loadTypescript('content/home-faq-contract.ts')
 const {parseHomeFaq}=loadTypescript('content/sanity/home-faq-parse.ts',{'../home-faq-contract':contract})
 assert.equal(seed.length,5)
-const originalFaq = [
- {id:'faq-funding-account',question:'How do I fund my account?',answer:'Open Funds in the app and follow the deposit instructions for your selected token and network. Check the destination and wait for confirmation before trading. Available funding routes can have different fees and conditions.',href:'/docs/getting-collateral',label:'Read the funding guide'},
- {id:'faq-market-settlement',question:'How does a market settle?',answer:'Each market specifies a difficulty threshold and an observation block. After resolution, winning position tokens can be redeemed for the stated payout; losing tokens pay zero. Redemption and withdrawal are separate steps.',href:'/docs/how-settlement-works',label:'Read the settlement guide'},
- {id:'faq-exit-before-settlement',question:'Can I exit before settlement?',answer:'You can place a sell order for position tokens you hold. A sale depends on available liquidity and price, so a complete exit is not guaranteed. Cancelling an open order does not sell an existing position.',href:'/docs/managing-positions',label:'Read about managing positions'},
- {id:'faq-fees-and-costs',question:'What fees and costs should I check?',answer:'Review the costs shown for your order and funding route before confirming. Wallets, exchanges and conversion services may charge separately. Your purchase price and applicable costs affect your result, even when your position wins.',href:'/docs/market-vs-limit-orders',label:'Read about orders and execution'},
- {id:'faq-risks',question:'What risks should I understand?',answer:'A losing position has no payout. Liquidity, collateral and technical dependencies also matter. A difficulty position does not cover every mining risk: Bitcoin price, power costs and downtime remain separate considerations.',href:'/docs/risks-and-limitations',label:'Read the risks and limitations'},
+// The seed only creates missing documents (scripts/lib/home-faq-migration.mjs); the homepage reads
+// published Sanity with no fallback, and editors own the wording there. So the seed is held to its
+// structure, the five IDs in order and their help links, not to the text it was first copied from.
+const faqStructure = [
+ {id:'faq-funding-account',href:'/docs/getting-collateral'},
+ {id:'faq-market-settlement',href:'/docs/how-settlement-works'},
+ {id:'faq-exit-before-settlement',href:'/docs/managing-positions'},
+ {id:'faq-fees-and-costs',href:'/docs/market-vs-limit-orders'},
+ {id:'faq-risks',href:'/docs/risks-and-limitations'},
 ]
-assert.deepEqual(seed.map(({id,question,answer,href,label})=>({id,question,answer,href,label})),originalFaq)
+assert.deepEqual(seed.map(({id,href})=>({id,href})),faqStructure)
 const {homeFaqMigrationDocuments,planHomeFaqImport}=await import('./lib/home-faq-migration.mjs')
 const {comparableHref}=await import('./lib/legacy-href.mjs')
 assert.equal(comparableHref('/v3?ref=old'), '/?ref=old')
@@ -35,4 +38,4 @@ assert.equal(parseHomeFaq([{_id:row._id,_type:row._type,items}]).length,5)
 assert.equal(parseHomeFaq([{_id:row._id,_type:row._type,items:[null,...items]}]).length,5)
 assert.equal(parseHomeFaq([{_id:row._id,_type:row._type,items:[{...items[0],answer:'<script>alert(1)</script>'}]}])[0].answer,'<script>alert(1)</script>')
 assert.throws(()=>parseHomeFaq([{_id:row._id,_type:row._type,items:[{...items[0],href:'javascript:alert(1)'}]}]),/Invalid/)
-console.log('Passed exact FAQ source parity, ordered refs, create-only conflict/idempotence plan, published-reader parsing and unsafe href rejection.')
+console.log('Passed FAQ seed structure (IDs and help links), ordered refs, create-only conflict/idempotence plan, published-reader parsing and unsafe href rejection.')

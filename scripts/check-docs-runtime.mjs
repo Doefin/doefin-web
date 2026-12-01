@@ -23,13 +23,14 @@ try{
  for(let attempt=0;;attempt++){try{await fetch(base+'/robots.txt');break}catch{if(attempt>40||server.exitCode!==null)throw new Error(output);await new Promise(r=>setTimeout(r,250))}}
  for(const doc of original.docs){
   const path='/docs/'+doc.slug,html=await get(path),body=dom(html)
+  const prose=body.replace(/<\/?a\b[^>]*>/g,'') // Glossary terms are linked at their first mention.
   assert(html.includes(`<link rel="canonical" href="https://doefin.com${path}"`));assert(html.includes('<meta name="robots" content="noindex, nofollow"'))
   assert(body.includes('<h1')&&body.includes(esc(doc.title)))
   const dates=[...body.matchAll(/<time\b[^>]*dateTime="([^"]+)"/gi)].map(m=>m[1]);assert.deepEqual(dates,[doc.reviewedAt],path)
   const ids=[...body.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,path)
   for(const section of doc.sections){
    assert.equal(ids.filter(id=>id===section.id).length,1);assert(body.includes(`href="#${section.id}"`))
-   for(const text of [...section.paragraphs??[],...section.steps??[],...(section.definitions??[]).flatMap(d=>[d.term,d.definition])])assert(body.includes(esc(text)),`${doc.slug}: original content`)
+   for(const text of [...section.paragraphs??[],...section.steps??[],...(section.definitions??[]).flatMap(d=>[d.term,d.definition])])assert(prose.includes(esc(text)),`${doc.slug}: original content`)
   }
   const crumb=schemas(html).find(s=>s['@type']==='BreadcrumbList');assert.equal(crumb.itemListElement.at(-1).name,doc.title)
   assert(!/article:(?:published|modified)_time/.test(html));assert(!schemas(html).some(s=>s.datePublished||s.dateModified),'Do not infer publication metadata from review')
@@ -89,7 +90,9 @@ try{
   assert(overview.includes('href="/docs/smart-contracts"'),'Global shell keeps intended links when manifest is unavailable')
  }
  fixture=structuredClone(original);fixture.docsStatus=503;await save()
- await get('/docs',500);await get('/docs/overview',500);await get('/llms.txt',500)
+ await get('/docs',500);await get('/docs/overview',500)
+ // /llms.txt is an ISR route reading cached Sanity fetches: an outage keeps the last good list, never one without the docs.
+ assert((await get('/llms.txt')).includes('https://doefin.com/docs/overview'))
  for(const path of ['/privacy','/product','/blog']){const body=dom(await get(path));assert(body.includes('href="/docs/smart-contracts"'));assert(!body.includes('data-docs-fallback="unavailable"'))}
  fixture=structuredClone(original);fixture.docs[0].sections=null;await save()
  await get('/docs/overview',500);await get('/privacy');await get('/product')
