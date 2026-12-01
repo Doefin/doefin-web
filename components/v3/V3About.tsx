@@ -28,6 +28,6 @@ export default async function V3About() {
     <AutoLinkedProse paragraphs={sections.flatMap(section => [{ heading: section.heading, id: section.id }, ...section.paragraphs])} />
     <section id="doefin-research" className="mt-10 scroll-mt-28"><h2 className="text-2xl font-bold">{author.name}</h2><p className="mt-4 text-[16px] leading-relaxed text-subtle">{author.description}</p><p className="mt-4 text-[16px] leading-relaxed text-subtle">The research library contains educational examples. Each page states its classification and sources. A sample report is not a measured result.</p></section>
     <a href="/contact" className="mt-8 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white">Contact the team</a>
-    <ContentLinks links={[{ href: '/docs/smart-contracts', label: 'Technical review questions' }, { href: '/for/institutions', label: 'Review the market with your team' }, { href: '/docs', label: 'Read the documentation' }]} />
+    <ContentLinks links={[{ href: '/docs/smart-contracts', label: 'Technical review questions' }, { href: '/for/funds', label: 'Review the market with your team' }, { href: '/docs', label: 'Read the documentation' }]} />
   </ContentPage>
 }

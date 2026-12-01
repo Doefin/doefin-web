@@ -83,7 +83,7 @@ function Hero({ copy }: { copy: LandingCopy }) {
             </svg>
           </a>
 
-          <a className="button button-secondary" href="/for/institutions" hrefLang="en" data-v3-cta="institutions" data-v3-placement="hero">
+          <a className="button button-secondary" href="/for/funds" hrefLang="en" data-v3-cta="institutions" data-v3-placement="hero">
             {copy.forFundsAndDesks}
           </a>
 
@@ -134,7 +134,7 @@ function Audience({ copy }: { copy: LandingCopy }) {
             {copy.tradeBitcoinDifficultyAsA}
           </p>
 
-          <a className="landing-copy-link" href="/for/institutions" hrefLang="en">{copy.seeHow}</a>
+          <a className="landing-copy-link" href="/for/funds" hrefLang="en">{copy.seeHow}</a>
 
           <div className="audience-art-control">
 

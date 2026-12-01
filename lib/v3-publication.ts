@@ -25,7 +25,7 @@ export const navigationGroups: readonly NavigationGroup[] = [
       { label: 'Markets', items: [
         marketOverview,
         { label: 'For miners', href: '/for/miners' },
-        { label: 'For funds and desks', href: '/for/institutions' },
+        { label: 'For funds and desks', href: '/for/funds' },
         { label: 'Open markets', href: '/markets' },
         { label: 'How settlement works', href: '/product/settlement' },
       ] },

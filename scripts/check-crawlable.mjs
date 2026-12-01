@@ -38,7 +38,8 @@ const PAGES = [
   ['/research/difficulty-forecast-accuracy-2026', 'Research'],
   ['/learn/difficulty-exposure', 'Tutorial'],
   ['/data/difficulty', 'Difficulty data'],
-  ['/for/miners', 'Miners planner'],
+  ['/for/miners', 'Miners page'],
+  ['/for/funds', 'Funds page'],
   ['/tools/hedge-planner', 'Hedge planner'],
   ['/markets', 'Open markets'],
 ]

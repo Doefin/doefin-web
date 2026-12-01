@@ -17,7 +17,7 @@ assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 
 assert.equal(policy.isCommentaryPath, undefined, 'Learning pages use the same header as every other page')
 const destinations = policy.navigationGroups.flatMap(group => group.sections.flatMap(section => section.items.map(item => item.href)))
 assert.deepEqual([...destinations].sort(), [
-  '/product', '/product/settlement', '/for/miners', '/for/institutions', '/markets',
+  '/product', '/product/settlement', '/for/miners', '/for/funds', '/markets',
   '/docs', '/diligence', '/docs/risks-and-limitations', '/about', '/contact',
   '/tools', '/tools/difficulty-exposure', '/tools/hosting-effective-rate', '/tools/fleet-payback', '/tools/hedge-planner',
   '/data', '/data/difficulty', '/data/hashrate',

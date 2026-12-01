@@ -15,6 +15,8 @@ const step = {
   requestPack: { label: 'Request the diligence pack', href: '/contact', cta: 'diligence-request' },
   contractDocs: { label: 'Read the contract docs', href: '/docs/what-doefin-settles-on', cta: 'docs' },
   estimate: { label: 'Estimate your exposure', href: '/tools/difficulty-exposure', cta: 'calculator' },
+  planHedge: { label: 'Plan a hedge', href: '/tools/hedge-planner', cta: 'planner' },
+  openMarkets: { label: 'See open markets', href: '/markets', cta: 'institutions' },
   calculatorGuides: { label: 'Read the calculator guides', href: '/academy#guides', cta: 'guides' },
   dataset: { label: 'Download the dataset', href: '/api/v3/research/v1/dataset?format=csv', cta: 'dataset' },
   follow: { label: 'Follow adjustments on X', href: site.xUrl, cta: 'follow', external: true },
@@ -22,8 +24,8 @@ const step = {
 
 const rules: { match: RegExp; steps: NextSteps }[] = [
   { match: /^\/product(?:\/|$)/, steps: { primary: step.enterApp, secondary: step.contractDocs } },
-  { match: /^\/for\/miners$/, steps: { primary: step.enterApp, secondary: step.contact } },
-  { match: /^\/for\/institutions$/, steps: { primary: step.requestPack, secondary: step.enterApp } },
+  { match: /^\/for\/miners$/, steps: { primary: step.planHedge, secondary: step.contact } },
+  { match: /^\/for\/funds$/, steps: { primary: step.openMarkets, secondary: step.contact } },
   { match: /^\/about$/, steps: { primary: step.contact, secondary: step.diligence } },
   { match: /^\/diligence$/, steps: { primary: step.requestPack, secondary: step.enterApp } },
   { match: /^\/contact$/, steps: { primary: step.diligence } },
