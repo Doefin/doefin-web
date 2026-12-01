@@ -2,6 +2,7 @@
  * Corrects settlement and block wording in published Sanity content (scripts/lib/wording-rules.mjs).
  *
  *   node scripts/patch-sanity-wording.mjs            preview from the public dataset; no token, no writes
+ *                                                    (reads the API, not the CDN, so a write shows at once)
  *   node scripts/patch-sanity-wording.mjs --plan     the same preview, authenticated, drafts included
  *   node scripts/patch-sanity-wording.mjs --apply    write the patches with your Sanity login
  *
@@ -34,7 +35,7 @@ if (args.includes('--plan') || args.includes('--apply')) {
 
 const types = ['docPage', 'editorialArticle', 'faqItem', 'toolGuide', 'glossaryTerm', 'researchReport', 'researchMethodology', 'aboutPage']
 const query = `*[!(_id in path("drafts.**")) && _type in ${JSON.stringify(types)}]`
-const url = `https://yzvr33lo.apicdn.sanity.io/v2025-02-19/data/query/production?query=${encodeURIComponent(query)}`
+const url = `https://yzvr33lo.api.sanity.io/v2025-02-19/data/query/production?query=${encodeURIComponent(query)}`
 const { result: docs } = await (await fetch(url, { signal: AbortSignal.timeout(30_000) })).json()
 let total = 0
 for (const doc of docs) {

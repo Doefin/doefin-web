@@ -7,7 +7,9 @@
  */
 export const RULES = [
   ['will be at or above a stated threshold', 'will be above a stated threshold'],
-  ['Yes wins at or above the threshold, including equality; No wins below it.', 'Yes wins above the threshold; No wins at or below it, including equality.'],
+  ['Yes wins at or above the threshold, including equality; No wins below it.', 'Yes wins above the threshold; No wins at or below it.'],
+  // An earlier version of the line above kept "including equality", which check-settlement-wording rejects.
+  ['No wins at or below it, including equality.', 'No wins at or below it.'],
   ['Yes wins if the difficulty at that block is at or above the threshold; No wins if it is below.', 'Yes wins if the difficulty at that block is above the threshold; No wins if it is at or below it.'],
   ['references a specified threshold and observation block', 'references a threshold and a specified block'],
   ['Each market specifies a difficulty threshold and an observation block.', 'Each market sets a difficulty threshold and a specified block.'],
@@ -40,5 +42,5 @@ export function changesFor(doc) {
   return changes
 }
 
-/** Text that still contradicts the contract after the rules run: the patch must not leave any. */
-export const LEFTOVER = /at or above|at-or-above|observation block/i
+/** Text that check-settlement-wording rejects, or the retired block name: the patch must not leave any. */
+export const LEFTOVER = /at[ -]or[ -]above|\bor higher\b|including equality|observation block/i
