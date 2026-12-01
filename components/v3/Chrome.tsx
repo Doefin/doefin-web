@@ -36,7 +36,7 @@ export function V3Chrome({ children, labels, language, navigation }: { children:
   // One footer and one next step for every page. The homepages carry their next step in the hero.
   const steps = isLanding ? null : nextStepsFor(pathname)
   const footerGroups = [
-    { title: 'Product', links: [['How it works', '/product'], ['For miners', '/for/miners'], ['For finance teams, funds & desks', '/for/institutions']] },
+    { title: 'Product', links: [['How it works', '/product'], ['For miners', '/for/miners'], ['For finance teams, funds & desks', '/for/institutions'], ['Open markets', '/markets']] },
     { title: 'Documentation', links: [['Start here', '/docs'], ['Contract mechanics', '/docs/what-doefin-settles-on'], ['Risks & limitations', '/docs/risks-and-limitations'], ['Technical review', '/docs/smart-contracts'], ['Key terms', '/docs/key-terms']] },
     { title: 'Resources', links: [['Mining data', '/data'], ['Calculators', '/tools'], ['Academy & guides', '/academy'], ['Articles', '/blog'], ['Research', '/research'], ['Mining glossary', '/glossary']] },
     { title: 'Connect', links: [['About Doefin', '/about'], ['Diligence', '/diligence'], ['Contact the team', '/contact'], ['Enter app ↗', site.appUrl]] },

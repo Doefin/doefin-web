@@ -27,6 +27,8 @@ const icons: Record<string, string> = {
 const navigationCtas: Record<string, string> = {
   '/for/miners': 'planner',
   '/for/institutions': 'institutions',
+  '/markets': 'institutions',
+  '/tools/hedge-planner': 'planner',
   '/docs/smart-contracts': 'evidence',
   '/resources': 'resources',
   '/learn/difficulty-exposure': 'tutorial',

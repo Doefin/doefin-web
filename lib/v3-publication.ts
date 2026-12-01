@@ -26,6 +26,7 @@ export const navigationGroups: readonly NavigationGroup[] = [
         marketOverview,
         { label: 'For miners', href: '/for/miners' },
         { label: 'For funds and desks', href: '/for/institutions' },
+        { label: 'Open markets', href: '/markets' },
         { label: 'How settlement works', href: '/product/settlement' },
       ] },
       { label: 'Reference and company', items: [
@@ -47,6 +48,7 @@ export const navigationGroups: readonly NavigationGroup[] = [
         difficultyCalculator,
         { label: 'Hosting costs calculator', href: '/tools/hosting-effective-rate' },
         { label: 'Fleet payback calculator', href: '/tools/fleet-payback' },
+        { label: 'Hedge planner', href: '/tools/hedge-planner' },
         { label: 'All calculators', href: '/tools' },
       ] },
     ],

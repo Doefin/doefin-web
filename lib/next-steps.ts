@@ -28,6 +28,8 @@ const rules: { match: RegExp; steps: NextSteps }[] = [
   { match: /^\/diligence$/, steps: { primary: step.requestPack, secondary: step.enterApp } },
   { match: /^\/contact$/, steps: { primary: step.diligence } },
   { match: /^\/docs(?:\/|$)/, steps: { primary: step.enterApp, secondary: step.contact } },
+  { match: /^\/markets$/, steps: { primary: step.enterApp, secondary: step.contractDocs } },
+  { match: /^\/tools\/hedge-planner$/, steps: { primary: step.enterApp, secondary: step.contact } },
   { match: /^\/tools(?:\/|$)/, steps: { primary: step.enterApp, secondary: step.calculatorGuides } },
   { match: /^\/(?:data|methodology)(?:\/|$)/, steps: { primary: step.follow, secondary: step.dataset } },
   { match: /^\/research(?:\/|$)/, steps: { primary: step.dataset, secondary: step.follow } },

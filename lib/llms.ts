@@ -32,6 +32,7 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
 - [How settlement works](${u('/product/settlement')}): worked outcomes either side of a threshold
 - [For miners](${u('/for/miners')}): estimate production exposure and the markets that relate to it
 - [For funds and desks](${u('/for/institutions')}): market terms, collateral and review steps
+- [Open markets](${u('/markets')}): open difficulty markets with threshold, block and indicative Yes and No prices
 - [Diligence](${u('/diligence')}): company, contracts, oracle, collateral, audit status and risks in one place
 - [About Doefin](${u('/about')}): who runs Doefin and how to reach the team
 
@@ -46,6 +47,7 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
 - [Difficulty exposure](${u('/tools/difficulty-exposure')}): BTC production under your own difficulty scenarios
 - [Fleet payback](${u('/tools/fleet-payback')}): payback as difficulty changes
 - [Hosting cost](${u('/tools/hosting-effective-rate')}): effective cost per productive kWh
+- [Hedge planner](${u('/tools/hedge-planner')}): expected production with and without a position in an open market
 
 ## Reference
 
