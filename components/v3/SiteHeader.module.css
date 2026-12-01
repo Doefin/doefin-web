@@ -464,25 +464,26 @@
   }
 }
 
+/* Small phones: the compact bar on every page, so logo, language, Enter app and menu fit 390px. */
 @media (max-width: 420px) {
-  .header[data-homepage] .bar {
+  .header .bar {
     padding-inline: 12px;
   }
 
-  .header[data-homepage] .actions {
+  .header .actions {
     gap: 5px;
   }
 
-  .header[data-homepage] .app {
+  .header .app {
     padding-inline: 7px;
     font-size: 12px;
   }
 
-  .header[data-homepage] .app svg {
+  .header .app svg {
     display: none;
   }
 
-  .header[data-homepage] .mobileToggle {
+  .header .mobileToggle {
     min-width: 44px;
     padding-inline: 0;
   }
