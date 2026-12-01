@@ -40,7 +40,7 @@ export async function HeroChart({ copy }: { copy: LandingCopy }) {
 function HeroChartFrame({ copy, children }: { copy: LandingCopy; children: React.ReactNode }) {
   return <figure className="chart-panel" aria-labelledby="chart-title">
     <div className="chart-header">
-      <h2 id="chart-title">{copy.bitcoinHashrateAndPrice}</h2>
+      <p className="hero-chart-title" id="chart-title">{copy.bitcoinHashrateAndPrice}</p>
       <div className="chart-legend" aria-label={copy.chartSeries}><span className="chart-key chart-key-hashrate">{copy.hashrate2}</span></div>
     </div>
     {children}
@@ -51,7 +51,7 @@ export function HeroChartFallback({ copy }: { copy: LandingCopy }) {
   return <HeroChartFrame copy={copy}><p className="chart-source" role="status">{copy.loadingNetworkData}</p></HeroChartFrame>
 }
 
-/** Hero market card: the open markets for the nearest observation block, or the next adjustment estimate. */
+/** Hero market card: the open markets for the nearest specified block, or the next adjustment estimate. */
 export async function HeroMarkets({ copy }: { copy: LandingCopy }) {
   const snapshot = await getPublicMarketSnapshot().catch(() => null)
   const nearest = snapshot?.markets[0]?.targetBlock
@@ -69,7 +69,7 @@ export async function HeroMarkets({ copy }: { copy: LandingCopy }) {
             <th id="strike-heading" className="strike-heading" rowSpan={2} scope="col"><span className="table-eyebrow">{copy.difficultyThreshold}</span></th>
             <th colSpan={3} className="block-meta" scope="colgroup">
               <span className="table-eyebrow">{copy.block}{' '}<strong className="block-number">{nearest!.toLocaleString('en-US')}</strong></span>
-              <span className="table-meta">{copy.exampleObservationBlock}</span>
+              <span className="table-meta">{copy.exampleSpecifiedBlock}</span>
             </th>
           </tr>
           <tr className="column-row">
@@ -103,7 +103,7 @@ async function noMarketLine(copy: LandingCopy) {
 
 function HeroMarketFrame({ copy, children }: { copy: LandingCopy; children: React.ReactNode }) {
   return <section className="market-panel" aria-labelledby="market-title">
-    <h2 className="market-title" id="market-title">{copy.willBitcoinDifficultyBeAt}</h2>
+    <p className="market-title" id="market-title">{copy.willBitcoinDifficultyBeAt}</p>
     {children}
   </section>
 }

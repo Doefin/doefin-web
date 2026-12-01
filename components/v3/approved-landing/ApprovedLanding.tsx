@@ -54,7 +54,7 @@ function Hero({ copy }: { copy: LandingCopy }) {
 
         <h1 id="hero-title">
 
-          <span>{copy.tradeBitcoin}</span>{' '}<span className="accent">{copy.hashrate}</span>
+          <span>{copy.tradeAndHedgeBitcoin}</span>{' '}<span className="accent">{copy.hashrateExposure}</span>
 
         </h1>
 
@@ -76,15 +76,15 @@ function Hero({ copy }: { copy: LandingCopy }) {
 
         <div className="actions">
 
-          <a className="button button-primary" href="/for/miners" hrefLang="en" data-v3-cta="planner" data-v3-placement="hero">
-            {copy.estimateYourExposure}{' '}
+          <a className="button button-primary" href={site.appUrl} data-v3-cta="app" data-v3-placement="hero">
+            {copy.putYourHashrateViewToWork}{' '}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </a>
 
-          <a className="button button-secondary" href="/for/funds" hrefLang="en" data-v3-cta="institutions" data-v3-placement="hero">
-            {copy.forFundsAndDesks}
+          <a className="button button-secondary" href="/contact" hrefLang="en" data-v3-cta="contact" data-v3-placement="hero">
+            {copy.contactTheTeam}
           </a>
 
         </div>
@@ -107,6 +107,23 @@ function Hero({ copy }: { copy: LandingCopy }) {
   )
 }
 
+/** Pools and hosting: machines pointing their hashrate at one pool. Brand tokens only. */
+function PoolArt() {
+  const machines = [[18, 34], [18, 74], [18, 114], [62, 54], [62, 94], [62, 134]] as const
+  return <svg className="audience-art audience-pool-art" viewBox="0 0 208 184" fill="none" aria-hidden="true">
+    <path d="M16 39H192M16 61H192M16 83H192M16 105H192M16 127H192M16 149H192" className="stroke-white/[0.07]" strokeWidth="1" />
+    {machines.map(([x, y]) => <path key={`${x}-${y}`} d={`M${x + 34} ${y + 9}C${x + 70} ${y + 9} ${x + 70} 92 150 92`} className="stroke-brand/50" strokeWidth="1.5" />)}
+    {machines.map(([x, y]) => <g key={`m-${x}-${y}`}>
+      <rect x={x} y={y} width="34" height="18" rx="3" className="fill-surface stroke-white/25" strokeWidth="1.5" />
+      <circle cx={x + 9} cy={y + 9} r="4.5" className="stroke-white/40" strokeWidth="1.5" />
+      <circle cx={x + 25} cy={y + 9} r="4.5" className="stroke-white/40" strokeWidth="1.5" />
+    </g>)}
+    <circle cx="160" cy="92" r="30" className="fill-brand/15 stroke-brand" strokeWidth="2" />
+    <circle cx="160" cy="92" r="16" className="stroke-brand/60" strokeWidth="1.5" />
+    <circle cx="160" cy="92" r="5" className="fill-highlight" />
+  </svg>
+}
+
 function Audience({ copy }: { copy: LandingCopy }) {
   return (
     <section
@@ -120,170 +137,6 @@ function Audience({ copy }: { copy: LandingCopy }) {
       </h2>
 
       <div className="audience-grid">
-
-        <article
-          className="audience-panel audience-traders"
-          aria-labelledby="audience-traders-title"
-        >
-
-          <h3 className="audience-title" id="audience-traders-title">
-            {copy.forTradersAndInvestors}
-          </h3>
-
-          <p className="audience-description">
-            {copy.tradeBitcoinDifficultyAsA}
-          </p>
-
-          <a className="landing-copy-link" href="/for/funds" hrefLang="en">{copy.seeHow}</a>
-
-          <div className="audience-art-control">
-
-            <svg
-              className="audience-art audience-market-art"
-              viewBox="0 0 208 184"
-              fill="none"
-              aria-hidden="true"
-            >
-
-              <path
-                d="M16 39H192M16 61H192M16 83H192M16 105H192M16 127H192M16 149H192"
-                stroke="#28354C"
-                strokeWidth="1"
-              />
-
-              <g
-                fill="#6DCB91"
-                fillOpacity="1"
-                stroke="#23413C"
-                strokeOpacity="1"
-                strokeWidth="1.5"
-              >
-
-                <rect
-                  x="61"
-                  y="27"
-                  width={38}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="43"
-                  y="49"
-                  width={56}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="52"
-                  y="71"
-                  width={47}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="30"
-                  y="93"
-                  width={69}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="36"
-                  y="115"
-                  width={63}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="17"
-                  y="137"
-                  width={82}
-                  height={12}
-                  rx="3"
-                />
-
-              </g>
-
-              <g
-                fill="#ED9077"
-                fillOpacity="1"
-                stroke="#46292C"
-                strokeOpacity="1"
-                strokeWidth="1.5"
-              >
-
-                <rect
-                  x="109"
-                  y="27"
-                  width={79}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="109"
-                  y="49"
-                  width={59}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="109"
-                  y="71"
-                  width={70}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="109"
-                  y="93"
-                  width={44}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="109"
-                  y="115"
-                  width={51}
-                  height={12}
-                  rx="3"
-                />
-
-                <rect
-                  x="109"
-                  y="137"
-                  width={31}
-                  height={12}
-                  rx="3"
-                />
-
-              </g>
-
-              <path
-                d="M104 18V158"
-                stroke="var(--df-chart-context)"
-                strokeWidth="1"
-              />
-
-              <path
-                d="M98 18H110M98 158H110M7 158H191M4 25v-7h9m176 0h9v7M4 148v7h9m176 0h9v-7"
-                stroke="var(--df-line-strong)"
-                strokeWidth="1"
-              />
-
-            </svg>
-
-          </div>
-
-        </article>
 
         <article
           className="audience-panel audience-miners"
@@ -548,6 +401,191 @@ function Audience({ copy }: { copy: LandingCopy }) {
 
         </article>
 
+        <article
+          className="audience-panel audience-traders"
+          aria-labelledby="audience-traders-title"
+        >
+
+          <h3 className="audience-title" id="audience-traders-title">
+            {copy.forFundsAndDesks}
+          </h3>
+
+          <p className="audience-description">
+            {copy.tradeBitcoinDifficultyAsA}
+          </p>
+
+          <a className="landing-copy-link" href="/for/funds" hrefLang="en">{copy.seeHow}</a>
+
+          <div className="audience-art-control">
+
+            <svg
+              className="audience-art audience-market-art"
+              viewBox="0 0 208 184"
+              fill="none"
+              aria-hidden="true"
+            >
+
+              <path
+                d="M16 39H192M16 61H192M16 83H192M16 105H192M16 127H192M16 149H192"
+                stroke="#28354C"
+                strokeWidth="1"
+              />
+
+              <g
+                fill="#6DCB91"
+                fillOpacity="1"
+                stroke="#23413C"
+                strokeOpacity="1"
+                strokeWidth="1.5"
+              >
+
+                <rect
+                  x="61"
+                  y="27"
+                  width={38}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="43"
+                  y="49"
+                  width={56}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="52"
+                  y="71"
+                  width={47}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="30"
+                  y="93"
+                  width={69}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="36"
+                  y="115"
+                  width={63}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="17"
+                  y="137"
+                  width={82}
+                  height={12}
+                  rx="3"
+                />
+
+              </g>
+
+              <g
+                fill="#ED9077"
+                fillOpacity="1"
+                stroke="#46292C"
+                strokeOpacity="1"
+                strokeWidth="1.5"
+              >
+
+                <rect
+                  x="109"
+                  y="27"
+                  width={79}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="109"
+                  y="49"
+                  width={59}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="109"
+                  y="71"
+                  width={70}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="109"
+                  y="93"
+                  width={44}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="109"
+                  y="115"
+                  width={51}
+                  height={12}
+                  rx="3"
+                />
+
+                <rect
+                  x="109"
+                  y="137"
+                  width={31}
+                  height={12}
+                  rx="3"
+                />
+
+              </g>
+
+              <path
+                d="M104 18V158"
+                stroke="var(--df-chart-context)"
+                strokeWidth="1"
+              />
+
+              <path
+                d="M98 18H110M98 158H110M7 158H191M4 25v-7h9m176 0h9v7M4 148v7h9m176 0h9v-7"
+                stroke="var(--df-line-strong)"
+                strokeWidth="1"
+              />
+
+            </svg>
+
+          </div>
+
+        </article>
+
+        <article
+          className="audience-panel audience-pools"
+          aria-labelledby="audience-pools-title"
+        >
+
+          <h3 className="audience-title" id="audience-pools-title">
+            {copy.forPoolsAndHosting}
+          </h3>
+
+          <p className="audience-description">
+            {copy.giveYourMinersAWayToHedge}
+          </p>
+
+          <a className="landing-copy-link" href="/for/pools-and-hosting" hrefLang="en">{copy.seeHow}</a>
+
+          <div className="audience-art-control">
+            <PoolArt />
+          </div>
+
+        </article>
+
       </div>
 
     </section>
@@ -586,7 +624,7 @@ function Why({ copy }: { copy: LandingCopy }) {
 
             <dt><Target aria-hidden="true" />{' '}{copy.bitcoinMiningDifficulty}</dt>
 
-            <dd><Emphasized text={copy.determinesEachMarketOutcomeEach} terms={[copy.difficultyThresholdInline, copy.settlementBlock]} /></dd>
+            <dd><Emphasized text={copy.determinesEachMarketOutcomeEach} terms={[copy.difficultyThresholdInline, copy.specifiedBlock]} /></dd>
 
           </div>
 

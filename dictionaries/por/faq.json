@@ -10,7 +10,7 @@
     "id": "faq-market-settlement",
     "href": "/docs/how-settlement-works",
     "question": "Como um mercado é liquidado?",
-    "answer": "Cada mercado define um limite de dificuldade e um bloco de observação. Após a definição do resultado, os tokens de posições vencedoras podem ser resgatados pelo valor informado. Tokens perdedores não pagam nada. Resgate e saque são etapas distintas.",
+    "answer": "Cada mercado define um limite de dificuldade e um bloco especificado. Após a definição do resultado, os tokens de posições vencedoras podem ser resgatados pelo valor informado. Tokens perdedores não pagam nada. Resgate e saque são etapas distintas.",
     "label": "Ler o guia de liquidação"
   },
   {
