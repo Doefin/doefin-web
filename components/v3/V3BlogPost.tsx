@@ -14,11 +14,10 @@ import { EditorialCover } from './EditorialCover'
 import { Arrow } from './Arrow'
 import styles from './article-reading.module.css'
 import { Byline } from '@/components/content/Byline'
+import { RelatedLinks } from '@/components/content/RelatedLinks'
 
 export async function V3BlogPost({ article }: { article: V3EditorialArticle }) {
   const paragraphs = article.sections.flatMap(section => [{ heading: section.heading, id: section.id }, ...section.paragraphs])
-  const candidates = (await allV3Editorial('blog')).filter(item => item.slug !== article.slug)
-  const related = candidates.find(item => item.topics.some(topic => article.topics.some(t => t.slug === topic.slug))) ?? candidates[0]
   const nextStep = article.slug === 'what-a-static-growth-assumption-costs-you'
     ? { href: '/tools/fleet-payback', label: 'Apply the idea', title: 'Test your payback assumptions', description: 'Change the growth assumptions and read the resulting cash balances.' }
     : article.slug === 'reading-a-hashrate-chart-honestly'
@@ -46,9 +45,9 @@ export async function V3BlogPost({ article }: { article: V3EditorialArticle }) {
         <article aria-label={article.title} className={styles.reading}><AutoLinkedProse paragraphs={paragraphs} /></article>
         <section aria-labelledby="article-next" className="mt-9 border-t border-white/10 pt-7"><h2 id="article-next" className="text-[11px] font-bold uppercase tracking-[0.12em] text-subtle">Continue from here</h2>
           <Link href={nextStep.href} className="mt-4 flex items-start justify-between gap-4 rounded-xl border border-brand/25 bg-brand/5 p-5 hover:border-brand/50"><div><p className="text-xs font-semibold text-highlight">{nextStep.label}</p><h3 className="mt-2 text-lg font-bold">{nextStep.title}</h3><p className="mt-2 text-sm leading-relaxed text-subtle">{nextStep.description}</p></div><Arrow className="mt-1 text-highlight" /></Link>
-          {related ? <Link href={'/blog/' + related.slug} className="mt-4 flex items-start justify-between gap-4 border-b border-white/10 py-5 hover:text-highlight"><div><p className="text-[11px] text-subtle">Related reading</p><h3 className="mt-2 text-lg font-bold">{related.title}</h3><p className="mt-2 text-sm leading-relaxed text-subtle">{related.summary}</p></div><Arrow className="mt-1 text-highlight" /></Link> : null}
           <Link href="/blog" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-highlight hover:underline"><span aria-hidden>←</span> All articles</Link>
         </section>
+        <RelatedLinks href={'/blog/' + article.slug} />
       </div>
     </div>
   </Container>

@@ -80,6 +80,8 @@ const nextConfig = {
       { source: '/terms-of-use', destination: '/terms', permanent: true },
       // The funds and desks page took a shorter, plainer address with the audience pages' rebuild.
       { source: '/for/institutions', destination: '/for/funds', permanent: true },
+      // Blog tag pages became topic hubs, which list every kind of page on the subject.
+      { source: '/blog/tag/:slug', destination: '/topics/:slug', permanent: true },
       { source: '/privacy-policy', destination: '/privacy', permanent: true },
       // Language homepages use their language codes (lib/languages.ts).
       { source: '/spn', destination: '/es', permanent: true },

@@ -7,9 +7,10 @@ import { Callout, DataTable, Eyebrow, Prose } from '@/components/ui'
 import { EXAMPLES, guideDiscovery, TOOLS } from '@/content'
 import { jsonLd, pageNodeId, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
-import { NextLinks } from '@/components/content/NextLinks'
 import { PageDates } from '@/components/content/PageDates'
 import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
+import { RelatedLinks } from '@/components/content/RelatedLinks'
+import { AutoLinkedProse } from '@/components/content/AutoLinkedProse'
 
 export function generateStaticParams() {
   return EXAMPLES.map((e) => ({ tool: e.toolSlug, case: e.slug }))
@@ -73,7 +74,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ tool: 
       </section>
 
       <div className="mt-10">
-        <Prose paragraphs={e.body} />
+        <AutoLinkedProse paragraphs={e.body} />
       </div>
 
       <div className="mt-10">
@@ -95,14 +96,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ tool: 
           ) : null}
         </Callout>
       </div>
-
-      <NextLinks
-        items={[
-          { href: '/tools', label: 'Calculators', note: 'Work out your hosting cost, exposure or payback.' },
-          { href: '/academy', label: 'Learn', note: 'How difficulty works, from first principles.' },
-          { href: '/for/miners', label: 'For miners', note: 'Estimate production and compare difficulty scenarios.' },
-        ]}
-      />
+      <RelatedLinks href={`/tools/${t.slug}/example/${e.slug}`} />
 
       {(e.publishedAt || e.updatedAt || e.reviewedAt) && <p className="mt-12 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/[0.07] pt-6 text-xs text-muted/70"><PageDates dates={e} /></p>}
     </Container></GuidesPublicationProvider>

@@ -14,6 +14,7 @@ import styles from './article-reading.module.css'
 import { ResearchArchiveSummary } from './ResearchArchiveSummary'
 import { researchBase } from '@/lib/research-data'
 import { Byline } from '@/components/content/Byline'
+import { RelatedLinks } from '@/components/content/RelatedLinks'
 
 // Stable route inventory remains source-defined; all public report fields are CMS-only.
 export const generateStaticParams = () => v3Reports.map(report => ({ slug: report.slug }))
@@ -44,6 +45,7 @@ export default async function V3ReportPage({ params }: { params: Promise<{ slug:
         {observed && <><ResearchArchiveSummary compact /><nav aria-label="Observed report downloads" className="flex flex-wrap gap-5 text-sm font-semibold text-highlight"><a className="inline-flex min-h-11 items-center underline" href={researchBase + '/report'}>Open printable report</a><a className="inline-flex min-h-11 items-center underline" href={researchBase + '/dataset?format=json'}>Download observed JSON</a><a className="inline-flex min-h-11 items-center underline" href={researchBase + '/source'}>Check the original source records</a></nav></>}
         <section aria-labelledby="report-next-title" className="mt-9 rounded-panel border border-brand/25 bg-brand/5 p-5 sm:p-6"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-highlight">Try the calculation</p><h2 id="report-next-title" className="mt-3 text-xl font-bold tracking-tight">Calculate error for five example forecasts.</h2><p className="mt-3 text-sm leading-relaxed text-subtle">Find how far each forecast was from its outcome, then average those distances. The five pairs are synthetic, and the CSV contains every value.</p><Link href="/research/evaluating-a-forecast" className="mt-4 inline-flex min-h-11 items-center gap-3 rounded-lg bg-brand px-4 text-xs font-bold text-white hover:bg-brandDeep">Calculate forecast error <Arrow className="h-4 w-4" /></Link></section>
         <nav aria-label="Further evaluation resources" className="mt-7 border-t border-white/10 pt-5"><ul className="space-y-2">{observed && <li><Link href="/research/difficulty-forecast-accuracy-2026" className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-highlight hover:underline">Read the forecast comparison guide <Arrow className="h-4 w-4" /></Link></li>}<li><Link href="/methodology/difficulty-index" className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-highlight hover:underline">Inspect the forecast methodology <Arrow className="h-4 w-4" /></Link></li><li><Link href="/research/evaluating-a-forecast" className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-highlight hover:underline">Read accuracy metrics <Arrow className="h-4 w-4" /></Link></li></ul></nav>
+        <RelatedLinks href={'/research/' + report.slug} />
       </div>
     </div>
   </Container>

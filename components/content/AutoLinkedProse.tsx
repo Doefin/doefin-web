@@ -11,7 +11,8 @@ import { blockId, isHeading, type Block } from '@/content/types'
  *
  * Only the first occurrence is linked, so paragraphs stay readable.
  */
-export async function AutoLinkedProse({ paragraphs, skip = [] }: { paragraphs: Block[]; skip?: string[] }) {
+/** `className` replaces the default prose styles, for pages that set their own (docs). */
+export async function AutoLinkedProse({ paragraphs, skip = [], className = 'prose-doefin' }: { paragraphs: Block[]; skip?: string[]; className?: string }) {
   const terms = (await allGlossary())
     .filter((t) => !skip.includes(t.slug))
     .flatMap((t) => [t.term, ...(t.aliases ?? [])].map((label) => ({ label, slug: t.slug, def: t.shortDef })))
@@ -21,7 +22,7 @@ export async function AutoLinkedProse({ paragraphs, skip = [] }: { paragraphs: B
   const used = new Set<string>()
 
   return (
-    <div className="prose-doefin">
+    <div className={className}>
       {paragraphs.map((block, pi) => {
         // A heading is a link TARGET, so it is never auto-linked: burying an anchor
         // inside a glossary link would make the section harder to cite, not easier.

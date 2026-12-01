@@ -65,6 +65,7 @@ const TEMPLATE_TYPES = [
   [/^glossary\/[^/]+\.html$/, ['DefinedTerm', 'BreadcrumbList']],
   [/^about\.html$/, ['AboutPage', 'BreadcrumbList']],
   [/^team\.html$/, ['ItemList', 'BreadcrumbList']],
+  [/^topics(?:\/[^/]+)?\.html$/, ['ItemList', 'BreadcrumbList']],
   [/^team\/[^/]+\.html$/, ['ProfilePage', 'BreadcrumbList']],
   [/^(product\/settlement|resources|learn\/difficulty-exposure)\.html$/, ['BreadcrumbList']],
 ]
