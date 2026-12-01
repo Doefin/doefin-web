@@ -11,7 +11,8 @@ import { Subscribe } from '@/components/content/Subscribe'
 import { GuideArticle } from '@/components/tools/GuideArticle'
 import { nextLinksForTerm, usedBy } from '@/content/graph'
 import { allGlossary, getGlossary, allGuides, TOOLS, getAuthor } from '@/content'
-import { dateLong } from '@/lib/format'
+import { datesJsonLd } from '@/lib/content-dates'
+import { PageDates } from '@/components/content/PageDates'
 import { jsonLd, publisherRef, authorNode, v3SocialImage } from '@/lib/seo'
 import { site } from '@/lib/site'
 import type { SiteVersion } from '@/lib/versioning'
@@ -68,7 +69,6 @@ export async function ReferenceGlossaryIndex({ schemaVersion = 'v3' }: { schemaV
         ]}
       />
 
-      <Reviewed />
     </Container>
   )
 }
@@ -165,8 +165,6 @@ export async function ReferenceTermPage({ params, schemaVersion = 'v3' }: { para
           is the shape a near-duplicate assessment picks up. */}
       <FAQ title="Quick answers" items={term.faq} />
 
-      <p className="mt-10 text-xs text-muted/70">Last reviewed {term.updatedAt}</p>
-
       <NextLinks className="[overflow-wrap:anywhere]" items={await nextLinksForTerm(term.slug, terms)} />
 
       <Reviewed date={term.updatedAt} />
@@ -191,9 +189,7 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
           '@type': 'Article',
           headline: g.article.title,
           description: g.article.summary,
-          ...(g.article.publishedAt ? {datePublished: g.article.publishedAt} : {}),
-          // The review date the page shows, as on editorial articles.
-          ...(row?.reviewedAt ? { dateModified: row.reviewedAt } : {}),
+          ...datesJsonLd(g.article),
           image: v3SocialImage.url,
           author: authorNode(getAuthor('doefin-research')),
           publisher: publisherRef,
@@ -217,7 +213,7 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">{g.article.summary}</p>
         <p className="mt-5 border-b border-white/[0.07] pb-6 text-sm text-muted/80">
-          Doefin Research{g.article.publishedAt && <> · <time dateTime={g.article.publishedAt}>{dateLong(g.article.publishedAt)}</time></>}
+          <span className="flex flex-wrap gap-x-4 gap-y-1"><span>Doefin Research</span><PageDates dates={{ ...g.article, reviewedAt: row?.reviewedAt }} /></span>
         </p>
 
         <GuideArticle g={g} slug={tool.slug} toolTitle={tool.title} />
@@ -237,7 +233,6 @@ export async function ReferenceGuidePage({ params, schemaVersion = 'v3' }: { par
         <Subscribe compact />
       </div>
 
-      {row?.reviewedAt && <Reviewed date={row.reviewedAt} />}
     </Container>
   )
 }

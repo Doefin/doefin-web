@@ -2,7 +2,8 @@ import Link from '@/components/routing/SiteLink'
 import { Container } from '@/components/layout/Container'
 import { Breadcrumbs } from '@/components/content/Breadcrumbs'
 import { allV3Editorial, allV3EditorialTopics, type EditorialTopic, type V3EditorialArticle } from '@/content'
-import { readingMinutes, dateShort } from '@/lib/format'
+import { readingMinutes } from '@/lib/format'
+import { cardDate, formatContentDate } from '@/lib/content-dates'
 import { jsonLd } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { Arrow } from './Arrow'
@@ -33,7 +34,7 @@ export async function V3BlogIndex({ topic }: { topic?: EditorialTopic } = {}) {
     {!all.length && <p role="status" className="mb-5 text-subtle">No articles have been published yet.</p>}
     <ArticleLibrary key={topic?.slug ?? 'all'} topic={topic} total={all.length} topics={topics} entries={articles.map(article => ({
       slug: article.slug, title: article.title, summary: article.summary, tags: article.tags, topics: article.topics,
-      minutes: minutes(article), reviewedAt: article.reviewedAt ?? null, reviewedLabel: article.reviewedAt ? dateShort(article.reviewedAt) : null, cover: editorialCoverFor(article.slug),
+      minutes: minutes(article), ...(() => { const d = cardDate(article); return { dateKind: d?.label ?? null, dateIso: d?.iso ?? null, dateText: d ? formatContentDate(d.iso, 'short') : null } })(), cover: editorialCoverFor(article.slug),
     }))} />
     <p className="mt-5 text-xs leading-relaxed text-subtle">These articles explain mining assumptions and how to read the data. They do not report measured market performance.</p>
     <section aria-labelledby="reading-next" className="mt-10 border-t border-white/10 pt-7 sm:mt-12">

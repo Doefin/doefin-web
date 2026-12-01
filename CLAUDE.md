@@ -132,6 +132,15 @@ this site, and are loaded here (paths inside it are relative to `vendor/doefin-b
   `vendor/doefin-brand/assets/logos/`. Never recolour or redraw it.
 - Panels use `rounded-panel` (22px); headers use `rounded-header` (30px).
 
+## Dates
+
+Every dated page uses one model, in `lib/content-dates.ts`:
+- **`publishedAt`** is the day a piece first became public on doefin.com. Studio stamps it on a document's first publish. Content that existed before cutover gets the cutover day from `scripts/stamp-publish-dates.mjs`.
+- **`updatedAt`** is the last substantive change. Studio's "Publish as update" stamps it; a normal publish never moves it.
+- **`reviewedAt`** is shown to readers but is never a change. It does not feed `dateModified`, Open Graph or the sitemap.
+
+The visible dates (`components/content/PageDates.tsx`), the JSON-LD, Open Graph and the sitemap all read these through that one file. Never write a date into a page by hand, and never copy a review date into `publishedAt`. `npm run check:dates -- --base=<running site>` fails when they disagree.
+
 ## Live data, never placeholders
 
 Every network figure comes from the Doefin data API (`lib/bitcoin-analytics.ts`,

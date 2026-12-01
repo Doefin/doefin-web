@@ -3,26 +3,26 @@ import Link from '@/components/routing/SiteLink'
 import { allV3Docs, getV3Doc } from '@/content'
 import { jsonLd, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
+import { datesJsonLd, datesOpenGraph } from '@/lib/content-dates'
+import { PageDates } from '@/components/content/PageDates'
 import { V3DocsLayout } from './V3DocsLayout'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const doc = await getV3Doc((await params).slug)
-  return doc ? seo({ title: doc.title, description: doc.summary, path: '/docs/' + doc.slug }) : {}
+  return doc ? seo({ title: doc.title, description: doc.summary, path: '/docs/' + doc.slug, type: 'article', ...datesOpenGraph(doc) }) : {}
 }
 
 export default async function V3DocPage({ params }: { params: Promise<{ slug: string }> }) {
   const doc = await getV3Doc((await params).slug)
   if (!doc) notFound()
-  const reviewedAt = doc.reviewedAt
-  const reviewedLabel = reviewedAt ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(reviewedAt)) : undefined
   const ordered = await allV3Docs()
   const position = ordered.findIndex(item => item.slug === doc.slug)
   const previous = ordered[position - 1]
   const next = ordered[position + 1]
 
   return <V3DocsLayout activeSlug={doc.slug} title={doc.title} summary={doc.summary} eyebrow={doc.group}>
-    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: doc.title, description: doc.summary, url: `${site.url}/docs/${doc.slug}`, ...(reviewedAt ? { dateModified: reviewedAt } : {}), publisher: publisherRef, author: publisherRef })} />
-    {reviewedAt ? <p className="text-xs text-subtle">Reviewed <time dateTime={reviewedAt}>{reviewedLabel}</time></p> : null}
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: doc.title, description: doc.summary, url: `${site.url}/docs/${doc.slug}`, ...datesJsonLd(doc), publisher: publisherRef, author: publisherRef })} />
+    {(doc.publishedAt || doc.updatedAt || doc.reviewedAt) && <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle"><PageDates dates={doc} /></p>}
     <nav aria-label="On this page" className="mt-7 border-y border-white/10 py-4">
       <p className="text-xs font-semibold text-subtle">On this page</p>
       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{doc.sections.map(section => <li key={section.id}><Link href={'#' + section.id} className="text-sm text-highlight underline-offset-4 hover:underline">{section.title}</Link></li>)}</ul>

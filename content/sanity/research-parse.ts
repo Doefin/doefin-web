@@ -22,11 +22,11 @@ export function parseResearch(value: unknown): { reports: V3ResearchReport[]; me
   const reports = data.reports.map((raw: unknown): V3ResearchReport => {
     if (!raw || typeof raw !== 'object') throw new Error('Invalid Sanity research report')
     const row = raw as Row
-    if (row._type !== 'researchReport' || !text(row._id) || !text(row.slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug) || slugs.has(row.slug) || !text(row.title) || !text(row.summary) || (row.seoSummary != null && !text(row.seoSummary)) || !date(row.publishedAt)) throw new Error('Invalid or duplicate Sanity research report')
+    if (row._type !== 'researchReport' || !text(row._id) || !text(row.slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug) || slugs.has(row.slug) || !text(row.title) || !text(row.summary) || (row.seoSummary != null && !text(row.seoSummary)) || !date(row.publishedAt) || (row.updatedAt != null && !date(row.updatedAt))) throw new Error('Invalid or duplicate Sanity research report')
     slugs.add(row.slug)
-    return { slug: row.slug, title: row.title, summary: row.summary, ...(row.seoSummary ? { seoSummary: row.seoSummary as string } : {}), publishedAt: row.publishedAt, sections: sections(row.sections, 1, 20) }
+    return { slug: row.slug, title: row.title, summary: row.summary, ...(row.seoSummary ? { seoSummary: row.seoSummary as string } : {}), publishedAt: row.publishedAt, ...(row.updatedAt ? { updatedAt: row.updatedAt as string } : {}), sections: sections(row.sections, 1, 20) }
   })
   const method = data.methodology as Row
-  if (method._type !== 'researchMethodology' || method.slug !== 'difficulty-index') throw new Error('Sanity research methodology is unavailable')
-  return { reports, methodology: { slug: 'difficulty-index', sections: sections(method.sections, 4, 4) } }
+  if (method._type !== 'researchMethodology' || method.slug !== 'difficulty-index' || (method.publishedAt != null && !date(method.publishedAt)) || (method.updatedAt != null && !date(method.updatedAt))) throw new Error('Sanity research methodology is unavailable')
+  return { reports, methodology: { slug: 'difficulty-index', ...(method.publishedAt ? { publishedAt: method.publishedAt as string } : {}), ...(method.updatedAt ? { updatedAt: method.updatedAt as string } : {}), sections: sections(method.sections, 4, 4) } }
 }

@@ -1,5 +1,6 @@
 import { ReferenceGuidePage } from '@/components/content/ReferencePages'
 import { seo } from '@/lib/seo'
+import { datesOpenGraph } from '@/lib/content-dates'
 import { guideFor } from '@/content'
 
 export const dynamicParams = true
@@ -13,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: g.article.summary,
     path: `/academy/guides/${slug}`,
     type: 'article',
+    ...datesOpenGraph(g.article),
   })
 }
 

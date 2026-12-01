@@ -4,7 +4,7 @@ import { Arrow } from './Arrow'
 import { ResearchArchiveSummary } from './ResearchArchiveSummary'
 import { ResearchEvidencePreview } from './ResearchEvidencePreview'
 import { allV3Reports } from '@/content'
-import { dateShort } from '@/lib/format'
+import { cardDate, formatContentDate } from '@/lib/content-dates'
 import { seo, jsonLd } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { Breadcrumbs } from '@/components/content/Breadcrumbs'
@@ -30,7 +30,7 @@ export default async function ResearchIndex() {
     {reports.length === 0 ? <p role="status" className="rounded-panel border border-white/10 bg-surface/30 p-6 text-sm text-subtle">No published research reports are available yet.</p> : <div className="grid items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
       <div className="min-w-0 space-y-6">{reports.map(report => <article key={report.slug} className="flex flex-col overflow-hidden rounded-panel border border-white/10 bg-surface/30">
         <div className="p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-highlight">{report.slug === 'observed-difficulty-adjustments' ? 'Historical network data' : 'Forecast comparison guide'}</p><p className="text-[11px] text-subtle">Published <time dateTime={report.publishedAt}>{dateShort(report.publishedAt)}</time></p></div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-highlight">{report.slug === 'observed-difficulty-adjustments' ? 'Historical network data' : 'Forecast comparison guide'}</p><p className="text-[11px] text-subtle">{(() => { const d = cardDate(report); return d ? <>{d.label} <time dateTime={d.iso}>{formatContentDate(d.iso, 'short')}</time></> : null })()}</p></div>
           <h2 className="mt-5 text-balance text-[25px] font-extrabold leading-tight tracking-[-0.03em] sm:text-3xl"><Link href={'/research/' + report.slug} className="hover:text-highlight">{report.title}</Link></h2>
           <p className="mt-4 text-sm leading-relaxed text-subtle">{report.summary}</p>
           <Link href={'/research/' + report.slug} className="mt-5 inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brandDeep">{report.slug === 'observed-difficulty-adjustments' ? 'Read the network findings' : 'Read the comparison guide'} <Arrow className="h-4 w-4" /></Link>

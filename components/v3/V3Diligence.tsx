@@ -1,6 +1,7 @@
 import { seo } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { ContentPage } from './ContentPage'
+import { formatContentDate } from '@/lib/content-dates'
 
 const reviewed = '2026-11-30'
 /** The Base mainnet diamond that holds every market (Sourcify-verified facets). */
@@ -27,7 +28,7 @@ const blocks: { id: string; title: string; body: React.ReactNode }[] = [
 
 export default function V3Diligence() {
   return <ContentPage title="Diligence" summary="What a fund checks before trading on Doefin, in one place. Each block links to the full page." eyebrow="For funds and desks" crumbs={[{ name: 'Diligence', href: '/diligence' }]}>
-    <p className="text-xs text-subtle">Last reviewed <time dateTime={reviewed}>30 November 2026</time>.</p>
+    <p className="text-xs text-subtle">Last reviewed <time dateTime={reviewed}>{formatContentDate(reviewed)}</time>.</p>
     <dl className="mt-6 divide-y divide-white/10 border-y border-white/10">
       {blocks.map(block => <div key={block.id} id={block.id} className="grid scroll-mt-28 gap-2 py-5 sm:grid-cols-[13rem_1fr] sm:gap-8">
         <dt className="text-sm font-bold text-body">{block.title}</dt>

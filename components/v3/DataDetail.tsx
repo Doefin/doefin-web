@@ -50,7 +50,7 @@ export type SeriesHistory = { points: HistoryPoint[]; retrievedAt: string } | nu
  * Dataset markup for the series a data page shows, built from the same points as its chart
  * and table, so it describes exactly what the page shows and is absent when the data is delayed.
  */
-function seriesDataset(path: string, metric: 'difficultyT' | 'hashrateEH', title: string, points: (HistoryPoint & { v: number })[], retrievedAt: string) {
+function seriesDataset(path: string, metric: 'difficultyT' | 'hashrateEH', title: string, points: (HistoryPoint & { v: number })[]) {
   const isDifficulty = metric === 'difficultyT'
   const first = points[0].date.slice(0, 10)
   const last = points[points.length - 1].date.slice(0, 10)
@@ -67,7 +67,9 @@ function seriesDataset(path: string, metric: 'difficultyT' | 'hashrateEH', title
     publisher: publisherRef,
     isAccessibleForFree: true,
     temporalCoverage: `${first}/${last}`,
-    dateModified: retrievedAt,
+    // The series changes only at an adjustment: the newest one is when this dataset last changed.
+    // The sitemap uses the same date. retrievedAt (when it was read) is shown on the page instead.
+    dateModified: points[points.length - 1].date,
     variableMeasured: [
       isDifficulty
         ? { '@type': 'PropertyValue', name: 'Mining difficulty', unitText: 'T (trillions)' }
@@ -100,7 +102,7 @@ export function DataSeries({ metric, history, dataset }: { metric: 'difficultyT'
   const first = points[0]
   const last = points[points.length - 1]
   return <div className="overflow-hidden rounded-panel border border-white/10 bg-surface/20">
-    {dataset && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(seriesDataset(dataset, metric, title, points, history.retrievedAt))} />}
+    {dataset && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(seriesDataset(dataset, metric, title, points))} />}
     <figure className="p-5 sm:p-7">
       <figcaption className="text-sm font-bold">{title} <span className="tabular text-xs font-normal text-subtle">· last {points.length} adjustments</span></figcaption>
       <p className="tabular mt-3 text-xl font-bold tracking-tight text-highlight">{value(first.v)} → {value(last.v)}{gap}<span className="text-sm font-semibold">{unit}</span></p>

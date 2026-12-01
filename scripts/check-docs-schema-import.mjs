@@ -124,7 +124,7 @@ try { await assert.rejects(runDocsImport({ ...client, withConfig() { return { fe
 
 const identity = loadTypescript('studio/glossaryIdentity.ts')
 const sanity = { defineType: value => value, defineField: value => value, defineArrayMember: value => value }
-const schema = loadTypescript('studio/schemaTypes/docPage.ts', { sanity, '../../content/docs-contract': contract, '../glossaryIdentity': identity }).docPage
+const schema = loadTypescript('studio/schemaTypes/docPage.ts', { sanity, '../../content/docs-contract': contract, '../glossaryIdentity': identity, './dateFields': loadTypescript('studio/schemaTypes/dateFields.ts', { sanity }) }).docPage
 const custom = definition => {
   let callback
   const rule = { required() { return this }, min() { return this }, unique() { return this }, custom(value) { callback = value; return this } }
@@ -170,7 +170,7 @@ const actionClient = {
   patch(id) { assert.equal(id, draft._id); return { ifRevisionId(rev) { assert.equal(rev, draft._rev); return this }, setIfMissing(value) { stamp = value; return this }, async commit() { draft = { ...stamp, ...draft } } } },
 }
 const actionFactory = loadTypescript('studio/permanentSlugPublishAction.ts', {
-  react: { useState: value => [value, () => {}] }, '@sanity/ui/toast': { useToast: () => ({ push: value => failed.push(value) }) }, './glossaryIdentity': identity,
+  react: { useState: value => [value, () => {}] }, '@sanity/ui/toast': { useToast: () => ({ push: value => failed.push(value) }) }, './glossaryIdentity': identity, './publishDates': loadTypescript('studio/publishDates.ts'),
 }).permanentSlugPublishAction
 const publish = actionFactory(() => ({ label: 'Publish', onHandle() { assert.equal(draft.canonicalSlug, 'first-doc-url'); delegated++ } }), { getClient: () => actionClient })
 await publish({ id: 'new-doc-id' }).onHandle()
@@ -187,7 +187,28 @@ const failedPublish = actionFactory(() => ({ label: 'Publish', onHandle() { dele
 await failedPublish({ id: 'new-doc-id' }).onHandle()
 assert.equal(delegated, 1, 'Stamp failure must not delegate publish')
 assert.equal(failed.length, 2)
-const config = loadTypescript('studio/sanity.config.ts', { sanity: { defineConfig: value => value }, 'sanity/structure': { structureTool: () => ({}) }, './permanentSlugPublishAction': { permanentSlugPublishAction: actionFactory }, './schemaTypes/glossaryTerm': { glossaryTerm: {} }, './schemaTypes/topic': { topic: {} }, './schemaTypes/editorialArticle': { editorialArticle: {} }, './schemaTypes/toolGuide': { toolGuide: {} }, './schemaTypes/faqItem': { faqItem: {} }, './schemaTypes/homeFaqPlacement': { homeFaqPlacement: {} }, './schemaTypes/docPage': { docPage: schema }, './schemaTypes/aboutPage': { aboutPage: {} }, './schemaTypes/authorProfile': { authorProfile: {} }, './schemaTypes/researchReport': { researchReport: {} }, './schemaTypes/researchMethodology': { researchMethodology: {} } }).default
+// Dates (lib/content-dates.ts): the first publish stamps publishedAt, a later publish changes no date, "Publish as update" stamps updatedAt.
+const today = new Date().toISOString().slice(0, 10)
+let dated = { _id: 'drafts.dated-doc', _type: 'docPage', _rev: 'd1', slug: { current: 'dated-doc' }, canonicalSlug: 'dated-doc' }, live = null
+const sets = []
+const dateClient = {
+  withConfig: () => ({ fetch: async () => [dated, ...(live ? [live] : [])] }),
+  patch(id) { assert.equal(id, dated._id); return { ifRevisionId(rev) { assert.equal(rev, dated._rev); return this }, setIfMissing(value) { this.value = { ...value, ...dated }; return this }, set(value) { sets.push(value); this.value = { ...dated, ...value }; return this }, async commit() { dated = this.value } } },
+}
+const datedContext = { getClient: () => dateClient, schemaType: 'docPage' }
+await actionFactory(() => ({ onHandle() {} }), datedContext)({ id: 'dated-doc' }).onHandle()
+assert.deepEqual(sets, [{ publishedAt: today }], 'First publish stamps the publication date')
+live = { _id: 'dated-doc', _type: 'docPage', _rev: 'p1', publishedAt: today }
+await actionFactory(() => ({ onHandle() {} }), datedContext)({ id: 'dated-doc', published: live }).onHandle()
+assert.equal(sets.length, 1, 'A normal publish of a published document changes no date')
+const update = actionFactory(() => ({ label: 'Publish', onHandle() {} }), datedContext, { asUpdate: true })
+assert.equal(update({ id: 'dated-doc' }), null, 'Publish as update is not offered before the first publish')
+const described = update({ id: 'dated-doc', published: live })
+assert.equal(described.label, 'Publish as update')
+await described.onHandle()
+assert.deepEqual(sets.at(-1), { updatedAt: today }, 'Publish as update stamps the update date')
+assert.equal(failed.length, 2)
+const config = loadTypescript('studio/sanity.config.ts', { sanity: { defineConfig: value => value }, 'sanity/structure': { structureTool: () => ({}) }, './permanentSlugPublishAction': { permanentSlugPublishAction: actionFactory }, './publishDates': loadTypescript('studio/publishDates.ts'), './schemaTypes/glossaryTerm': { glossaryTerm: {} }, './schemaTypes/topic': { topic: {} }, './schemaTypes/editorialArticle': { editorialArticle: {} }, './schemaTypes/toolGuide': { toolGuide: {} }, './schemaTypes/faqItem': { faqItem: {} }, './schemaTypes/homeFaqPlacement': { homeFaqPlacement: {} }, './schemaTypes/docPage': { docPage: schema }, './schemaTypes/aboutPage': { aboutPage: {} }, './schemaTypes/authorProfile': { authorProfile: {} }, './schemaTypes/researchReport': { researchReport: {} }, './schemaTypes/researchMethodology': { researchMethodology: {} } }).default
 const actions = ['publish', 'duplicate', 'restore', 'unpublish'].map(name => Object.assign(() => ({ label: name }), { action: name }))
-assert.deepEqual(config.document.actions(actions, { schemaType: 'docPage', getClient: () => actionClient }).map(action => action.action), ['publish', 'unpublish'])
+assert.deepEqual(config.document.actions(actions, { schemaType: 'docPage', getClient: () => actionClient }).map(action => action.action), ['publish', 'unpublish', undefined], 'Docs keep Publish and Unpublish and gain Publish as update')
 console.log('Passed 18 Docs seed fidelity/order/anchors/dates/definitions/steps, weak related identity safety, raw draft-aware create-only import and preservation of 40 existing records, idempotence, and actual Studio validators/publish failure guards.')

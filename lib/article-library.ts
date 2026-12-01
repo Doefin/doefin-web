@@ -2,7 +2,8 @@ import type { EditorialTopic } from '@/content/editorial-types'
 export type EditorialCoverKind = 'assumptions' | 'windows' | 'general'
 export type ArticleLibraryEntry = {
   slug: string; title: string; summary: string; tags: string[]; topics: EditorialTopic[]; minutes: number
-  reviewedAt: string | null; reviewedLabel: string | null; cover: EditorialCoverKind
+  /** The one date a card shows (lib/content-dates.ts cardDate): its label word, ISO date and display text. */
+  dateKind: 'Updated' | 'Published' | 'Reviewed' | null; dateIso: string | null; dateText: string | null; cover: EditorialCoverKind
 }
 export const articleTopicPath = (topic: EditorialTopic) => '/blog/tag/' + topic.slug
 export const articleTopicLabel = (tag: string) => tag[0].toUpperCase() + tag.slice(1)

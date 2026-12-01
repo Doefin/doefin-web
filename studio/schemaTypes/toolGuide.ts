@@ -1,6 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { guideTools, guideDate, guideText } from '../../content/tool-guide-contract'
 import { isUniqueContentSlug, validatePermanentSlug, validatePermanentTool } from '../glossaryIdentity'
+import { publishedAtField, updatedAtField } from './dateFields'
 const nonBlank = (value: unknown) => guideText(value) || 'Enter nonempty text.'
 const prose = (name: string) => defineField({name,type:'text',rows:3,validation:rule=>rule.required().custom(nonBlank)})
 const list = (name: string) => defineField({name,type:'array',of:[defineArrayMember({type:'text',rows:3,validation:rule=>rule.required().custom(nonBlank)})],validation:rule=>rule.required().min(1)})
@@ -12,7 +13,7 @@ export const toolGuide = defineType({name:'toolGuide',title:'Calculator guide',t
   defineField({name:'toolSlug',title:'Calculator',type:'string',description:'Permanent calculator identity. Formula, bounds, presets and calculator microcopy stay in code.',options:{list:guideTools.map(value=>({title:value,value}))},validation:rule=>rule.required().custom(validatePermanentTool)}),
   defineField({name:'sortOrder',type:'number',initialValue:1000,validation:rule=>rule.required().integer().min(0)}),
   defineField({name:'reviewedAt',type:'date',description:'Optional editorial review date. Initial guides preserve the shared 31 August 2026 review footer.',validation:rule=>rule.custom(value=>guideDate(value)||'Use a real calendar date.')}),
-  defineField({name:'article',type:'object',validation:rule=>rule.required(),fields:[...['title','seoTitle','summary'].map(prose),defineField({name:'publishedAt',type:'date',description:'Optional known publication date; never inferred from review date.',validation:rule=>rule.custom(value=>guideDate(value)||'Use a real calendar date.')})]}),
+  defineField({name:'article',type:'object',validation:rule=>rule.required(),fields:[...['title','seoTitle','summary'].map(prose),defineField({...publishedAtField(),validation:rule=>rule.custom(value=>guideDate(value)||'Use a real calendar date.')}),defineField({...updatedAtField(),validation:rule=>rule.custom(value=>guideDate(value)||'Use a real calendar date.')})]}),
   prose('whatItIs'),prose('whoFor'),list('howToUse'),
   objectList('inputs',['label','means','whereToFind','typical']),
   objectList('readingResults',['figure','means','soWhat']),

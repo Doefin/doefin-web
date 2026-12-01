@@ -4,8 +4,8 @@ import { sanityApiVersion, sanityDataset, sanityProjectId, sanityFetchCache } fr
 import { parseResearch } from './research-parse'
 
 export const researchQuery = `{
-  "reports": *[_type == "researchReport"] | order(publishedAt desc){_id,_type,"slug":slug.current,title,summary,seoSummary,publishedAt,sections[]{id,heading,paragraphs}},
-  "methodology": *[_type == "researchMethodology" && slug.current == "difficulty-index"][0]{_id,_type,"slug":slug.current,sections[]{id,heading,paragraphs}}
+  "reports": *[_type == "researchReport"] | order(publishedAt desc){_id,_type,"slug":slug.current,title,summary,seoSummary,publishedAt,updatedAt,sections[]{id,heading,paragraphs}},
+  "methodology": *[_type == "researchMethodology" && slug.current == "difficulty-index"][0]{_id,_type,"slug":slug.current,publishedAt,updatedAt,sections[]{id,heading,paragraphs}}
 }`
 export const researchSnapshot = cache(async () => {
   const url = new URL(`https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`)

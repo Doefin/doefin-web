@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
-import { allGlossary, allGuides, allV3Docs, allV3Editorial } from '@/content'
+import { allGlossary, allGuides, allV3Docs, allV3Editorial, allV3Reports, getV3Methodology, EXAMPLES } from '@/content'
+import { sitemapLastModified } from '@/lib/content-dates'
+import { getLandingHistory } from '@/lib/server/landing-history'
 import { indexingEnabled, isIndexablePath } from '@/lib/indexing'
 import { homeAlternates, languages } from '@/lib/languages'
 import { site } from '@/lib/site'
@@ -21,15 +23,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [glossary, docs, blog, academy, guides] = await Promise.all([
     allGlossary(), allV3Docs(), allV3Editorial('blog'), allV3Editorial('academy'), allGuides(),
   ])
+  // Newer reads: a failure costs their lastmod, never the whole sitemap.
+  const [reports, methodology, history] = await Promise.all([
+    allV3Reports().catch(() => []), getV3Methodology('difficulty-index').catch(() => null), getLandingHistory().catch(() => null),
+  ])
+  // A data series changes only at a difficulty adjustment, so that is its lastmod (and the Dataset's dateModified).
+  const latestAdjustment = history?.points.at(-1)?.date
+  const adjusted = latestAdjustment ? new Date(latestAdjustment) : undefined
 
+  // Dated entries come first: the de-duplication below keeps the first entry for a path.
   const entries: { path: string; lastModified?: Date; languages?: Record<string, string> }[] = [
+    ...docs.map(doc => ({ path: `/docs/${doc.slug}`, lastModified: sitemapLastModified(doc) })),
+    // The glossary's `updatedAt` is its review date; it moves into the date model with its own migration.
+    ...glossary.map(term => ({ path: `/glossary/${term.slug}`, lastModified: date(term.updatedAt) })),
+    ...[...blog, ...academy].map(article => ({ path: `/${article.kind}/${article.slug}`, lastModified: sitemapLastModified(article) })),
+    ...guides.map(({ slug, guide }) => ({ path: `/academy/guides/${slug}`, lastModified: sitemapLastModified(guide.article) })),
+    ...reports.map(report => ({ path: `/research/${report.slug}`, lastModified: sitemapLastModified(report) })),
+    ...(methodology ? [{ path: '/methodology/difficulty-index', lastModified: sitemapLastModified(methodology) }] : []),
+    ...EXAMPLES.map(example => ({ path: `/tools/${example.toolSlug}/example/${example.slug}`, lastModified: sitemapLastModified(example) })),
+    ...['/data', '/data/difficulty', '/data/hashrate'].map(path => ({ path, lastModified: adjusted })),
     ...homes.map(path => ({ path, languages: homeLanguages })),
     ...v3Routes.map(route => ({ path: `/${route.path}` })),
     ...['/docs', '/glossary', '/blog', '/academy'].map(path => ({ path })),
-    ...docs.map(doc => ({ path: `/docs/${doc.slug}`, lastModified: date(doc.reviewedAt) })),
-    ...glossary.map(term => ({ path: `/glossary/${term.slug}`, lastModified: date(term.updatedAt) })),
-    ...[...blog, ...academy].map(article => ({ path: `/${article.kind}/${article.slug}`, lastModified: date(article.reviewedAt ?? article.publishedAt) })),
-    ...guides.map(({ slug, guide }) => ({ path: `/academy/guides/${slug}`, lastModified: date(guide.article.publishedAt) })),
   ]
 
   const seen = new Set<string>()
