@@ -41,11 +41,12 @@ function MediaFigure({ history, analytics }: { history: History; analytics: Anal
   const last = history?.points.at(-1)
   const next = analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current' ? analytics.data : null
   if (!last) return <div role="status" className="rounded-panel border border-caution/30 bg-surface/25 p-5 sm:p-7"><p className="text-sm font-semibold text-body">Data delayed.</p><p className="mt-2 text-xs leading-relaxed text-subtle">The latest adjustment could not be read from the data API. This page shows no substitute values.</p></div>
-  const citation = `Bitcoin mining difficulty changed by ${signed(last.changePct)} at block ${int(last.height)} on ${dateLong(last.date)}. Source: Doefin, doefin.com/data/difficulty.`
+  const citation = `Bitcoin mining difficulty changed by ${signed(last.changePct)} at block ${int(last.height)} on ${dateLong(last.date)}. Source: Doefin Research, doefin.com/data/difficulty.`
   return <div className="grid gap-4 lg:grid-cols-3">
     <div className="rounded-xl border border-white/10 bg-ink/40 p-4"><p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">Latest adjustment</p><p className="tabular mt-2 text-3xl font-extrabold tracking-[-0.03em] text-highlight">{signed(last.changePct)}</p><p className="mt-1 text-xs leading-relaxed text-subtle">Block {int(last.height)}, <time dateTime={last.date}>{dateLong(last.date)}</time>. {last.difficultyT ? `Difficulty ${last.difficultyT.toFixed(2)}T.` : ''}</p></div>
     <div className="rounded-xl border border-white/10 bg-ink/40 p-4"><p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">Current estimate for the next one</p>{next ? <><p className="tabular mt-2 text-3xl font-extrabold tracking-[-0.03em] text-body">{signed(next.next_difficulty_pct_changes)}</p><p className="mt-1 text-xs leading-relaxed text-subtle">At block {int(next.next_difficulty_adjustment_block_height)}, expected around <time dateTime={new Date(next.next_adjustment_timestamp * 1000).toISOString()}>{dateLong(new Date(next.next_adjustment_timestamp * 1000).toISOString())}</time>. An estimate from the current period, read at block {int(next.current_block_height)}.</p></> : <p className="mt-2 text-sm text-subtle">Data delayed. No estimate is shown.</p>}</div>
     <CopyCitation text={citation} />
+    <p className="text-xs leading-relaxed text-subtle lg:col-span-3">Every adjustment since 2009 is in an open dataset: <Link href="/data/difficulty" className="font-semibold text-highlight underline underline-offset-4">Bitcoin difficulty history</Link>, free to download under CC BY 4.0 and citable with a DOI.</p>
   </div>
 }
 

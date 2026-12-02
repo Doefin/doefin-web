@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { allAudiences, allGuides, allV3Docs, allV3Editorial, allV3Reports, allV3Topics, EXAMPLES, getV3Methodology, TOOLS } from '.'
+import { allAudiences, allGuides, allV3Docs, allV3Editorial, allV3Reports, allV3Topics, dataMethods, EXAMPLES, getV3Methodology, TOOLS } from '.'
 import { termsIn } from '@/lib/terms'
 import { exampleTopics, glossaryTopics, hubCopy, pageTopics, topicHubs } from './topic-hubs'
 import type { GlossaryTerm } from './types'
@@ -43,8 +43,9 @@ export const KIND_LABEL: Record<RefKind, string> = {
 
 /** Pages whose text lives in a component rather than content: title and one line each. */
 const STATIC_REFS: Omit<Ref, 'topics' | 'terms'>[] = [
-  { kind: 'data', slug: 'difficulty', href: '/data/difficulty', title: 'Next Bitcoin difficulty adjustment', summary: 'The live estimate of the next adjustment and the last 25 adjustments, from the Doefin data API.' },
-  { kind: 'data', slug: 'hashrate', href: '/data/hashrate', title: 'Network hashrate estimates', summary: 'Hashrate estimated over 120, 144 and 2,016 blocks, and the last 25 adjustment periods.' },
+  { kind: 'data', slug: 'difficulty', href: '/data/difficulty', title: 'Bitcoin difficulty history', summary: 'Every Bitcoin difficulty adjustment since January 2009, free to download as CSV or JSON under CC BY 4.0, with key figures and the live estimate.' },
+  { kind: 'data', slug: 'hashrate', href: '/data/hashrate', title: 'Bitcoin hashrate history', summary: 'A daily estimate of Bitcoin network hashrate since January 2009, over 144 and 2,016 blocks, free to download under CC BY 4.0.' },
+  { kind: 'data', slug: 'api', href: '/data/api', title: 'Free Bitcoin difficulty data, no key', summary: 'Stable URLs for the open datasets as CSV and JSON, with examples in curl, Python and JavaScript.' },
   { kind: 'product', slug: 'product', href: '/product', title: 'A market on Bitcoin difficulty', summary: 'What decides a Doefin market outcome, when difficulty is observed and how collateral and payouts work.' },
   { kind: 'product', slug: 'settlement', href: '/product/settlement', title: 'How a difficulty market settles', summary: 'Move the difficulty at the specified block and see which side wins and when the market settles.' },
   { kind: 'product', slug: 'markets', href: '/markets', title: 'Open difficulty markets', summary: 'The markets open now, with their thresholds, blocks and prices.' },
@@ -79,6 +80,10 @@ export const allRefs = cache(async (terms: GlossaryTerm[]): Promise<Ref[]> => {
     summary: 'Why block pace informs an estimate, and how to assess the calculation, range and evidence behind it.',
     topics: topicsFor('/methodology/difficulty-index'), terms: scan(methodology.sections.flatMap(section => [{ heading: section.heading }, ...section.paragraphs])),
   }] : []
+  const dataMethodRefs: Ref[] = dataMethods.map(m => ({
+    kind: 'methodology', slug: m.slug, href: `/methodology/${m.slug}`, title: m.title, summary: m.summary,
+    topics: topicsFor(`/methodology/${m.slug}`), terms: scan(m.sections.flatMap(section => [{ heading: section.heading }, ...section.paragraphs, ...(section.list ?? [])])),
+  }))
   const docRefs: Ref[] = docs.map(d => ({
     kind: 'doc', slug: d.slug, href: `/docs/${d.slug}`, title: d.title, summary: d.summary,
     topics: topicsFor(`/docs/${d.slug}`), terms: scan(d.sections.flatMap(section => textOf(section.paragraphs, section.steps))),
@@ -92,7 +97,7 @@ export const allRefs = cache(async (terms: GlossaryTerm[]): Promise<Ref[]> => {
   const audiences: Ref[] = allAudiences().map(a => ({ kind: 'audience', slug: a.slug, href: `/for/${a.slug}`, title: a.navLabel, summary: a.seo.description, topics: topicsFor(`/for/${a.slug}`), terms: scan(textOf(a.subhead)) }))
   const statics: Ref[] = STATIC_REFS.map(r => ({ ...r, topics: topicsFor(r.href), terms: scan([r.summary]) }))
 
-  return [...editorial, ...research, ...method, ...docRefs, ...guideRefs, ...tools, ...examples, ...audiences, ...statics]
+  return [...editorial, ...research, ...method, ...dataMethodRefs, ...docRefs, ...guideRefs, ...tools, ...examples, ...audiences, ...statics]
 })
 
 /** Reading order when several kinds compete for a short list: explanation before reference. */

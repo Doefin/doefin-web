@@ -17,9 +17,9 @@ that must list it, and the route its URL nests under. There is no second home.
 
 | Parent hub | Children | Nav home |
 |---|---|---|
-| `/data` | `/data/difficulty`, `/data/hashrate`, `/data/scoreboard` | header |
-| `/data/difficulty` | `/data/difficulty/epoch/[height]` | archive band on the parent |
-| `/methodology` *(missing)* | `/methodology/[metric]` | linked from every page publishing a number |
+| `/data` | `/data/difficulty`, `/data/hashrate`, `/data/api` | header |
+| `/data/difficulty` | `/data/difficulty/epoch/[epoch]`, by period number: the dataset's key and its release tag | the full period table on the parent, and previous and next links |
+| `/methodology` | `/methodology/[metric]` | linked from every page publishing a number |
 | `/research` | `/research/[slug]` | header |
 | `/academy` | `/academy/[slug]`, `/academy/guides/[slug]` | header |
 | `/tools` | `/tools/[tool]`, `/tools/[tool]/example/[case]` | header |
@@ -29,7 +29,7 @@ that must list it, and the route its URL nests under. There is no second home.
 | `/for` *(missing)* | `/for/miners`, `/for/institutions` | header |
 | `/` | `/about`, `/newsletter`, `/resources`, `/terms`, `/privacy`, `/blog/tag/[tag]` *(taxonomy, §6)* | footer |
 
-**Three parents do not resolve**: `/for`, `/methodology`, `/data/difficulty/epoch`.
+**Two parents do not resolve**: `/for` and `/data/difficulty/epoch`, which redirects to the difficulty history.
 Build the index or do not name the segment in a crumb — a crumb pointing at a 404 is
 worse than a shorter trail.
 

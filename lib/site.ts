@@ -24,6 +24,7 @@ export const site = {
   contactEmail: 'info@doefin.com',
   xUrl: 'https://x.com/doefinofficial',
   linkedinUrl: 'https://www.linkedin.com/company/doefin/',
-  // The Organization sameAs: the company's own public profiles.
-  sameAs: ['https://x.com/doefinofficial', 'https://www.linkedin.com/company/doefin/'],
+  githubUrl: 'https://github.com/Doefin',
+  // The Organization sameAs: the company's own public profiles. GitHub holds the open datasets.
+  sameAs: ['https://x.com/doefinofficial', 'https://www.linkedin.com/company/doefin/', 'https://github.com/Doefin'],
 } as const

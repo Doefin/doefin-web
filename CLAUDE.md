@@ -161,11 +161,52 @@ Each person has one page, `/team/<slug>`, which is also their author page. The r
 - **Related links** come from `content/graph.ts`: shared glossary terms and topics, normalised, at most one link of each kind, never padded. Use `<RelatedLinks href=… />` at the end of a page instead of hand-written link lists.
 - Glossary terms are linked at their first mention in each section by `AutoLinkedProse`.
 
+## What each section is for
+
+Each section has one job. Put content where its job is, and nowhere else.
+
+| Section | For | Its one job | Never on it |
+|---|---|---|---|
+| Home | Professionals new to Doefin | What Doefin is, one proof, the route onward | Detail that has a home elsewhere |
+| Product (`/product`, `/markets`) | People evaluating the product | How a market works, settlement, the open markets. The only place market prices appear | Persona pitches |
+| Who it is for (`/for/*`) | One persona each | Their problem, the mechanism, one widget, links onward | Tools and long explanation |
+| Tools, with guides and examples | Operators running their own numbers | Calculator, guide and worked example, linked both ways | Long help on the tool page |
+| Data (`/data`) | Researchers, analysts, journalists, developers | The open datasets: what each is, its fields, method, citation and current values | Market prices, product calls to action, persona links, teaching essays |
+| Methodology (`/methodology`) | Anyone checking a number | How each published number is computed, versioned | Generic advice |
+| Research | Readers and citers | Doefin's own analysis of real data, naming the dataset release it used | Synthetic data, promotion |
+| Academy and Learn | Learners | Concept lessons and tool guides; `/learn` indexes them | Product mechanics |
+| Blog | Followers | Dated commentary by a named author | Unsigned pieces |
+| Docs | People using or evaluating the app | Product documentation: mechanics, terms, risks, how-to | Mining concepts |
+| Glossary | Everyone, and assistants | Mining and network terms, short and factual | Product vocabulary (that goes in `/docs/key-terms`) |
+| Topics | Browsers | One hub per subject across all types | Content of its own |
+
+## Open datasets
+
+`/data` publishes the open datasets of Doefin Research. Their files live in the public
+repository [Doefin/bitcoin-mining-data](https://github.com/Doefin/bitcoin-mining-data),
+rebuilt every day from the Bitcoin peer-to-peer network. **Never build them from, or
+cross-check them against, Doefin's backend.**
+
+- The site reads the published files through `lib/server/datasets.ts`, cached for an hour.
+  Every environment reads the same public files; this is not cross-environment wiring.
+- **The repository's `datapackage.json` is the only source of the datasets' metadata**:
+  titles, field definitions, licence and DOI. Pages read it; never restate it in code.
+  To change it, change the repository and run its `scripts/build_metadata.py`.
+- The `Dataset` JSON-LD is the repository's generated `dist/schema-org/*.jsonld`. The site
+  adds only its own identifiers and references, and `dateModified` from the files' manifest
+  (`DatasetJsonLd` in `components/v3/data/DatasetParts.tsx`). It changes no other value.
+- Each difficulty period has a dated, permanent page, `/data/difficulty/epoch/<n>`, built
+  from its row. Complete periods never change.
+- The licence sentence is the one approved for the repository README. Change it there first.
+- `npm run checks:site` includes `check-datasets`, which holds the pages to the files.
+
 ## Live data, never placeholders
 
-Every network figure comes from the Doefin data API (`lib/bitcoin-analytics.ts`,
-`lib/server/landing-history.ts`, `lib/server/public-market-snapshot.ts`) and shows the
-block it was read at. When the API falls behind (`difficultyFreshness`), the page says
+Live figures, such as the next-adjustment estimate and the open markets, come from the
+Doefin data API (`lib/bitcoin-analytics.ts`, `lib/server/landing-history.ts`,
+`lib/server/public-market-snapshot.ts`) and show the block they were read at. History on
+the data pages comes from the open datasets above; the homepage and audience pages still read
+`landing-history.ts` until they move to them. When a source falls behind (`difficultyFreshness`), the page says
 **Data delayed** and shows no substitute values. Never put a made-up number on a page;
 labelled teaching exercises (the forecast-evaluation guide) and calculator presets are
 the only exceptions. Each environment reads only its own API (`lib/environment.ts`).

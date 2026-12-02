@@ -78,6 +78,8 @@ const nextConfig = {
       // The legal pages moved here from the app. Amplify's own forwarding rules for these
       // paths (cloudformation-templates, AmplifyStack.yml) run first; remove them to let these apply.
       { source: '/terms-of-use', destination: '/terms', permanent: true },
+      // Periods have pages of their own, /data/difficulty/epoch/<n>; their index is the difficulty history.
+      { source: '/data/difficulty/epoch', destination: '/data/difficulty#recent', permanent: true },
       // The funds and desks page took a shorter, plainer address with the audience pages' rebuild.
       { source: '/for/institutions', destination: '/for/funds', permanent: true },
       // Blog tag pages became topic hubs, which list every kind of page on the subject.

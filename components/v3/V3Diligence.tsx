@@ -22,7 +22,7 @@ const blocks: { id: string; title: string; body: React.ReactNode }[] = [
   { id: 'eligibility', title: 'Eligibility', body: <>Professional investors only. The app refuses access from restricted countries.</> },
   { id: 'risks', title: 'Risks and limitations', body: <>You can lose the full amount paid for a position. <a href="/docs/risks-and-limitations" className={link}>Risks and limitations</a></> },
   { id: 'legal', title: 'Legal', body: <><a href="/terms" className={link}>Terms of use</a> and <a href="/privacy" className={link}>Privacy policy</a>.</> },
-  { id: 'data', title: 'Data and methods', body: <><a href="/data" className={link}>Mining data</a> and the <a href="/methodology/difficulty-index" className={link}>difficulty index methodology</a>.</> },
+  { id: 'data', title: 'Data and methods', body: <><a href="/data" className={link}>Open datasets</a> on difficulty and hashrate, and the <a href="/methodology" className={link}>methodology</a> behind each number.</> },
   { id: 'request', title: 'Request the diligence pack', body: <>Write to <a href={`mailto:${site.contactEmail}?subject=Diligence%20pack`} className={link}>{site.contactEmail}</a> with your organisation, your mandate and who reviews it.</> },
 ]
 

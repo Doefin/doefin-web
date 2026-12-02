@@ -21,8 +21,8 @@ assert.deepEqual([...destinations].sort(), [
   '/for/mining-companies', '/for/miners', '/for/pools-and-hosting', '/for/funds', '/for/lenders', '/for/media', '/for/investors',
   '/docs', '/diligence', '/docs/risks-and-limitations', '/about', '/contact',
   '/tools', '/tools/difficulty-exposure', '/tools/hosting-effective-rate', '/tools/fleet-payback', '/tools/hedge-planner',
-  '/data', '/data/difficulty', '/data/hashrate',
-  '/methodology/difficulty-index', '/research',
+  '/data', '/data/difficulty', '/data/hashrate', '/data/api',
+  '/methodology', '/research',
   '/learn', '/learn/difficulty-exposure', '/academy', '/academy#guides', '/blog', '/topics', '/glossary', '/resources',
 ].sort())
 for (const group of policy.navigationGroups) {

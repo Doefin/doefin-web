@@ -26,12 +26,13 @@
   "Estimate BTC production": "估算 BTC 产量",
   "Compare expected production at different difficulty levels.": "比较不同难度下的预期产量。",
   "Data & research": "数据与研究",
-  "Mining data, research and methods": "挖矿数据、研究与方法",
+  "Open datasets, research and methods": "开放数据、研究与方法",
   "Data and methods": "数据与方法",
-  "Mining data": "挖矿数据",
-  "Difficulty estimate": "难度估计",
-  "Network hashrate": "全网算力",
-  "Difficulty index methodology": "难度指数计算方法",
+  "Open data": "开放数据",
+  "Difficulty history": "难度历史",
+  "Hashrate history": "算力历史",
+  "Data API": "数据 API",
+  "Methodology": "计算方法",
   "Research": "研究",
   "Explore the evidence": "查看研究依据",
   "Bitcoin mining research": "比特币挖矿研究",
@@ -81,5 +82,6 @@
   "Investors": "投资者",
   "For mining operators": "面向矿场运营者",
   "What difficulty takes from your fleet": "难度上升会让你的矿机少挖多少",
-  "See the BTC a difficulty rise takes, and what a position could offset.": "查看难度上升会让你少产出多少 BTC，以及一个头寸可以抵消其中多少。"
+  "See the BTC a difficulty rise takes, and what a position could offset.": "查看难度上升会让你少产出多少 BTC，以及一个头寸可以抵消其中多少。",
+  "GitHub ↗": "GitHub ↗"
 }

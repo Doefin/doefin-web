@@ -77,13 +77,14 @@ export const navigationGroups: readonly NavigationGroup[] = [
   {
     id: 'data',
     label: 'Data & research',
-    description: 'Mining data, research and methods',
+    description: 'Open datasets, research and methods',
     sections: [
       { label: 'Data and methods', items: [
-        { label: 'Mining data', href: '/data' },
-        { label: 'Difficulty estimate', href: '/data/difficulty' },
-        { label: 'Network hashrate', href: '/data/hashrate' },
-        { label: 'Difficulty index methodology', href: '/methodology/difficulty-index' },
+        { label: 'Open data', href: '/data' },
+        { label: 'Difficulty history', href: '/data/difficulty' },
+        { label: 'Hashrate history', href: '/data/hashrate' },
+        { label: 'Data API', href: '/data/api' },
+        { label: 'Methodology', href: '/methodology' },
       ] },
       { label: 'Research', items: [research] },
     ],

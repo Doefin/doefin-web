@@ -607,7 +607,7 @@ const audiences: readonly AudiencePage[] = [
       },
       {
         "title": "Datasets you can download",
-        "body": "Our research comes with the datasets behind it, so you can check the figures or draw your own chart."
+        "body": "Every difficulty adjustment since 2009 and a daily hashrate estimate are free to download under CC BY 4.0, with a DOI to cite."
       }
     ],
     "widget": {

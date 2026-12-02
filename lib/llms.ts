@@ -3,8 +3,10 @@ import type { V3Doc } from '@/content/docs-types'
 import type { V3EditorialArticle } from '@/content/editorial-types'
 import type { GlossaryTerm } from '@/content/types'
 import { site } from './site'
+import { blockNumber, DATA_REPO, DATASET_PAGES, doiUrl, rawUrl } from './datasets'
+import type { DataPackage, Manifest } from './server/datasets'
 
-export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[] = [], docs: V3Doc[] = [], guides: ToolGuide[] = []) {
+export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[] = [], docs: V3Doc[] = [], guides: ToolGuide[] = [], datasets: { pkg: DataPackage; manifest: Manifest } | null = null) {
   const u = (path: string) => `${site.url}${path}`
 
   const glossary = terms
@@ -41,11 +43,21 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
 - [Diligence](${u('/diligence')}): company, contracts, oracle, collateral, audit status and risks in one place
 - [About Doefin](${u('/about')}): who runs Doefin and how to reach the team
 
-## Live data
+## Open datasets
 
-- [Next Bitcoin difficulty adjustment](${u('/data/difficulty')}): the current estimate with its block, and the last 25 adjustments
-- [Network hashrate](${u('/data/hashrate')}): estimates over 120, 144 and 2,016 blocks
-- [Mining data](${u('/data')}): current readings and the last eight adjustments
+Free datasets for research, published by Doefin Research under CC BY 4.0. They are rebuilt every day from block headers downloaded from the Bitcoin peer-to-peer network, never from Doefin's own systems.${datasets ? ` Current files: block ${blockNumber(datasets.manifest.as_of_block.height)}, ${datasets.manifest.as_of_block.time}.` : ''}
+
+${datasets ? datasets.pkg.resources.map(resource => `- [${resource.title}](${u(DATASET_PAGES[resource.name])}): ${resource.description} CSV: ${rawUrl(`data/${resource.name}.csv`)} JSON: ${rawUrl(`data/${resource.name}.json`)}`).join('\n') : `- [Bitcoin difficulty history](${u('/data/difficulty')}): every difficulty adjustment since January 2009\n- [Bitcoin hashrate history](${u('/data/hashrate')}): a daily network hashrate estimate since January 2009`}
+- [Every difficulty period](${u('/data/difficulty')}): one dated page per period at ${u('/data/difficulty/epoch/<n>')}, from period 0 (January 2009)
+- [Data API](${u('/data/api')}): stable file URLs with no key, examples in curl, Python and JavaScript
+- [Methodology](${u('/methodology')}): how each column is computed, with versions and the code
+- Repository: ${DATA_REPO.url}
+${datasets ? `- Cite as: Doefin Research (${datasets.pkg.created.slice(0, 4)}). ${datasets.pkg.title} [Data set]. Zenodo. ${doiUrl(datasets.pkg.conceptDoi)}` : ''}
+
+## Live estimates
+
+- [The next difficulty adjustment](${u('/data/difficulty#next-adjustment')}): Doefin's live estimate, with its block
+- [Network hashrate](${u('/data/hashrate#live')}): live estimates over 120, 144 and 2,016 blocks
 
 ## Calculators
 
@@ -59,7 +71,7 @@ export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[]
 - [Documentation](${u('/docs')}): contract mechanics, funding, trading and risks
 - [Academy](${u('/academy')}): how difficulty adjustment works and what hashprice means
 - [Glossary](${u('/glossary')}): mining difficulty and hashrate terms, defined once
-- [Research](${u('/research')}): reports and datasets
+- [Research](${u('/research')}): reports
 
 ## Languages
 
