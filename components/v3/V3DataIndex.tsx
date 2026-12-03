@@ -1,66 +1,124 @@
 import Link from '@/components/routing/SiteLink'
-import { Container } from '@/components/layout/Container'
-import { Breadcrumbs } from '@/components/content/Breadcrumbs'
-import { getLandingHistory } from '@/lib/server/landing-history'
-import { getCurrentHashrate, getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
-import { dateShort, int, pct } from '@/lib/format'
-import { seo } from '@/lib/seo'
-import { Arrow } from './Arrow'
-import { DifficultyReadingPanel, HashrateReadingPanel } from './data-reading'
-import styles from './data-reading.module.css'
-import { ResearchArchiveSummary } from './ResearchArchiveSummary'
+import { adjustmentFacts, blockNumber, citation, DATA_CATALOG_PATH, DATA_REPO, DATASET_PAGES, datasetFiles, difficultyText, doiUrl, hashrateFacts, hashrateText, longDate, longDateTime, signedPercent } from '@/lib/datasets'
+import { getAdjustments, getDailyHashrate, getDataPackage, getManifest, getPackageSchemaOrg, type DatasetName } from '@/lib/server/datasets'
+import { jsonLd, pageNodeId, publisherRef, seo } from '@/lib/seo'
+import { site } from '@/lib/site'
+import { CopyButton } from './data/CopyButton'
+import { catalogId, DataDelayed, DatasetShell, KeyFacts, LICENCE_SENTENCE, ListedOn, packageId, researchNode, Section, SignpostLinks, dataCopy, dataLink } from './data/DatasetParts'
 
-export const metadata = seo({ title: 'Bitcoin mining data, explained', description: 'Read current Bitcoin difficulty, the next adjustment estimate, network hashrate and the last eight difficulty adjustments, each with its source and block.', path: '/data' })
+export const metadata = seo({
+  title: 'Bitcoin difficulty and hashrate data: free CSV downloads',
+  description: 'Free datasets on Bitcoin mining difficulty and network hashrate since 2009, rebuilt from the Bitcoin network every day. CSV and JSON under CC BY 4.0, with a DOI.',
+  path: DATA_CATALOG_PATH,
+})
+
+const ROW_LABELS: Record<DatasetName, { row: string; coverage: (until: string) => string }> = {
+  'difficulty-adjustments': { row: 'Difficulty period of 2,016 blocks', coverage: () => 'January 2009 to the period in progress' },
+  'hashrate-daily': { row: 'UTC day with at least one block', coverage: until => `3 January 2009 to ${until}` },
+}
 
 export default async function V3DataIndex() {
-  const [difficultyResult, hashrateResult, history] = await Promise.all([getDifficultyAnalytics(), getCurrentHashrate(), getLandingHistory()])
-  const recent = (history?.points ?? []).slice(-8).reverse()
-  return <Container className="pb-16 pt-5 sm:pb-20 sm:pt-10">
-    <div className="hidden sm:block"><Breadcrumbs items={[{ name: 'Resources', href: '/resources' }, { name: 'Data', href: '/data' }]} /></div>
-    <header className="mt-2 grid gap-4 sm:mt-9 sm:gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:gap-16">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-highlight">Bitcoin network data</p>
-        <h1 className="mt-3 max-w-2xl text-balance sm:mt-4 text-[34px] font-extrabold leading-[1.12] tracking-[-0.04em] sm:text-[52px]">Bitcoin mining data,<br className="hidden sm:block" /> explained.</h1>
-        <p className="mt-3 max-w-xl text-[15px] leading-[1.75] text-subtle sm:mt-5 sm:text-base">Find current difficulty, estimated network hashrate, historical adjustments and examples of forecast error.</p>
-      </div>
-      <div className="border-l-2 border-caution/50 pl-4 lg:mb-1">
-        <p className="max-w-sm text-xs leading-[1.8] text-subtle"><strong className="font-bold text-highlight">Start with the current readings.</strong> Each panel gives its source and block. The last eight adjustments follow below.</p>
-      </div>
-    </header>
+  const [pkg, manifest, adjustments, daily, packageSchema] = await Promise.all([getDataPackage(), getManifest(), getAdjustments(), getDailyHashrate(), getPackageSchemaOrg()])
+  const crumbs = [{ name: 'Data', href: DATA_CATALOG_PATH }]
+  const title = 'Bitcoin difficulty and network data'
+  if (!pkg || !manifest) {
+    return <DatasetShell eyebrow="Open data" title={title} crumbs={crumbs} lead={<p>Free datasets on Bitcoin mining difficulty and network hashrate since January 2009, under CC BY 4.0.</p>}>
+      <DataDelayed what="The dataset catalogue" />
+    </DatasetShell>
+  }
+  const asOf = manifest.as_of_block
+  const difficulty = adjustments ? adjustmentFacts(adjustments.rows) : null
+  const hashrate = daily ? hashrateFacts(daily.rows) : null
+  const cite = citation(pkg)
+  const tables = pkg.resources.map(resource => ({ '@type': 'Dataset', '@id': pageNodeId(DATASET_PAGES[resource.name], 'dataset'), name: resource.title, description: resource.description, url: `${site.url}${DATASET_PAGES[resource.name]}`, license: pkg.license.path }))
+  // The whole package, from the repository's generated file once it publishes one: the DOI and
+  // the Wikidata item describe the package, and each table is a part of it.
+  const packageNode = packageSchema ? {
+    ...packageSchema,
+    '@id': packageId,
+    mainEntityOfPage: `${site.url}${DATA_CATALOG_PATH}`,
+    includedInDataCatalog: { '@id': catalogId },
+    creator: researchNode(),
+    publisher: publisherRef,
+    dateModified: asOf.time.slice(0, 10),
+    hasPart: tables.map(table => ({ '@id': table['@id'], '@type': 'Dataset', name: table.name, url: table.url })),
+  } : null
 
-    <nav aria-label="On this page" className="mb-6 mt-5 flex flex-wrap gap-2 sm:mb-8 sm:mt-9">
-      {[['Difficulty guide', '/data/difficulty'], ['Hashrate guide', '/data/hashrate'], ['Recent adjustments', '#recent-adjustments']].map(([label, href]) => <a key={href} href={href} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs font-semibold text-subtle hover:border-brand/40 hover:text-highlight">{label}<span aria-hidden="true">{href.startsWith('#') ? '↓' : '→'}</span></a>)}
-    </nav>
+  return <DatasetShell
+    eyebrow="Open data"
+    title={title}
+    crumbs={crumbs}
+    lead={<>
+      <p>Free datasets on Bitcoin mining difficulty and network hashrate, from the genesis block in January 2009 to block {blockNumber(asOf.height)}. Doefin Research rebuilds them every day from block headers on the Bitcoin network.</p>
+      <p>Download them as CSV or JSON under CC BY 4.0, and cite them with a DOI. They are free, for research, and need no key or sign-up.</p>
+    </>}
+  >
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'DataCatalog',
+      '@id': catalogId,
+      name: title,
+      description: pkg.description,
+      url: `${site.url}${DATA_CATALOG_PATH}`,
+      creator: researchNode(),
+      publisher: publisherRef,
+      // The package, with its parts; until the repository publishes it, the two tables. Each
+      // table's full node is on its own page, under the same @id.
+      dataset: packageNode ? [packageNode] : tables,
+    })} />
+    <SignpostLinks pkg={pkg} names={pkg.resources.map(resource => resource.name)} />
 
-    <section id="read-the-numbers" aria-label="Current backend readings" className="grid scroll-mt-28 gap-5 lg:grid-cols-2">
-      <DifficultyReadingPanel result={difficultyResult} />
-      <HashrateReadingPanel result={hashrateResult} />
-    </section>
+    {difficulty && hashrate && <Section id="latest" title="Latest readings" intro={<>From the datasets, as of block {blockNumber(asOf.height)}, {longDateTime(asOf.time)}.</>}>
+      <KeyFacts items={[
+        { label: 'Difficulty', value: difficultyText(difficulty.current.difficulty), note: `Since block ${blockNumber(difficulty.current.start_height)}, ${longDate(difficulty.current.start_time)}.` },
+        { label: 'Latest adjustment', value: difficulty.current.change_pct === null ? 'None' : signedPercent(difficulty.current.change_pct), note: `At block ${blockNumber(difficulty.current.start_height)}, ${longDate(difficulty.current.start_time)}.` },
+        { label: 'Estimated hashrate over 2,016 blocks', value: hashrateText(hashrate.latest.hashrate_2016_hs), note: `To block ${blockNumber(hashrate.latest.height)}, ${longDate(hashrate.latest.date)}.` },
+        { label: 'Difficulty periods recorded', value: blockNumber(difficulty.periods), note: `${blockNumber(difficulty.adjustments)} adjustments since January 2009.` },
+      ]} />
+    </Section>}
 
-    <ResearchArchiveSummary />
-
-    <section id="recent-adjustments" aria-labelledby="recent-adjustments-title" className="mt-12 scroll-mt-28 sm:mt-16">
-      <div className="grid gap-4 sm:grid-cols-[1fr_1fr] sm:items-end sm:gap-12">
-        <div><p className="text-[11px] font-bold uppercase tracking-[0.13em] text-highlight">Difficulty history</p><h2 id="recent-adjustments-title" className="mt-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">The last eight adjustments.</h2></div>
-        <p className="max-w-xl text-sm leading-[1.8] text-subtle">Each row is one difficulty adjustment, read from the block where it took effect. The difficulty guide charts the last 25.</p>
-      </div>
-      {recent.length ? <div className="mt-6 overflow-hidden rounded-panel border border-white/10 bg-surface/15">
-        <table className={`${styles.records} w-full text-left text-sm`}>
-          <caption className="sr-only">The last eight Bitcoin difficulty adjustments, newest first, from the Doefin data API.</caption>
-          <thead className="bg-ink/25 text-[11px] uppercase tracking-wider text-subtle"><tr><th scope="col">Block</th><th scope="col">Date</th><th scope="col">Difficulty</th><th scope="col">Change</th></tr></thead>
-          <tbody>{recent.map(point => <tr key={point.height}>
-            <th scope="row" className="tabular"><span className="sm:hidden">Block </span>{int(point.height)}</th>
-            <td><span className={styles.mobileLabel}>Date</span><time dateTime={point.date}>{dateShort(point.date)}</time></td>
-            <td className="tabular"><span className={styles.mobileLabel}>Difficulty</span>{point.difficultyT === undefined ? 'Unavailable' : `${point.difficultyT.toFixed(2)}T`}</td>
-            <td className="tabular"><span className={styles.mobileLabel}>Change</span>{pct(point.changePct)}</td>
-          </tr>)}</tbody>
+    <Section id="datasets" title="Datasets" intro="Each dataset has its own page with a chart, key figures, every field and its method.">
+      <div className="overflow-x-auto rounded-panel border border-white/10">
+        <table className="tabular w-full text-left text-sm">
+          <caption className="sr-only">Open datasets published by Doefin Research</caption>
+          <thead className="bg-ink/25 text-xs text-subtle"><tr>
+            <th scope="col" className="px-4 py-3">Dataset</th>
+            <th scope="col" className="px-4 py-3">One row per</th>
+            <th scope="col" className="px-4 py-3">Coverage</th>
+            <th scope="col" className="px-4 py-3">Rows</th>
+            <th scope="col" className="px-4 py-3">Files</th>
+          </tr></thead>
+          <tbody>{pkg.resources.map(resource => {
+            const until = resource.name === 'hashrate-daily' && hashrate ? longDate(hashrate.latest144.date) : longDate(asOf.time)
+            return <tr key={resource.name} className="border-t border-white/10 align-top">
+              <th scope="row" className="px-4 py-3"><Link className={dataLink} href={DATASET_PAGES[resource.name]}>{resource.title}</Link></th>
+              <td className="px-4 py-3 text-subtle">{ROW_LABELS[resource.name].row}</td>
+              <td className="px-4 py-3 text-subtle">{ROW_LABELS[resource.name].coverage(until)}</td>
+              <td className="px-4 py-3">{blockNumber(manifest.datasets[resource.name].rows)}</td>
+              <td className="px-4 py-3">{datasetFiles(resource.name).map((file, i) => <span key={file.file}>{i > 0 && ' · '}<a className={dataLink} href={file.url}>{file.format}</a></span>)}</td>
+            </tr>
+          })}</tbody>
         </table>
-      </div> : <p role="status" className="mt-6 rounded-panel border border-white/10 bg-surface/15 p-5 text-sm leading-relaxed text-subtle">Data delayed. The adjustment history could not be loaded from the data API, so this table shows no substitute values.</p>}
-    </section>
+      </div>
+    </Section>
 
-    <section id="accuracy" aria-labelledby="accuracy-title" className="mt-12 grid scroll-mt-28 gap-7 rounded-panel border border-white/10 bg-surfaceAlt/30 p-6 sm:mt-14 sm:p-8 md:grid-cols-[1fr_1fr] md:gap-14">
-      <div><p className="text-[11px] font-bold uppercase tracking-[0.13em] text-highlight">Read accuracy with care</p><h2 id="accuracy-title" className="mt-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">A smaller error is not<br className="hidden sm:block" /> enough on its own.</h2><p className="mt-4 max-w-md text-sm leading-[1.8] text-subtle">An average error depends on its units, the number of forecasts and the dates tested. It cannot tell you on its own which forecast to trust.</p><Link href="/research/evaluating-a-forecast" className="mt-5 inline-flex min-h-11 items-center gap-4 text-sm font-bold text-highlight hover:underline">Read the accuracy metrics<Arrow /></Link></div>
-      <div className="border-t border-white/10 pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0"><p className="text-sm font-bold">How is forecast error calculated?</p><p className="mt-3 text-sm leading-[1.8] text-subtle">The research guide explains how to compare forecasts and repeat the error calculations using a downloadable sample.</p><Link href="/research" className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-highlight hover:underline">Go to Research<Arrow className="h-4 w-4" /></Link><Link href="/methodology/difficulty-index" className="mt-1 block w-fit py-2 text-xs font-semibold text-subtle underline decoration-white/20 underline-offset-4 hover:text-highlight">Read about inputs and methods</Link></div>
-    </section>
-  </Container>
+    <Section id="use" title="Use the data">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <ul className={'space-y-4 ' + dataCopy}>
+          <li><strong className="font-semibold text-body">Files.</strong> Every file is on GitHub at <a className={dataLink} href={DATA_REPO.url}>{DATA_REPO.slug}</a>, with a field schema and a <a className={dataLink} href={DATA_REPO.datasheet}>datasheet</a> on how the data were made.</li>
+          <li><strong className="font-semibold text-body">No key.</strong> The raw file URLs work as a free API. <Link className={dataLink} href="/data/api">See the URLs and examples</Link>.</li>
+          <li><strong className="font-semibold text-body">Method.</strong> Every number is computed from block headers alone, so anyone can rebuild it. <Link className={dataLink} href="/methodology">Read the methodology</Link>.</li>
+          <li><strong className="font-semibold text-body">Versions.</strong> Each difficulty adjustment is a <a className={dataLink} href={DATA_REPO.releases}>release on GitHub</a> and a new version on Zenodo, with its own DOI.</li>
+          <li><strong className="font-semibold text-body">Licence.</strong> <a className={dataLink} href={pkg.license.path}>{pkg.license.title}</a>. {LICENCE_SENTENCE}</li>
+        </ul>
+        <div className="rounded-panel border border-white/10 bg-surface/20 p-5 sm:p-6">
+          <h3 className="text-sm font-bold">Cite the datasets</h3>
+          <p className="mt-2 text-sm leading-relaxed text-body">{cite.text}</p>
+          <div className="mt-3"><CopyButton text={cite.text} label="Copy the citation" /></div>
+          <p className={'mt-4 ' + dataCopy}>The DOI <a className={dataLink} href={doiUrl(pkg.conceptDoi)}>{pkg.conceptDoi}</a> always points to the latest version.</p>
+          <ListedOn pkg={pkg} />
+        </div>
+      </div>
+    </Section>
+  </DatasetShell>
 }

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { allGlossary, allGuides, allV3Docs, allV3Editorial, allV3Reports, getV3Methodology, EXAMPLES, teamWithPages } from '@/content'
+import { allGlossary, allGuides, allV3Docs, allV3Editorial, allV3Reports, getV3Methodology, EXAMPLES, teamWithPages, dataMethods } from '@/content'
 import { sitemapLastModified } from '@/lib/content-dates'
 import { allHubs } from '@/content/graph'
-import { getLandingHistory } from '@/lib/server/landing-history'
+import { epochPath } from '@/lib/datasets'
+import { getAdjustments, getManifest } from '@/lib/server/datasets'
 import { indexingEnabled, isIndexablePath } from '@/lib/indexing'
 import { homeAlternates, languages } from '@/lib/languages'
 import { site } from '@/lib/site'
@@ -25,12 +26,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     allGlossary(), allV3Docs(), allV3Editorial('blog'), allV3Editorial('academy'), allGuides(),
   ])
   // Newer reads: a failure costs their lastmod, never the whole sitemap.
-  const [reports, methodology, history, team, hubs] = await Promise.all([
-    allV3Reports().catch(() => []), getV3Methodology('difficulty-index').catch(() => null), getLandingHistory().catch(() => null), teamWithPages().catch(() => []), allHubs().catch(() => []),
+  const [reports, methodology, team, hubs, manifest, adjustments] = await Promise.all([
+    allV3Reports().catch(() => []), getV3Methodology('difficulty-index').catch(() => null), teamWithPages().catch(() => []), allHubs().catch(() => []),
+    getManifest(), getAdjustments(),
   ])
-  // A data series changes only at a difficulty adjustment, so that is its lastmod (and the Dataset's dateModified).
-  const latestAdjustment = history?.points.at(-1)?.date
-  const adjusted = latestAdjustment ? new Date(latestAdjustment) : undefined
+  // The datasets are rebuilt daily: their pages change when the files do, the same date as the
+  // Dataset's dateModified. A complete difficulty period never changes after its last block.
+  const rebuilt = manifest ? new Date(manifest.as_of_block.time) : undefined
+  const periods = (adjustments?.rows ?? []).map(row => ({ path: epochPath(row.epoch), lastModified: row.complete ? new Date(row.end_time) : rebuilt }))
 
   // Dated entries come first: the de-duplication below keeps the first entry for a path.
   const entries: { path: string; lastModified?: Date; languages?: Record<string, string> }[] = [
@@ -42,7 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...reports.map(report => ({ path: `/research/${report.slug}`, lastModified: sitemapLastModified(report) })),
     ...(methodology ? [{ path: '/methodology/difficulty-index', lastModified: sitemapLastModified(methodology) }] : []),
     ...EXAMPLES.map(example => ({ path: `/tools/${example.toolSlug}/example/${example.slug}`, lastModified: sitemapLastModified(example) })),
-    ...['/data', '/data/difficulty', '/data/hashrate'].map(path => ({ path, lastModified: adjusted })),
+    ...['/data', '/data/difficulty', '/data/hashrate', '/data/api'].map(path => ({ path, lastModified: rebuilt })),
+    ...periods,
+    ...dataMethods.map(method => ({ path: `/methodology/${method.slug}`, lastModified: sitemapLastModified(method) })),
     ...(team.length ? ['/team', ...team.map(member => `/team/${member.slug}`)].map(path => ({ path })) : []),
     ...['/topics', ...hubs.map(hub => `/topics/${hub.slug}`)].map(path => ({ path })),
     ...homes.map(path => ({ path, languages: homeLanguages })),

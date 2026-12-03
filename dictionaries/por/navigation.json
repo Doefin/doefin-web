@@ -26,12 +26,13 @@
   "Estimate BTC production": "Estime a produção de BTC",
   "Compare expected production at different difficulty levels.": "Compare a produção esperada em diferentes níveis de dificuldade.",
   "Data & research": "Dados e pesquisa",
-  "Mining data, research and methods": "Dados, pesquisa e métodos de mineração",
+  "Open datasets, research and methods": "Dados abertos, pesquisa e métodos",
   "Data and methods": "Dados e métodos",
-  "Mining data": "Dados de mineração",
-  "Difficulty estimate": "Estimativa de dificuldade",
-  "Network hashrate": "Hashrate da rede",
-  "Difficulty index methodology": "Metodologia do índice de dificuldade",
+  "Open data": "Dados abertos",
+  "Difficulty history": "Histórico de dificuldade",
+  "Hashrate history": "Histórico de hashrate",
+  "Data API": "API de dados",
+  "Methodology": "Metodologia",
   "Research": "Pesquisa",
   "Explore the evidence": "Explore os dados",
   "Bitcoin mining research": "Pesquisa sobre mineração de Bitcoin",
@@ -81,5 +82,6 @@
   "Investors": "Investidores",
   "For mining operators": "Para operadores de mineração",
   "What difficulty takes from your fleet": "O que a dificuldade tira da sua frota",
-  "See the BTC a difficulty rise takes, and what a position could offset.": "Veja quantos BTC um aumento da dificuldade tira e quanto uma posição pode compensar."
+  "See the BTC a difficulty rise takes, and what a position could offset.": "Veja quantos BTC um aumento da dificuldade tira e quanto uma posição pode compensar.",
+  "GitHub ↗": "GitHub ↗"
 }

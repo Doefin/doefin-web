@@ -21,7 +21,7 @@ const groups = {
     'check-v3-publication', 'check-voice-draft-regressions',
   ],
   site: [
-    'check-crawlable', 'check-seo', 'check-dates', 'check-graph', 'check-settlement-wording',
+    'check-crawlable', 'check-seo', 'check-dates', 'check-graph', 'check-datasets', 'check-settlement-wording',
     ['check-v3-routes', '--built'], ['check-v3-metadata', '--built'], 'check-p1-journey', 'check-research-http',
   ],
   runtime: ['check-docs-runtime', 'check-editorial-runtime', 'check-glossary-runtime', 'check-tool-guides-runtime'],

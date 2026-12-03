@@ -20,6 +20,9 @@ import * as Data from '@/components/v3/V3DataIndex'
 import * as Difficulty from '@/components/v3/V3Difficulty'
 import * as Hashrate from '@/components/v3/V3Hashrate'
 import * as Methodology from '@/components/v3/V3Methodology'
+import * as MethodologyHub from '@/components/v3/V3MethodologyHub'
+import * as DataMethod from '@/components/v3/V3DataMethod'
+import * as DataApi from '@/components/v3/data/DataApiPage'
 import * as Example from '@/components/v3/pages/WorkedExamplePage'
 import * as About from '@/components/v3/V3About'
 import * as Contact from '@/components/v3/V3Contact'
@@ -84,7 +87,11 @@ export const v3Routes: readonly V3Route[] = [
   staticRoute('data', Data),
   staticRoute('data/difficulty', Difficulty),
   staticRoute('data/hashrate', Hashrate),
+  staticRoute('data/api', DataApi),
+  // The per-period pages, /data/difficulty/epoch/<n>, have their own route: their list comes from the dataset.
+  staticRoute('methodology', MethodologyHub),
   ...dynamicRoutes(Methodology, ({ metric }) => `methodology/${metric}`),
+  ...dynamicRoutes(DataMethod, ({ metric }) => `methodology/${metric}`),
   ...dynamicRoutes(Example, ({ tool, case: example }) => `tools/${tool}/example/${example}`),
   staticRoute('about', About),
   staticRoute('contact', Contact),

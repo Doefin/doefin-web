@@ -18,13 +18,13 @@ export const topicsIndexCopy: TopicHubCopy = {
 export const topicHubs: Record<string, TopicHubCopy> = {
   difficulty: {
     title: "Bitcoin mining difficulty and adjustments",
-    description: "Bitcoin mining difficulty adjusts every 2,016 blocks, about two weeks. See the next-adjustment estimate, the last 25 adjustments and research.",
-    intro: "Bitcoin mining difficulty adjusts every 2,016 blocks; at the same hashrate, a rise means less expected BTC production, all else equal. This page lists a lesson on how it adjusts, the next-adjustment estimate, the last 25 adjustments, the exposure calculator, research and the terms.",
+    description: "Bitcoin mining difficulty adjusts every 2,016 blocks, about two weeks. Every adjustment since 2009 as open data, the next-adjustment estimate and research.",
+    intro: "Bitcoin mining difficulty adjusts every 2,016 blocks; at the same hashrate, a rise means less expected BTC production, all else equal. This page lists a lesson on how it adjusts, every adjustment since 2009 as open data, the next-adjustment estimate, the exposure calculator, research and the terms.",
   },
   hashrate: {
     title: "Bitcoin network hashrate",
-    description: "Bitcoin network hashrate is estimated, not counted: figures over 120, 144 and 2,016 blocks, how to read a hashrate chart, and its units.",
-    intro: "Bitcoin network hashrate is not counted; it is estimated from difficulty and how fast blocks arrive. Here are estimates over windows of 120, 144 and 2,016 blocks, an article on reading a hashrate chart honestly, and definitions of hashrate, exahash and terahash.",
+    description: "Bitcoin network hashrate is estimated, not counted: a daily estimate since 2009 as open data, its method, how to read a hashrate chart, and its units.",
+    intro: "Bitcoin network hashrate is not counted; it is estimated from difficulty and how fast blocks arrive. Here are a daily estimate since 2009 as open data with its method, an article on reading a hashrate chart honestly, and definitions of hashrate, exahash and terahash.",
   },
   "mining-economics": {
     title: "Hashprice and mining economics",
@@ -81,8 +81,13 @@ export const pageTopics: Record<string, string[]> = {
   '/research/observed-difficulty-adjustments': ['difficulty', 'methodology'],
   '/research/evaluating-a-forecast': ['methodology'],
   '/methodology/difficulty-index': ['methodology', 'difficulty'],
+  '/data': ['difficulty', 'hashrate'],
   '/data/difficulty': ['difficulty'],
   '/data/hashrate': ['hashrate'],
+  '/data/api': ['difficulty', 'hashrate'],
+  '/methodology': ['methodology'],
+  '/methodology/difficulty-adjustments': ['difficulty', 'methodology'],
+  '/methodology/hashrate-estimates': ['hashrate', 'methodology'],
   // Product and the people it is for
   '/product': ['difficulty-markets'],
   '/product/settlement': ['difficulty-markets'],

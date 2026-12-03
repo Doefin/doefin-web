@@ -101,7 +101,7 @@ try{
  status=200;response={result:{malformed:true}};await assert.rejects(reader.allV3Docs());assert.equal(await reader.docsNavigation(),null)
  response={result:rows.map(({_id,_type,slug})=>({_id,_type,slug}))};assert.equal((await reader.docsNavigation()).length,18)
 }finally{globalThis.fetch=originalFetch}
-const {renderLlms}=loadTypescript('lib/llms.ts',{'./site':{site:{name:'Doefin',url:'https://doefin.com',description:'Description'}}})
+const {renderLlms}=loadTypescript('lib/llms.ts',{'./site':{site:{name:'Doefin',url:'https://doefin.com',description:'Description'}},'./datasets':loadTypescript('lib/datasets.ts')})
 const hostile='Doc ](javascript:probe) <script>\n# invented section'
 const llms=renderLlms([],[],[{...parsed[0],title:hostile,summary:hostile}]);assert(llms.includes('Doc \\]'));assert(!llms.includes('\n# invented section'));assert(llms.includes('https://doefin.com/docs/overview'))
 assert.equal(docsMigrationDocuments().length,18)
