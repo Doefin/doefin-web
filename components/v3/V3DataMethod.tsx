@@ -36,20 +36,22 @@ export default async function V3DataMethod({ params }: Props) {
       author: authorNode(research),
       publisher: publisherRef,
       version: method.version,
-      about: { '@id': pageNodeId(method.dataset.href, 'dataset') },
+      ...(method.live ? {} : { about: { '@id': pageNodeId(method.dataset.href, 'dataset') } }),
       ...datesJsonLd(method),
     })} />
     <p className="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-xs text-subtle"><span>Doefin Research</span><PageDates dates={method} /></p>
-    <p className="text-[15px] leading-[1.8] text-subtle">The method behind <Link className={link} href={method.dataset.href}>{method.dataset.title}</Link>. The code that runs it is public, in <a className={link} href={DATA_REPO.url}>github.com/{DATA_REPO.slug}</a>.</p>
+    {method.live
+      ? <p className="text-[15px] leading-[1.8] text-subtle">The method behind <Link className={link} href={method.dataset.href}>{method.dataset.title}</Link> on the difficulty history page. It is a live figure from the Doefin data service, not part of the open datasets. The service&apos;s code is not public, so this page sets out the whole calculation.</p>
+      : <p className="text-[15px] leading-[1.8] text-subtle">The method behind <Link className={link} href={method.dataset.href}>{method.dataset.title}</Link>. The code that runs it is public, in <a className={link} href={DATA_REPO.url}>github.com/{DATA_REPO.slug}</a>.</p>}
     {method.sections.map(section => <section key={section.id} id={section.id} className="mt-10 scroll-mt-28">
       <h2 className="text-2xl font-extrabold tracking-[-0.02em]">{section.heading}</h2>
       {section.paragraphs.map(paragraph => <p key={paragraph} className="mt-4 text-[16px] leading-[1.75] text-subtle">{paragraph}</p>)}
       {section.list && <ul className="mt-4 list-disc space-y-2 pl-5 text-[16px] leading-[1.7] text-subtle">{section.list.map(item => <li key={item}>{item}</li>)}</ul>}
     </section>)}
-    <section id="code" className="mt-10 scroll-mt-28">
+    {method.code.length > 0 && <section id="code" className="mt-10 scroll-mt-28">
       <h2 className="text-2xl font-extrabold tracking-[-0.02em]">The code</h2>
       <ul className="mt-4 space-y-2 text-[16px]">{method.code.map(file => <li key={file}><a className={link} href={blobUrl(file)}><code>{file}</code></a></li>)}</ul>
-    </section>
+    </section>}
     <section id="changes" className="mt-10 scroll-mt-28">
       <h2 className="text-2xl font-extrabold tracking-[-0.02em]">Version and changes</h2>
       <p className="mt-4 text-[16px] leading-[1.75] text-subtle">This is version {method.version} of the method.</p>

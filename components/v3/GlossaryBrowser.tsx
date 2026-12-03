@@ -30,6 +30,8 @@ export function GlossaryBrowser({ entries, academyHref = '/academy' }: { entries
     return [{ ...band, label: first === last ? first : `${first}–${last}`, entries: terms }]
   })
   const counts = useMemo(() => Object.fromEntries(glossaryTopics.map(t => [t.id, t.id === 'all' ? entries.length : entries.filter(entry => entry.topic === t.id).length])), [entries])
+  // A topic with no published terms (forecast uncertainty is switched off for launch) gets no filter.
+  const topics = glossaryTopics.filter(t => t.id === 'all' || counts[t.id] > 0)
   const hasFilter = query !== '' || topic !== 'all'
   const reset = () => { setQuery(''); setTopic('all'); search.current?.focus() }
 
@@ -43,10 +45,10 @@ export function GlossaryBrowser({ entries, academyHref = '/academy' }: { entries
 
     <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
       <aside className="min-w-0 lg:sticky lg:top-[11rem]">
-        <div className="flex items-center gap-3 lg:hidden"><label htmlFor="glossary-topic" className="shrink-0 text-xs font-semibold text-subtle">Topic</label><select id="glossary-topic" value={topic} onChange={e => setTopic(e.target.value as Topic)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/15 bg-surface px-3 py-2 text-sm text-body">{glossaryTopics.map(t => <option key={t.id} value={t.id}>{t.label} ({counts[t.id]})</option>)}</select></div>
+        <div className="flex items-center gap-3 lg:hidden"><label htmlFor="glossary-topic" className="shrink-0 text-xs font-semibold text-subtle">Topic</label><select id="glossary-topic" value={topic} onChange={e => setTopic(e.target.value as Topic)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/15 bg-surface px-3 py-2 text-sm text-body">{topics.map(t => <option key={t.id} value={t.id}>{t.label} ({counts[t.id]})</option>)}</select></div>
         <h2 className="mb-3 hidden text-[11px] font-bold uppercase tracking-[0.12em] text-subtle lg:block">Browse by topic</h2>
         <nav aria-label="Glossary topics" className="hidden flex-col gap-1 lg:flex">
-          {glossaryTopics.map(t => <button key={t.id} type="button" aria-pressed={topic === t.id} onClick={() => setTopic(t.id)} className={'flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors lg:w-full lg:text-[13px] ' + (topic === t.id ? 'border-brand/40 bg-brand/10 text-highlight' : 'border-white/[0.07] text-subtle hover:border-white/20 hover:bg-white/[0.03]')}>
+          {topics.map(t => <button key={t.id} type="button" aria-pressed={topic === t.id} onClick={() => setTopic(t.id)} className={'flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-colors lg:w-full lg:text-[13px] ' + (topic === t.id ? 'border-brand/40 bg-brand/10 text-highlight' : 'border-white/[0.07] text-subtle hover:border-white/20 hover:bg-white/[0.03]')}>
             <span>{t.label}</span><span className="tabular text-[11px] text-subtle">{counts[t.id]}</span>
           </button>)}
         </nav>

@@ -7,6 +7,7 @@
  * Build with NEXT_PUBLIC_SITE_INDEXING=on so the sitemap lists the pages; with indexing off
  * the sitemap is empty and the route list is used instead, without the lastmod comparison.
  */
+import { liveRoutes } from './lib/live-routes.mjs'
 import { readFile } from 'node:fs/promises'
 
 const base = process.argv.find(arg => arg.startsWith('--base='))?.slice(7)
@@ -20,7 +21,7 @@ const lastmod = new Map([...sitemapXml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
   day(entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]),
 ]))
 const fromSitemap = lastmod.size > 0
-const paths = fromSitemap ? [...lastmod.keys()] : JSON.parse(await readFile('scripts/fixtures/v3-routes.json', 'utf8')).filter(path => !path.endsWith('.csv') && path !== '/social-image')
+const paths = fromSitemap ? [...lastmod.keys()] : liveRoutes().filter(path => !path.endsWith('.csv') && path !== '/social-image')
 
 const problems = []
 let dated = 0

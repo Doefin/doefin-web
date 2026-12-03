@@ -4,6 +4,7 @@
  * This checks what a crawler actually receives — the rendered HTML in
  * .next/server/app — rather than what the JSX intends. Run after `next build`.
  */
+import { liveRoutes } from './lib/live-routes.mjs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
@@ -83,7 +84,7 @@ const isPrerendered404 = async file => {
 const files = (await Promise.all((await walk(ROOT)).map(async file => (await isPrerendered404(file)) ? null : file))).filter(Boolean)
 const rendered = new Map(await Promise.all(files.map(async file => [relative(ROOT, file), await readFile(file, 'utf8')])) )
 if (base) {
-  const routes = JSON.parse(await readFile('scripts/fixtures/v3-routes.json', 'utf8'))
+  const routes = liveRoutes()
   for (const path of routes) {
     if (path.endsWith('.csv') || path === '/social-image') continue
     const response = await fetch(base + path)

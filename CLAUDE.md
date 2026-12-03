@@ -173,12 +173,24 @@ Each section has one job. Put content where its job is, and nowhere else.
 | Tools, with guides and examples | Operators running their own numbers | Calculator, guide and worked example, linked both ways | Long help on the tool page |
 | Data (`/data`) | Researchers, analysts, journalists, developers | The open datasets: what each is, its fields, method, citation and current values | Market prices, product calls to action, persona links, teaching essays |
 | Methodology (`/methodology`) | Anyone checking a number | How each published number is computed, versioned | Generic advice |
-| Research | Readers and citers | Doefin's own analysis of real data, naming the dataset release it used | Synthetic data, promotion |
+| Research (switched off for launch) | Readers and citers | Doefin's own analysis of real data, naming the dataset release it used | Synthetic data, promotion |
 | Academy and Learn | Learners | Concept lessons and tool guides; `/learn` indexes them | Product mechanics |
 | Blog | Followers | Dated commentary by a named author | Unsigned pieces |
 | Docs | People using or evaluating the app | Product documentation: mechanics, terms, risks, how-to | Mining concepts |
 | Glossary | Everyone, and assistants | Mining and network terms, short and factual | Product vocabulary (that goes in `/docs/key-terms`) |
 | Topics | Browsers | One hub per subject across all types | Content of its own |
+
+## Launch scope
+
+`lib/launch-scope.ts` lists what is switched off for launch: the research section, the forecast
+pages and a few others. Each returns 404 and drops out of every list (menu, topic hubs, related
+links, indexes, sitemap, feed, `llms.txt`), while its Sanity document and code stay. To bring a
+page back, remove its line. `npm run check:launch-scope` fails when a live page links to one.
+
+**Doefin publishes no forecast of its own.** The only estimate is the next-adjustment formula,
+described on `/methodology/next-adjustment-estimate` exactly as the backend computes it. Never
+write that Doefin publishes forecasts, an index, a scoreboard or a forecast archive; the same
+check fails on that wording.
 
 ## Open datasets
 
@@ -214,8 +226,7 @@ Doefin data API (`lib/bitcoin-analytics.ts`, `lib/server/landing-history.ts`,
 the data pages comes from the open datasets above; the homepage and audience pages still read
 `landing-history.ts` until they move to them. When a source falls behind (`difficultyFreshness`), the page says
 **Data delayed** and shows no substitute values. Never put a made-up number on a page;
-labelled teaching exercises (the forecast-evaluation guide) and calculator presets are
-the only exceptions. Each environment reads only its own API (`lib/environment.ts`).
+labelled worked examples and calculator presets are the only exceptions. Each environment reads only its own API (`lib/environment.ts`).
 
 ## What this project deliberately does not have
 

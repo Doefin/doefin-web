@@ -1,6 +1,7 @@
 /** Exercise real built glossary routes with hostile CMS text in an isolated local
  * fixture process. No external writes or production-source test switches.
  */
+import { outOfScopeEntry } from './lib/live-routes.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -51,6 +52,8 @@ try {
   for (const row of rows) {
     // Fresh render: without the header Next serves the build's copy, dated from the real dataset.
     const response = await fetch(`${base}/glossary/${row.slug}`, { headers: { 'user-agent': 'Googlebot', ...build.fresh } })
+    // A term switched off for launch (lib/launch-scope.ts) is a 404 even while it is published.
+    if (outOfScopeEntry(`/glossary/${row.slug}`)) { assert.equal(response.status, 404, row.slug); continue }
     assert.equal(response.status, 200, row.slug)
     const html = await response.text()
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')

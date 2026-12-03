@@ -39,7 +39,7 @@ export function V3Chrome({ children, labels, language, navigation }: { children:
     { title: 'Product', links: [['How it works', '/product'], ['How settlement works', '/product/settlement'], ['Open markets', '/markets']] },
     { title: 'Who it is for', links: [['Mining companies', '/for/mining-companies'], ['Independent miners', '/for/miners'], ['Pools and hosting', '/for/pools-and-hosting'], ['Funds and desks', '/for/funds'], ['Lenders and banks', '/for/lenders'], ['Media and data', '/for/media'], ['Investors', '/for/investors']] },
     { title: 'Documentation', links: [['Start here', '/docs'], ['Contract mechanics', '/docs/what-doefin-settles-on'], ['Risks & limitations', '/docs/risks-and-limitations'], ['Technical review', '/docs/smart-contracts'], ['Key terms', '/docs/key-terms']] },
-    { title: 'Resources', links: [['Open data', '/data'], ['Calculators', '/tools'], ['Academy & guides', '/academy'], ['Articles', '/blog'], ['Research', '/research'], ['Mining glossary', '/glossary']] },
+    { title: 'Resources', links: [['Open data', '/data'], ['Calculators', '/tools'], ['Academy & guides', '/academy'], ['Articles', '/blog'], ['Mining glossary', '/glossary']] },
     { title: 'Connect', links: [['About Doefin', '/about'], ['Diligence', '/diligence'], ['Contact the team', '/contact'], ['GitHub ↗', site.githubUrl], ['Enter app ↗', site.appUrl]] },
   ]
   return <>

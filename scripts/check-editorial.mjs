@@ -51,7 +51,7 @@ const config = loadTypescript('content/sanity/config.ts')
 let result = fixture, status = 200, options, url
 const realFetch = globalThis.fetch
 globalThis.fetch = async (input, init) => { url = new URL(input); options=init; return new Response(JSON.stringify({result}), {status}) }
-const adapter = loadTypescript('content/sanity/editorial.ts', {'server-only':{}, react:{cache:fn=>fn}, './authors': loadTypescript('content/sanity/authors.ts'), './config':config,'./editorial-parse':parser})
+const adapter = loadTypescript('content/sanity/editorial.ts', {'server-only':{}, react:{cache:fn=>fn}, './authors': loadTypescript('content/sanity/authors.ts'), './config':config,'./editorial-parse':parser,'@/lib/launch-scope':loadTypescript('lib/launch-scope.ts')})
 try {
   assert.equal((await adapter.allV3Editorial('blog')).length,2)
   assert.equal(url.searchParams.get('perspective'),'published'); assert.equal(options.cache,undefined); assert.deepEqual(options.next,{revalidate:300,tags:['sanity']}); assert(!options.headers)

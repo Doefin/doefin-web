@@ -13,7 +13,7 @@ export type NavigationGroup = {
 
 const marketOverview = { label: 'Difficulty markets overview', href: '/product' }
 const difficultyCalculator = { label: 'Difficulty exposure calculator', href: '/tools/difficulty-exposure' }
-const research = { label: 'Research', href: '/research' }
+const openData = { label: 'Open data', href: '/data' }
 const workedExample = { label: 'Worked production example', href: '/learn/difficulty-exposure' }
 const miningCompanies = { label: 'Mining companies', href: '/for/mining-companies' }
 
@@ -76,19 +76,18 @@ export const navigationGroups: readonly NavigationGroup[] = [
   },
   {
     id: 'data',
-    label: 'Data & research',
-    description: 'Open datasets, research and methods',
+    label: 'Data',
+    description: 'Open datasets and methods',
     sections: [
       { label: 'Data and methods', items: [
-        { label: 'Open data', href: '/data' },
+        openData,
         { label: 'Difficulty history', href: '/data/difficulty' },
         { label: 'Hashrate history', href: '/data/hashrate' },
         { label: 'Data API', href: '/data/api' },
         { label: 'Methodology', href: '/methodology' },
       ] },
-      { label: 'Research', items: [research] },
     ],
-    feature: { kicker: 'Explore the evidence', title: 'Bitcoin mining research', description: 'Read the findings and the methods behind them.', item: research },
+    feature: { kicker: 'Start with the data', title: 'Every difficulty adjustment since 2009', description: 'Free to download and cite, with the method behind each figure.', item: openData },
   },
   {
     id: 'learn',
@@ -105,7 +104,6 @@ export const navigationGroups: readonly NavigationGroup[] = [
         { label: 'Articles', href: '/blog' },
         { label: 'Topics', href: '/topics' },
         { label: 'Mining glossary', href: '/glossary' },
-        { label: 'All resources', href: '/resources' },
       ] },
     ],
     feature: { kicker: 'Start with an example', title: 'Expected BTC production', description: 'See what happens to expected production when difficulty changes.', item: workedExample },

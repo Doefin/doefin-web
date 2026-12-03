@@ -38,7 +38,7 @@ export async function V3AcademyIndex() {
     <header className="mb-7 mt-2 sm:mb-9 sm:mt-8">
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-highlight">Doefin / Academy</p>
       <h1 className="mt-3 max-w-3xl text-balance text-3xl font-extrabold tracking-[-0.04em] sm:text-5xl">Make sense of mining.</h1>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-subtle">Understand difficulty, mining revenue and uncertainty. Then put the concepts to work with a calculator guide.</p>
+      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-subtle">Understand difficulty and mining revenue. Then put the concepts to work with a calculator guide.</p>
     </header>
 
     <section id="foundations" aria-labelledby="foundations-title" className="scroll-mt-28 [overflow-wrap:anywhere]">
@@ -88,7 +88,7 @@ export async function V3AcademyIndex() {
 
     <aside aria-label="Learning resources" className="mt-10 grid gap-5 border-t border-white/10 pt-7 sm:mt-12 md:grid-cols-2 md:gap-10">
       <Link href="/glossary" className="group flex items-start justify-between gap-5 py-2"><div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-subtle">Mining terms</p><h2 className="mt-2 text-lg font-bold group-hover:text-highlight">Find a definition.</h2><p className="mt-2 text-sm leading-relaxed text-subtle">Look up difficulty, hashprice and the language of mining.</p><span className="mt-3 inline-flex min-h-8 items-center text-xs font-semibold text-highlight">Browse the glossary</span></div><Arrow className="mt-7 h-5 w-5 text-highlight" /></Link>
-      <Link href="/research" className="group flex items-start justify-between gap-5 border-t border-white/10 py-2 pt-5 md:border-l md:border-t-0 md:pl-10 md:pt-2"><div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-subtle">Research methods</p><h2 className="mt-2 text-lg font-bold group-hover:text-highlight">See the method in practice.</h2><p className="mt-2 text-sm leading-relaxed text-subtle">Read a worked research example, including its method and limitations.</p><span className="mt-3 inline-flex min-h-8 items-center text-xs font-semibold text-highlight">Explore research</span></div><Arrow className="mt-7 h-5 w-5 text-highlight" /></Link>
+      <Link href="/data" className="group flex items-start justify-between gap-5 border-t border-white/10 py-2 pt-5 md:border-l md:border-t-0 md:pl-10 md:pt-2"><div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-subtle">Open data</p><h2 className="mt-2 text-lg font-bold group-hover:text-highlight">Work with the real figures.</h2><p className="mt-2 text-sm leading-relaxed text-subtle">Every difficulty adjustment since 2009, free to download, with the method behind it.</p><span className="mt-3 inline-flex min-h-8 items-center text-xs font-semibold text-highlight">Browse the open data</span></div><Arrow className="mt-7 h-5 w-5 text-highlight" /></Link>
     </aside>
   </Container></GuidesPublicationProvider>
 }

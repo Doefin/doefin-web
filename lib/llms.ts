@@ -58,7 +58,7 @@ ${datasets ? `- Cite as: Doefin Research (${datasets.pkg.created.slice(0, 4)}). 
 
 ## Live estimates
 
-- [The next difficulty adjustment](${u('/data/difficulty#next-adjustment')}): Doefin's live estimate, with its block
+- [The next difficulty adjustment](${u('/data/difficulty#next-adjustment')}): a live projection from the pace of blocks so far, with its block. [Formula and limits](${u('/methodology/next-adjustment-estimate')}): current difficulty × 600 ÷ average block time this period, with no range and no cap
 - [Network hashrate](${u('/data/hashrate#live')}): live estimates over 120, 144 and 2,016 blocks
 
 ## Calculators
@@ -73,7 +73,6 @@ ${datasets ? `- Cite as: Doefin Research (${datasets.pkg.created.slice(0, 4)}). 
 - [Documentation](${u('/docs')}): contract mechanics, funding, trading and risks
 - [Academy](${u('/academy')}): how difficulty adjustment works and what hashprice means
 - [Glossary](${u('/glossary')}): mining difficulty and hashrate terms, defined once
-- [Research](${u('/research')}): reports
 
 ## Languages
 

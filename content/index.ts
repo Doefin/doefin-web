@@ -1,31 +1,14 @@
-import { posts } from './posts'
-import { academy } from './academy'
-import { reports } from './research'
-import type { AcademyPost, GlossaryTerm, Post, Report } from './types'
-
 /**
  * The only module that knows where content comes from. Keep every read behind
  * these functions — that discipline is what makes swapping in a CMS a one-file
  * change rather than a refactor.
+ *
+ * Articles, lessons and research are read from Sanity (below). The first typed seeds
+ * (content/posts.ts, academy.ts, research.ts) were removed in December 2026: nothing
+ * rendered them, and they described forecasts Doefin does not publish.
  */
 
-const live = <T extends { draft?: boolean }>(items: T[]) => items.filter((i) => !i.draft)
-const byDate = <T extends { publishedAt: string }>(a: T, b: T) =>
-  new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-
-export const allPosts = (): Post[] => live(posts).sort(byDate)
-export const getPost = (slug: string) => allPosts().find((p) => p.slug === slug)
-
-export const allAcademy = (): AcademyPost[] => live(academy).sort(byDate)
-export const getAcademy = (slug: string) => allAcademy().find((p) => p.slug === slug)
-
 export { allGlossary, getGlossary } from './sanity/glossary'
-
-export const allReports = (): Report[] => live(reports).sort(byDate)
-export const getReport = (slug: string) => allReports().find((r) => r.slug === slug)
-
-export const allTags = (): string[] =>
-  [...new Set(allPosts().flatMap((p) => p.tags))].sort()
 
 export type { Post, AcademyPost, GlossaryTerm, Report, Source, Confidence } from './types'
 

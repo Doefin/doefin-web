@@ -3,16 +3,18 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 
+const transpile = path => ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
+const dataUrl = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
 async function load(path) {
-  const { outputText } = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext } })
-  return import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'))
+  // lib/indexing.ts reads the launch scope; a data: module cannot resolve a relative import.
+  return import(dataUrl(transpile(path).replace("from './launch-scope'", `from '${dataUrl(transpile('lib/launch-scope.ts'))}'`)))
 }
 const policy = await load('lib/v3-publication.ts')
 const glossary = await load('content/glossary.ts')
 const indexing = await load('lib/indexing.ts')
 assert.equal(indexing.indexingEnabled, process.env.NEXT_PUBLIC_SITE_INDEXING === 'on', 'Indexing follows NEXT_PUBLIC_SITE_INDEXING only')
 assert(indexing.unindexedPaths.includes('/invite'), 'Invite links are never indexed')
-assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 'Who it is for', 'Tools', 'Data & research', 'Learn'])
+assert.deepEqual(policy.navigationGroups.map(group => group.label), ['Product', 'Who it is for', 'Tools', 'Data', 'Learn'])
 // One menu on every page: there is no separate learning-page variant.
 assert.equal(policy.isCommentaryPath, undefined, 'Learning pages use the same header as every other page')
 const destinations = policy.navigationGroups.flatMap(group => group.sections.flatMap(section => section.items.map(item => item.href)))
@@ -22,8 +24,8 @@ assert.deepEqual([...destinations].sort(), [
   '/docs', '/diligence', '/docs/risks-and-limitations', '/about', '/contact',
   '/tools', '/tools/difficulty-exposure', '/tools/hosting-effective-rate', '/tools/fleet-payback', '/tools/hedge-planner',
   '/data', '/data/difficulty', '/data/hashrate', '/data/api',
-  '/methodology', '/research',
-  '/learn', '/learn/difficulty-exposure', '/academy', '/academy#guides', '/blog', '/topics', '/glossary', '/resources',
+  '/methodology',
+  '/learn', '/learn/difficulty-exposure', '/academy', '/academy#guides', '/blog', '/topics', '/glossary',
 ].sort())
 for (const group of policy.navigationGroups) {
   assert(group.sections.some(section => section.items.includes(group.feature.item)), group.label)

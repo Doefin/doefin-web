@@ -21,6 +21,8 @@ export default async function V3DocPage({ params }: { params: Promise<{ slug: st
   const position = ordered.findIndex(item => item.slug === doc.slug)
   const previous = ordered[position - 1]
   const next = ordered[position + 1]
+  // A related doc switched off for launch (lib/launch-scope.ts) is not in the list, so it is not linked.
+  const related = doc.related.filter(slug => ordered.some(item => item.slug === slug))
 
   return <V3DocsLayout activeSlug={doc.slug} title={doc.title} summary={doc.summary} eyebrow={doc.group}>
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: doc.title, description: doc.summary, url: `${site.url}/docs/${doc.slug}`, ...datesJsonLd(doc), publisher: publisherRef, author: doc.author ? authorNode(doc.author) : publisherRef })} />
@@ -39,10 +41,10 @@ export default async function V3DocPage({ params }: { params: Promise<{ slug: st
 
     {doc.optionalLinks?.length ? <aside aria-label="Optional tools" className="mt-9 border-l-2 border-white/20 pl-4"><p className="mb-2 text-xs font-semibold text-subtle">Related tools</p>{doc.optionalLinks.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center text-sm text-highlight underline-offset-4 hover:underline">{link.label} <span aria-hidden="true" className="ml-2">→</span></Link>)}</aside> : null}
 
-    <nav aria-label="Related documentation" className="mt-12 border-t border-white/10 pt-7">
+    {related.length > 0 && <nav aria-label="Related documentation" className="mt-12 border-t border-white/10 pt-7">
       <h2 className="text-lg font-bold">Related documentation</h2>
-      <ul className="mt-3 space-y-2">{doc.related.map(slug => <li key={slug}><Link href={'/docs/' + slug} className="inline-flex min-h-8 items-center text-sm font-semibold text-highlight underline-offset-4 hover:underline">{ordered.find(item => item.slug === slug)!.title}</Link></li>)}</ul>
-    </nav>
+      <ul className="mt-3 space-y-2">{related.map(slug => <li key={slug}><Link href={'/docs/' + slug} className="inline-flex min-h-8 items-center text-sm font-semibold text-highlight underline-offset-4 hover:underline">{ordered.find(item => item.slug === slug)!.title}</Link></li>)}</ul>
+    </nav>}
     <nav aria-label="Documentation reading order" className="mt-8 grid gap-5 border-t border-white/10 pt-6 sm:grid-cols-2">
       {previous ? <Link href={'/docs/' + previous.slug} className="text-sm hover:text-highlight"><span className="mb-1 block text-xs text-subtle">Previous</span>{previous.title}</Link> : <span />}
       {next ? <Link href={'/docs/' + next.slug} className="text-sm hover:text-highlight sm:text-right"><span className="mb-1 block text-xs text-subtle">Next</span>{next.title}</Link> : null}

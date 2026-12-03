@@ -91,15 +91,16 @@ assert.equal(docsLinkState('/docs/%2e/smart-contracts',['smart-contracts']),'pub
 assert.equal(docsLinkState({pathname:'/%2e%2e/docs/smart-contracts'},[]),'missing')
 let response={result:rows},status=200,calls=[]
 const originalFetch=globalThis.fetch
-const reader=loadTypescript('content/sanity/docs.ts',{'server-only':{},react:{cache:fn=>fn},'./authors':loadTypescript('content/sanity/authors.ts'),'./config':loadTypescript('content/sanity/config.ts'),'./docs-parse':{parseDocs,parseDocsManifest}})
+const reader=loadTypescript('content/sanity/docs.ts',{'@/lib/launch-scope':loadTypescript('lib/launch-scope.ts'),'server-only':{},react:{cache:fn=>fn},'./authors':loadTypescript('content/sanity/authors.ts'),'./config':loadTypescript('content/sanity/config.ts'),'./docs-parse':{parseDocs,parseDocsManifest}})
 try{
  globalThis.fetch=async(url,init)=>{calls.push({url:new URL(url),init});return new Response(JSON.stringify(response),{status})}
- assert.equal((await reader.allV3Docs()).length,18);assert.equal((await reader.getV3Doc('overview')).slug,'overview');assert.equal(await reader.getV3Doc('unknown'),undefined)
+ // 18 published; methodology-and-evidence is switched off for launch (lib/launch-scope.ts), so the reader returns 17.
+ assert.equal((await reader.allV3Docs()).length,17);assert.equal((await reader.getV3Doc('overview')).slug,'overview');assert.equal(await reader.getV3Doc('unknown'),undefined);assert.equal(await reader.getV3Doc('methodology-and-evidence'),undefined)
  for(const {url,init}of calls){assert.equal(url.searchParams.get('perspective'),'published');assert.equal(init.cache,undefined);assert.deepEqual(init.next,{revalidate:300,tags:['sanity']});assert(!init.headers?.Authorization)}
  response={result:[]};assert.deepEqual(await reader.allV3Docs(),[])
  response={result:rows};status=503;await assert.rejects(reader.allV3Docs(),/unavailable/);assert.equal(await reader.docsNavigation(),null)
  status=200;response={result:{malformed:true}};await assert.rejects(reader.allV3Docs());assert.equal(await reader.docsNavigation(),null)
- response={result:rows.map(({_id,_type,slug})=>({_id,_type,slug}))};assert.equal((await reader.docsNavigation()).length,18)
+ response={result:rows.map(({_id,_type,slug})=>({_id,_type,slug}))};assert.equal((await reader.docsNavigation()).length,17)
 }finally{globalThis.fetch=originalFetch}
 const {renderLlms}=loadTypescript('lib/llms.ts',{'./site':{site:{name:'Doefin',url:'https://doefin.com',description:'Description'}},'./datasets':loadTypescript('lib/datasets.ts')})
 const hostile='Doc ](javascript:probe) <script>\n# invented section'

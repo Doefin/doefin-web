@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { allAudiences, allGuides, allV3Docs, allV3Editorial, allV3Reports, allV3Topics, dataMethods, EXAMPLES, getV3Methodology, TOOLS } from '.'
 import { termsIn } from '@/lib/terms'
+import { isLive } from '@/lib/launch-scope'
 import { exampleTopics, glossaryTopics, hubCopy, pageTopics, topicHubs } from './topic-hubs'
 import type { GlossaryTerm } from './types'
 
@@ -97,7 +98,10 @@ export const allRefs = cache(async (terms: GlossaryTerm[]): Promise<Ref[]> => {
   const audiences: Ref[] = allAudiences().map(a => ({ kind: 'audience', slug: a.slug, href: `/for/${a.slug}`, title: a.navLabel, summary: a.seo.description, topics: topicsFor(`/for/${a.slug}`), terms: scan(textOf(a.subhead)) }))
   const statics: Ref[] = STATIC_REFS.map(r => ({ ...r, topics: topicsFor(r.href), terms: scan([r.summary]) }))
 
+  // A page switched off for launch (lib/launch-scope.ts) is never a link target, and loses its hubs.
   return [...editorial, ...research, ...method, ...dataMethodRefs, ...docRefs, ...guideRefs, ...tools, ...examples, ...audiences, ...statics]
+    .filter(ref => isLive(ref.href))
+    .map(ref => ({ ...ref, topics: ref.topics.filter(topic => isLive(`/topics/${topic}`)) }))
 })
 
 /** Reading order when several kinds compete for a short list: explanation before reference. */
@@ -160,13 +164,13 @@ export const refFor = async (href: string, terms: GlossaryTerm[]): Promise<Ref |
 /** The hubs: the ones with copy here, then any Sanity topic created since, titled from its label. */
 export async function allHubs(): Promise<{ slug: string; title: string; description: string; intro: string }[]> {
   const topics = await allV3Topics().catch(() => [])
-  const slugs = [...Object.keys(topicHubs), ...topics.map(topic => topic.slug).filter(slug => !(slug in topicHubs))]
+  const slugs = [...Object.keys(topicHubs), ...topics.map(topic => topic.slug).filter(slug => !(slug in topicHubs))].filter(slug => isLive(`/topics/${slug}`))
   return slugs.map(slug => ({ slug, ...hubCopy(slug, topics.find(topic => topic.slug === slug)?.label) }))
 }
 
 /** The page's own hub, for its "Topic:" link. */
 export function hubFor(ref: Pick<Ref, 'topics'>): { href: string; title: string } | undefined {
-  const slug = ref.topics[0]
+  const slug = ref.topics.find(topic => isLive(`/topics/${topic}`))
   return slug ? { href: `/topics/${slug}`, title: hubCopy(slug).title } : undefined
 }
 

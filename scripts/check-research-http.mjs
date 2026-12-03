@@ -1,3 +1,5 @@
+// Not run while research is switched off for launch (lib/launch-scope.ts). Add it back to the
+// site group in scripts/run-checks.mjs when the research section returns.
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { loadTypescript } from './lib/load-typescript.mjs'

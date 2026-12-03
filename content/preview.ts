@@ -24,7 +24,7 @@ const tools: PreviewTool[] = [
     use: 'Compare simple cash-flow scenarios for the same fleet.',
     limit: 'A payback estimate is not a guaranteed return.',
     assumptions: 'This simplified model holds BTC price, efficiency and the 3.125 BTC subsidy constant, including across any future halving. It excludes transaction fees, pool fees, downtime, tax, financing and resale value. Use the comparison to test your assumptions. It is not a complete investment model.',
-    learning: { href: preview.report, title: 'How to evaluate a forecast', text: 'Inspect the evidence behind a difficulty assumption.' } },
+    learning: { href: '/data/difficulty', title: 'Check past difficulty growth', text: 'See every adjustment since 2009 before you choose a growth assumption.' } },
 ]
 
 const tutorialInputs = { ...exposureDefaults, eh: 1, epochs: 1, low: 0, high: 10 }

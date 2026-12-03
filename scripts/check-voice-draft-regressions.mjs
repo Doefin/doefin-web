@@ -150,6 +150,10 @@ try {
   const unscoped = spawnSync(process.execPath, ['studio/scripts/voice-drafts.mjs', '--apply'], { encoding: 'utf8' })
   assert.notEqual(unscoped.status, 0)
   assert.match(unscoped.stderr, /requires an approved --only=/)
+  // No default rewrite file: a stale one must never be planned by accident.
+  const unnamed = spawnSync(process.execPath, ['studio/scripts/voice-drafts.mjs'], { encoding: 'utf8' })
+  assert.notEqual(unnamed.status, 0)
+  assert.match(unnamed.stderr, /Name the rewrite file/)
 } finally {
   await rm(dir, { recursive: true, force: true })
 }
