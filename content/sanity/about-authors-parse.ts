@@ -7,7 +7,8 @@ const text=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0
 export function parseAboutAuthors(value:unknown):AboutContent {
   if(!value||typeof value!=='object') throw new Error('Sanity About response is not an object')
   const data=value as Row
-  if(!Array.isArray(data.sections)||data.sections.length!==3||!data.author||typeof data.author!=='object') throw new Error('Sanity About page is incomplete')
+  // At least one section. The research section was removed for launch (Dec 2026), leaving two.
+  if(!Array.isArray(data.sections)||!data.sections.length||!data.author||typeof data.author!=='object') throw new Error('Sanity About page is incomplete')
   const ids=new Set<string>()
   const sections=data.sections.map((input:unknown)=>{
     if(!input||typeof input!=='object') throw new Error('Invalid Sanity About section')

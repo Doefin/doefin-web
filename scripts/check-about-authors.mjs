@@ -23,6 +23,8 @@ assert.equal(planAboutAuthorsImport(raw).unrelated,0)
 const parsed=parse({sections:docs.about.sections,author:{...docs.authors[0],sameAs:null}})
 assert.equal(parsed.author.slug,'doefin-research');assert.equal(parsed.author.url,'/about#doefin-research')
 assert.throws(()=>parse({sections:[],author:docs.authors[0]}),/incomplete/)
+// The live page has two sections since the research section was removed (Dec 2026).
+assert.equal(parse({sections:docs.about.sections.filter(section=>section.id!=='research-you-can-inspect'),author:docs.authors[0]}).sections.length,2)
 assert.throws(()=>parse({sections:docs.about.sections,author:{...docs.authors[0],_type:'editorialArticle'}}),/profile/)
 assert.throws(()=>parse({sections:docs.about.sections,author:{...docs.authors[0],url:'javascript:alert(1)'}}),/profile/)
 console.log('Passed About source parity, author profile preservation, weak author link, create-only collision plan and published-reader validation.')
