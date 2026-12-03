@@ -8,7 +8,7 @@ export const metadata = seo({ title: 'Doefin documentation', description: 'Under
 const groupDescriptions = {
   'Understand Doefin': 'Read about mining difficulty, market mechanics, settlement and risks.',
   'Use the app': 'Follow a specific task, from signing in and funding to managing orders and withdrawing.',
-  Reference: 'Look up a term, check collateral details or assess contract audits and forecasts.',
+  Reference: 'Look up a term, check collateral details or review the smart contracts.',
 }
 
 export default async function V3DocsIndex() {
@@ -32,10 +32,10 @@ export default async function V3DocsIndex() {
     </section>)}</div>
     <aside className="mt-12 rounded-panel border border-white/10 bg-surface/40 p-6" aria-labelledby="docs-resources">
       <h2 id="docs-resources" className="text-xl font-bold">Explore the mining context</h2>
-      <p className="mt-3 text-sm leading-relaxed text-subtle">The resource library brings together mining guides, calculators and worked examples. Look up an unfamiliar term in the glossary or compare expected BTC production using your own assumptions.</p>
+      <p className="mt-3 text-sm leading-relaxed text-subtle">The learning pages bring together mining guides, calculators and worked examples. Look up an unfamiliar term in the glossary or compare expected BTC production using your own assumptions.</p>
       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
         {[
-          ['Browse resources', '/resources'],
+          ['Lessons and guides', '/learn'],
           ['Mining glossary', '/glossary'],
           ['Compare production scenarios', '/tools/difficulty-exposure'],
         ].map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-highlight hover:underline">{label} <span aria-hidden="true" className="ml-2">→</span></Link>)}

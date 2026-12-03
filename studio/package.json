@@ -27,7 +27,7 @@
     "reconcile:research": "sanity exec ./scripts/research-import.mjs --with-user-token",
     "import:research": "sanity exec ./scripts/research-import.mjs --with-user-token -- --apply",
     "lifecycle:research": "sanity exec ./scripts/research-lifecycle.mjs --with-user-token -- --apply --editors-paused",
-    "plan:voice-drafts": "sanity exec ./scripts/voice-drafts.mjs --with-user-token",
+    "plan:voice-drafts": "sanity exec ./scripts/voice-drafts.mjs --with-user-token --",
     "write:voice-drafts": "sanity exec ./scripts/voice-drafts.mjs --with-user-token -- --apply"
   },
   "dependencies": {

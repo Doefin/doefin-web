@@ -23,7 +23,8 @@ const step = {
   jointNote: { label: 'Plan a joint note', href: '/contact', cta: 'contact' },
   pressContact: { label: 'Ask for the data', href: '/contact', cta: 'contact' },
   calculatorGuides: { label: 'Read the calculator guides', href: '/academy#guides', cta: 'guides' },
-  dataset: { label: 'Download the dataset', href: '/api/v3/research/v1/dataset?format=csv', cta: 'dataset' },
+  // The open datasets' files and their stable URLs. The old research CSV was a fixed sample.
+  dataset: { label: 'Download the open data', href: '/data/api', cta: 'dataset' },
   follow: { label: 'Follow adjustments on X', href: site.xUrl, cta: 'follow', external: true },
 } satisfies Record<string, NextStepLink>
 
@@ -46,7 +47,7 @@ const rules: { match: RegExp; steps: NextSteps }[] = [
   { match: /^\/tools(?:\/|$)/, steps: { primary: step.enterApp, secondary: step.calculatorGuides } },
   { match: /^\/(?:data|methodology)(?:\/|$)/, steps: { primary: step.follow, secondary: step.dataset } },
   { match: /^\/research(?:\/|$)/, steps: { primary: step.dataset, secondary: step.follow } },
-  { match: /^\/(?:academy|blog|glossary|learn|resources|newsletter)(?:\/|$)/, steps: { primary: step.estimate, secondary: step.follow } },
+  { match: /^\/(?:academy|blog|glossary|learn)(?:\/|$)/, steps: { primary: step.estimate, secondary: step.follow } },
   { match: /^\/(?:terms|privacy|rewards-terms)$/, steps: { primary: step.contact } },
 ]
 

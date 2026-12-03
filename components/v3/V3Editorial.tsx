@@ -23,12 +23,12 @@ function ArticleList({ articles }: { articles: V3EditorialArticle[] }) {
 
 function collection(kind: Kind) {
   return {
-    metadata: seo({ title: kind === 'academy' ? 'Bitcoin mining fundamentals' : 'Mining assumptions and interpretation', description: kind === 'academy' ? 'Understand difficulty, hashprice and forecast uncertainty before working through the tools.' : 'Practical explanations of mining assumptions, hashrate estimates and their limits.', path: path(kind) }),
+    metadata: seo({ title: kind === 'academy' ? 'Bitcoin mining fundamentals' : 'Mining assumptions and interpretation', description: kind === 'academy' ? 'Understand mining difficulty and hashprice before working through the tools.' : 'Practical explanations of mining assumptions, hashrate estimates and their limits.', path: path(kind) }),
     default: async function Collection() {
-      return <ContentPage title={kind === 'academy' ? 'Understand Bitcoin mining.' : 'Understand mining data and assumptions.'} summary={kind === 'academy' ? 'Learn how difficulty, hashprice and uncertainty affect mining calculations, then work through a calculator guide.' : 'Read how mining assumptions affect calculations and how to interpret hashrate estimates.'} eyebrow={label(kind)} crumbs={[{ name: label(kind), href: path(kind) }]}>
+      return <ContentPage title={kind === 'academy' ? 'Understand Bitcoin mining.' : 'Understand mining data and assumptions.'} summary={kind === 'academy' ? 'Learn how difficulty and hashprice affect mining calculations, then work through a calculator guide.' : 'Read how mining assumptions affect calculations and how to interpret hashrate estimates.'} eyebrow={label(kind)} crumbs={[{ name: label(kind), href: path(kind) }]}>
         <ArticleList articles={await allV3Editorial(kind)} />
         {kind === 'academy' && <section id="guides" className="mt-10 scroll-mt-28"><h2 className="text-2xl font-bold">Calculator guides</h2><ul className="mt-5 space-y-4">{(await allGuides()).map(({ slug, guide }) => <li key={slug}><Link href={'/academy/guides/' + slug} className="text-sm font-semibold text-highlight hover:underline">{guide.article.title} →</Link></li>)}</ul></section>}
-        <ContentLinks links={[{ href: '/tools', label: 'Compare your mining assumptions' }, { href: '/research', label: 'Read a worked research example' }, { href: '/glossary', label: 'Look up a term' }]} />
+        <ContentLinks links={[{ href: '/tools', label: 'Compare your mining assumptions' }, { href: '/data', label: 'Download the open data' }, { href: '/glossary', label: 'Look up a term' }]} />
       </ContentPage>
     },
   }

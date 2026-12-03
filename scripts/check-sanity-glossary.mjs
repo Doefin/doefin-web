@@ -30,10 +30,13 @@ let reply = rows, status = 200, calls = []
 globalThis.fetch = async (url, options) => { calls.push({ url: new URL(url), options }); return new Response(JSON.stringify({ result: reply }), { status }) }
 const { allGlossary, getGlossary } = loadTypescript('content/sanity/glossary.ts', {
   'server-only': {}, react: { cache: f => f }, 'next/headers': { draftMode: async () => ({ isEnabled: preview }) }, './config': config, './parse': parser,
+  '@/lib/launch-scope': loadTypescript('lib/launch-scope.ts'),
 })
 try {
   process.env.SANITY_API_READ_TOKEN = 'test-only-placeholder'
-  assert.equal((await allGlossary()).length, 19)
+  // 19 published; calibration and confidence-interval are switched off for launch (lib/launch-scope.ts).
+  assert.equal((await allGlossary()).length, 17)
+  assert.equal(await getGlossary('calibration'), undefined)
   assert.equal(calls[0].url.hostname, 'yzvr33lo.api.sanity.io')
   assert.equal(calls[0].url.searchParams.get('perspective'), 'published')
   assert.equal(calls[0].options.cache, undefined, 'Published reads use the tagged cache')

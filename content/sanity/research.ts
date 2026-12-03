@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { sanityApiVersion, sanityDataset, sanityProjectId, sanityFetchCache } from './config'
 import { parseResearch } from './research-parse'
 import { authorProjection } from './authors'
+import { isLive } from '@/lib/launch-scope'
 
 export const researchQuery = `{
   "reports": *[_type == "researchReport"] | order(publishedAt desc){_id,_type,"slug":slug.current,title,summary,seoSummary,publishedAt,updatedAt,"author":author->${authorProjection},"reviewedBy":reviewedBy->${authorProjection},sections[]{id,heading,paragraphs}},
@@ -15,6 +16,7 @@ export const researchSnapshot = cache(async () => {
   if (!response.ok) throw new Error(`Sanity research content unavailable (${response.status})`)
   return parseResearch((await response.json()).result)
 })
-export const allV3Reports = async () => (await researchSnapshot()).reports
+// Research is switched off for launch (lib/launch-scope.ts): the documents stay in Sanity, unread.
+export const allV3Reports = async () => (await researchSnapshot()).reports.filter(report => isLive(`/research/${report.slug}`))
 export const getV3Report = async (slug: string) => (await allV3Reports()).find(report => report.slug === slug)
-export const getV3Methodology = async (slug: string) => slug === 'difficulty-index' ? (await researchSnapshot()).methodology : undefined
+export const getV3Methodology = async (slug: string) => slug === 'difficulty-index' && isLive(`/methodology/${slug}`) ? (await researchSnapshot()).methodology : undefined

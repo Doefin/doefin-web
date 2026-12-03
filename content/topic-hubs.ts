@@ -10,16 +10,16 @@ export type TopicHubCopy = { title: string; description: string; intro: string }
 
 export const topicsIndexCopy: TopicHubCopy = {
   title: "Browse by topic",
-  description: "Pages on doefin.com grouped by subject: mining difficulty, network hashrate, hashprice, forecasting and difficulty markets.",
-  intro: "Each topic page gathers what we publish on one subject: articles, lessons, calculators, data pages, research, docs and glossary terms.",
+  description: "Pages on doefin.com grouped by subject: mining difficulty, network hashrate, hashprice and difficulty markets.",
+  intro: "Each topic page gathers what we publish on one subject: articles, lessons, calculators, data pages, docs and glossary terms.",
 }
 
 /** In reading order. Copy drafted by doefin-voice-writer; the markets hub's settlement and access wording awaits Matteo's review. */
 export const topicHubs: Record<string, TopicHubCopy> = {
   difficulty: {
     title: "Bitcoin mining difficulty and adjustments",
-    description: "Bitcoin mining difficulty adjusts every 2,016 blocks, about two weeks. Every adjustment since 2009 as open data, the next-adjustment estimate and research.",
-    intro: "Bitcoin mining difficulty adjusts every 2,016 blocks; at the same hashrate, a rise means less expected BTC production, all else equal. This page lists a lesson on how it adjusts, every adjustment since 2009 as open data, the next-adjustment estimate, the exposure calculator, research and the terms.",
+    description: "Bitcoin mining difficulty adjusts every 2,016 blocks, about two weeks. Every adjustment since 2009 as open data, the next-adjustment estimate and its method.",
+    intro: "Bitcoin mining difficulty adjusts every 2,016 blocks; at the same hashrate, a rise means less expected BTC production, all else equal. This page lists a lesson on how it adjusts, every adjustment since 2009 as open data, the next-adjustment estimate, the exposure calculator and the terms.",
   },
   hashrate: {
     title: "Bitcoin network hashrate",
@@ -85,9 +85,10 @@ export const pageTopics: Record<string, string[]> = {
   '/data/difficulty': ['difficulty'],
   '/data/hashrate': ['hashrate'],
   '/data/api': ['difficulty', 'hashrate'],
-  '/methodology': ['methodology'],
+  '/methodology': ['difficulty', 'hashrate'],
   '/methodology/difficulty-adjustments': ['difficulty', 'methodology'],
   '/methodology/hashrate-estimates': ['hashrate', 'methodology'],
+  '/methodology/next-adjustment-estimate': ['difficulty'],
   // Product and the people it is for
   '/product': ['difficulty-markets'],
   '/product/settlement': ['difficulty-markets'],

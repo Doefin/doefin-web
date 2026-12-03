@@ -41,11 +41,10 @@ try{
   fixture=structuredClone(original);fixture.guidesManifestStatus=503;await save()
   assert(!dom(await get('/academy')).includes('data-guides-fallback'),'Valid full collection overrides shell manifest failure')
   assert(!dom(await get('/tools')).includes('data-guides-fallback'))
-  assert(!dom(await get('/resources')).includes('data-guides-fallback'))
   assert(!dom(await get('/tools/hosting-effective-rate')).includes('data-guides-fallback'))
   fixture=structuredClone(original);fixture.guides=fixture.guides.filter(row=>row.slug!=='hosting-effective-rate');await save()
   await get('/academy/guides/hosting-effective-rate',404);assert(!dom(await get('/academy')).includes('What your hosting contract really costs'));assert(!(await get('/llms.txt')).includes('/academy/guides/hosting-effective-rate'))
-  for(const path of ['/tools','/resources']){const body=dom(await get(path));assert(body.includes('data-guides-fallback="missing"'));assert(body.includes('Browse calculator guides'));assert(!body.includes('href="/academy/guides/hosting-effective-rate"'))}
+  for(const path of ['/tools']){const body=dom(await get(path));assert(body.includes('data-guides-fallback="missing"'));assert(body.includes('Browse calculator guides'));assert(!body.includes('href="/academy/guides/hosting-effective-rate"'))}
   fixture=structuredClone(original);fixture.guides=[];await save();assert(dom(await get('/academy')).includes('No calculator guides are currently published'));await get('/academy/guides/difficulty-exposure',404)
   fixture=structuredClone(original);fixture.guidesStatus=503;await save();await get('/academy/guides/hosting-effective-rate',500)
   assert(dom(await get('/tools/hosting-effective-rate')).includes('Calculator guides are temporarily unavailable'))

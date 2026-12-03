@@ -21,8 +21,9 @@ const groups = {
     'check-v3-publication', 'check-voice-draft-regressions',
   ],
   site: [
-    'check-crawlable', 'check-seo', 'check-dates', 'check-graph', 'check-datasets', 'check-settlement-wording',
-    ['check-v3-routes', '--built'], ['check-v3-metadata', '--built'], 'check-p1-journey', 'check-research-http',
+    'check-crawlable', 'check-seo', 'check-dates', 'check-graph', 'check-datasets', 'check-launch-scope', 'check-settlement-wording',
+    // check-research-http is out while research is switched off for launch (lib/launch-scope.ts); add it back with research.
+    ['check-v3-routes', '--built'], ['check-v3-metadata', '--built'], 'check-p1-journey',
   ],
   runtime: ['check-docs-runtime', 'check-editorial-runtime', 'check-glossary-runtime', 'check-tool-guides-runtime'],
 }

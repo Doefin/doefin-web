@@ -10,6 +10,8 @@ import ts from 'typescript'
 const source = readFileSync('lib/versioning.ts', 'utf8')
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
 const { versionedPath } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'))
+const scope = ts.transpileModule(readFileSync('lib/launch-scope.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
+const { outOfScopeEntry } = await import('data:text/javascript;base64,' + Buffer.from(scope).toString('base64'))
 
 const cases = [
   ['/', undefined, '/'], ['/docs', undefined, '/docs'], ['/?ref=guide#start', undefined, '/?ref=guide#start'],
@@ -39,8 +41,15 @@ if (process.argv.includes('--built')) {
   const routeSet = new Set(routes)
   const base = process.argv.find(a => a.startsWith('--base='))?.slice(7)
   const htmlByPath = new Map()
-  const expected = JSON.parse(readFileSync('scripts/fixtures/v3-routes.json', 'utf8'))
+  // Pages switched off for launch (lib/launch-scope.ts) are left out here; check-launch-scope holds them to 404.
+  const expected = JSON.parse(readFileSync('scripts/fixtures/v3-routes.json', 'utf8')).filter(path => !outOfScopeEntry(path))
   assert(expected.length > 80, 'Expected the complete original V3 route inventory')
+  // A switched-off route may be built, but only as a 404 (check-launch-scope fetches each one).
+  const builtStatus = path => {
+    if (manifest.routes[path]?.initialStatus) return manifest.routes[path].initialStatus
+    try { return JSON.parse(readFileSync(`.next/server/app${path}.meta`, 'utf8')).status ?? 200 } catch { return 200 }
+  }
+  for (const path of routes) assert(!outOfScopeEntry(path) || builtStatus(path) === 404, `${path} is switched off for launch but was built as a page`)
   for (const path of expected) {
     if (base) {
       const response = await fetch(base + path)
@@ -56,10 +65,12 @@ if (process.argv.includes('--built')) {
   assert.equal(redirects.find(route => route.source === '/v3')?.destination, '/', 'Legacy V3 root redirects home')
   assert.equal(redirects.find(route => route.source === '/v3/:path*')?.destination, '/:path*', 'Legacy V3 pages redirect to root paths')
   assert(!redirects.some(route => /^\/v[124](?:\/|$)/.test(route.destination)), 'Redirects must not target removed versions')
-  // The newsletter demo was removed in 8de490e; its address sends readers to research until a real newsletter exists.
+  // The newsletter demo was removed in 8de490e; its address sends readers to the articles until a real newsletter exists.
   assert(!routeSet.has('/newsletter'), 'The removed newsletter demo must not be built as a page')
-  assert.equal(redirects.find(route => route.source === '/newsletter')?.destination, '/research', '/newsletter redirects to research')
-  assert(routeSet.has('/prototype-review'), 'V3 must expose the internal journey review')
+  assert.equal(redirects.find(route => route.source === '/newsletter')?.destination, '/blog', '/newsletter redirects to the articles')
+  // The resource library duplicated the learning overview; its address goes there.
+  assert(!routeSet.has('/resources'), 'The resource library must not be built as a page')
+  assert.equal(redirects.find(route => route.source === '/resources')?.destination, '/learn', '/resources redirects to /learn')
   if (base) {
     const legacy = await fetch(base + '/v3/tools?ref=legacy', { redirect: 'manual' })
     assert.equal(legacy.status, 308, 'Legacy pages use permanent redirects')
@@ -91,7 +102,7 @@ if (process.argv.includes('--built')) {
   const builtHtmlPath = path => {
     return builtFiles.find(file => artifactRoute(file) === path) ?? `${appRoot}${path === '/' ? '/index' : path}.html`
   }
-  assert(routeSet.has('/') && routeSet.has('/resources'), 'Build must include homepage and resources')
+  assert(routeSet.has('/') && routeSet.has('/learn'), 'Build must include the homepage and the learning overview')
   for (const path of pages) {
     const html = htmlByPath.get(path) ?? readFileSync(builtHtmlPath(path), 'utf8')
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]

@@ -35,9 +35,9 @@ export const authors: Author[] = [
     name: 'Doefin Research',
     url: '/about#doefin-research',
     description:
-      'The research desk at Doefin. Publishes difficulty forecasts as reproducible arithmetic over public chain data, with the method versioned and every restatement logged.',
+      'The data desk at Doefin. Publishes open datasets on Bitcoin mining difficulty and hashrate, built from public chain data, with each method versioned and documented.',
     metadataDescription:
-      'Doefin educational content and illustrative research examples on Bitcoin mining difficulty. Examples are not measured forecasting performance.',
+      'Open datasets, methods and educational content on Bitcoin mining difficulty and hashrate, published by Doefin.',
   },
 ]
 

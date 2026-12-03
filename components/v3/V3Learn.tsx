@@ -17,11 +17,11 @@ export default function V3Learn() {
     </section>
     <section className="mt-10 grid gap-5 md:grid-cols-3" aria-label="Continue learning">
       {[
-        { title: 'Learn the fundamentals', description: 'Read about mining difficulty, hashprice and uncertainty.', href: '/academy' },
+        { title: 'Learn the fundamentals', description: 'Read how mining difficulty adjusts and what hashprice measures.', href: '/academy' },
         { title: 'Look up a term', description: 'Use short definitions and follow links to related methods.', href: '/glossary' },
-        { title: 'Check a forecast’s evidence', description: 'Inspect a worked evaluation and reproduce its error calculation.', href: '/research/evaluating-a-forecast' },
+        { title: 'Work with the open data', description: 'Download every difficulty adjustment since 2009 and a daily hashrate estimate.', href: '/data' },
       ].map(item => <Link key={item.href} href={item.href} className="rounded-panel border border-white/10 p-6 hover:border-brand/40"><h2 className="text-lg font-semibold">{item.title} →</h2><p className="mt-3 text-sm leading-relaxed text-subtle">{item.description}</p></Link>)}
     </section>
-    <div className="mt-8 flex flex-wrap gap-x-7 text-sm font-semibold text-highlight"><Link href="/tools" className="inline-flex min-h-11 items-center gap-2">Use your own inputs <Arrow /></Link><Link href="/resources" className="inline-flex min-h-11 items-center gap-2">Browse the reference library <Arrow /></Link></div>
+    <div className="mt-8 flex flex-wrap gap-x-7 text-sm font-semibold text-highlight"><Link href="/tools" className="inline-flex min-h-11 items-center gap-2">Use your own inputs <Arrow /></Link><Link href="/academy#guides" className="inline-flex min-h-11 items-center gap-2">Read the calculator guides <Arrow /></Link></div>
   </Container>
 }

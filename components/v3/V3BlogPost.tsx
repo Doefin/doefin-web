@@ -21,7 +21,7 @@ export async function V3BlogPost({ article }: { article: V3EditorialArticle }) {
   const nextStep = article.slug === 'what-a-static-growth-assumption-costs-you'
     ? { href: '/tools/fleet-payback', label: 'Apply the idea', title: 'Test your payback assumptions', description: 'Change the growth assumptions and read the resulting cash balances.' }
     : article.slug === 'reading-a-hashrate-chart-honestly'
-      ? { href: '/methodology/difficulty-index', label: 'Check the method', title: 'Read the forecast methodology', description: 'Check the inputs, assumptions and limits behind the sample difficulty forecast.' }
+      ? { href: '/methodology/hashrate-estimates', label: 'Check the method', title: 'How the hashrate dataset is built', description: 'Read how the daily estimate is computed from difficulty and block times, and where it is noisy.' }
       : { href: '/tools', label: 'Apply the idea', title: 'Explore the mining tools', description: 'Work through a production, hosting or payback scenario.' }
   const contents = <nav aria-label="In this article"><ol className="space-y-1">{article.sections.map((section, index) => <li key={section.id}><a href={'#' + blockId({ heading: section.heading, id: section.id })} className="flex min-h-11 items-start gap-3 rounded py-2.5 text-xs leading-relaxed text-subtle hover:text-highlight"><span className="tabular text-[10px] text-highlight">{String(index + 1).padStart(2, '0')}</span>{section.heading}</a></li>)}</ol></nav>
   return <Container className="pb-14 pt-6 sm:pt-9 [overflow-wrap:anywhere]">

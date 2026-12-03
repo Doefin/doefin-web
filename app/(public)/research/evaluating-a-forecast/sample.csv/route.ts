@@ -1,8 +1,11 @@
+import { isLive, outOfScopeResponse } from '@/lib/launch-scope'
 import { getForecastReport } from '@/content'
 
 export const dynamic = 'force-static'
 
 export function GET() {
+  // Switched off for launch (lib/launch-scope.ts).
+  if (!isLive('/research/evaluating-a-forecast/sample.csv')) return outOfScopeResponse()
   const report = getForecastReport()
   const csv = [
     'classification,prepared_at,sample,forecast_change_pct,example_outcome_pct,absolute_error_pp',

@@ -1,9 +1,12 @@
 /**
- * Methodology for the open datasets: how each published number is computed.
+ * Methodology: how each published number is computed.
  *
- * One page per dataset at /methodology/<slug>. The code that runs each method is in the
+ * One page per dataset at /methodology/<slug>. The code that runs each dataset method is in the
  * public repository github.com/Doefin/bitcoin-mining-data; each page links to it and carries
  * the method's version and change log. Change a method there first, then here.
+ * The next-adjustment estimate is the exception: a live figure from the Doefin data API, whose
+ * code is not public, so its page states the calculation in full. It must match
+ * doefin-backend api-service/app/services/difficulty_analytic.py.
  * Dates follow lib/content-dates.ts: publishedAt is set on cutover day, by hand, as for
  * the worked examples.
  */
@@ -12,12 +15,14 @@ import type { ContentDates } from '@/lib/content-dates'
 export type DataMethodSection = { id: string; heading: string; paragraphs: string[]; list?: string[] }
 
 export type DataMethod = ContentDates & {
-  slug: 'difficulty-adjustments' | 'hashrate-estimates'
+  slug: 'difficulty-adjustments' | 'hashrate-estimates' | 'next-adjustment-estimate'
   title: string
   summary: string
-  /** The dataset page this method produces. */
+  /** The dataset page this method produces, or for a live figure the page that shows it. */
   dataset: { href: string; title: string }
-  /** Scripts in the data repository, relative to its root. */
+  /** A live figure from the Doefin data API rather than a dataset. */
+  live?: true
+  /** Scripts in the data repository, relative to its root. None for a live figure. */
   code: string[]
   version: string
   changes: { date: string; note: string }[]
@@ -149,6 +154,70 @@ export const dataMethods: DataMethod[] = [
           'The estimates are empty before block 144 and block 2,016, when the windows are not yet full. They are rounded to 7 significant figures.',
           'Miners set block timestamps, which can be out of order by an hour or more. This moves short-window estimates more than long ones.',
           'An estimate says nothing about who is mining, where or with which machines.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'next-adjustment-estimate',
+    title: 'How the next-adjustment estimate is computed',
+    summary: 'The next Bitcoin difficulty adjustment, projected from the average time between blocks so far in the period: the formula, a worked example and its limits.',
+    dataset: { href: '/data/difficulty#next-adjustment', title: 'the next-adjustment estimate' },
+    live: true,
+    code: [],
+    version: '1.0.0',
+    changes: [{ date: '2026-12-04', note: 'First published description of the calculation.' }],
+    sections: [
+      {
+        id: 'what',
+        heading: 'What it is',
+        paragraphs: [
+          'Bitcoin adjusts mining difficulty every 2,016 blocks, so that blocks arrive about every 10 minutes on average. The estimate projects the next adjustment from how fast blocks have arrived so far in the current period.',
+          'It is arithmetic on the blocks already mined, not a model. It assumes the pace so far holds until the end of the period.',
+        ],
+      },
+      {
+        id: 'calculation',
+        heading: 'The calculation',
+        paragraphs: ['Each figure is read at the latest block the data service has recorded:'],
+        list: [
+          'The period starts at the last block height divisible by 2,016. Blocks so far is the latest height minus that first height.',
+          'Average block time is the latest block\'s timestamp minus the first block\'s timestamp, divided by blocks so far. It is cut to whole seconds.',
+          'Estimated next difficulty is current difficulty × 600 ÷ average block time.',
+          'Estimated change is estimated next difficulty ÷ current difficulty − 1, shown as a percentage.',
+          'Blocks left is 2,016 minus blocks so far. The estimated adjustment time is the latest block\'s timestamp plus blocks left × average block time.',
+          'At the first block of a period there is no pace yet. The average is taken as 600 seconds, so the estimated change is 0%.',
+        ],
+      },
+      {
+        id: 'example',
+        heading: 'A worked example',
+        paragraphs: [
+          'Suppose 1,000 blocks of the period have been mined, the latest 590,000 seconds after the first, and current difficulty is 150.00T. These figures are illustrative.',
+        ],
+        list: [
+          'Average block time is 590,000 ÷ 1,000 = 590 seconds.',
+          'Estimated next difficulty is 150.00T × 600 ÷ 590 = 152.54T, a change of +1.69%.',
+          'Blocks left is 2,016 − 1,000 = 1,016. The adjustment is estimated 1,016 × 590 = 599,440 seconds after the latest block, about 6.9 days.',
+        ],
+      },
+      {
+        id: 'limits',
+        heading: 'Limits',
+        paragraphs: [
+          'There is no range. The estimate is one number, with no lower or upper limit.',
+          'It uses two timestamps: the first block of the period and the latest block. Miners set timestamps, which can be out of order by an hour or more, so early in a period the estimate moves a lot.',
+          'It does not apply the protocol\'s limit. One adjustment can change difficulty by at most a factor of 4 either way; the estimate is not capped.',
+          'Cutting the average to whole seconds raises the estimate slightly, by up to about 0.17 percentage points when blocks take about 600 seconds.',
+          'The protocol compares the time across 2,015 block intervals with two weeks. At the end of a period, this makes the actual change about 0.05 percentage points higher than the formula gives.',
+          'It does not model hashrate. If machines join or leave the network during the rest of the period, the actual adjustment will differ.',
+        ],
+      },
+      {
+        id: 'where',
+        heading: 'Where it is shown',
+        paragraphs: [
+          'The difficulty history page shows the estimate with the block it was read at and the exact values from the data service. When the service falls behind, the page says Data delayed and shows no estimate.',
         ],
       },
     ],

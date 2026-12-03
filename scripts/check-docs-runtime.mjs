@@ -1,5 +1,6 @@
 /** Real built-route regressions against isolated query-shaped CMS fixtures.
  * No network writes, website-source overrides or production credentials. */
+import { outOfScopeEntry } from './lib/live-routes.mjs'
 import assert from 'node:assert/strict'
 import { mkdir,writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -10,6 +11,8 @@ const port=Number(process.argv.find(a=>a.startsWith('--port='))?.slice(7)??3061)
 assert(Number.isInteger(port)&&port>1024&&port<65536)
 await mkdir('work',{recursive:true})
 const file=resolve(`work/docs-runtime-${port}.json`),base=`http://127.0.0.1:${port}`,original=editorialFixture()
+// Docs switched off for launch (lib/launch-scope.ts) are 404s and listed nowhere, even while published.
+const liveDocs=original.docs.filter(doc=>!outOfScopeEntry(`/docs/${doc.slug}`)),offDocs=original.docs.filter(doc=>outOfScopeEntry(`/docs/${doc.slug}`))
 let fixture=structuredClone(original),output=''
 const save=()=>writeFile(file,JSON.stringify(fixture));await save()
 const build = await fixtureBuild(port)
@@ -21,7 +24,8 @@ const schemas=html=>[...html.matchAll(/<script[^>]*type="application\/ld\+json"[
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;')
 try{
  for(let attempt=0;;attempt++){try{await fetch(base+'/robots.txt');break}catch{if(attempt>40||server.exitCode!==null)throw new Error(output);await new Promise(r=>setTimeout(r,250))}}
- for(const doc of original.docs){
+ for(const doc of offDocs)await get(`/docs/${doc.slug}`,404)
+ for(const doc of liveDocs){
   const path='/docs/'+doc.slug,html=await get(path),body=dom(html)
   const prose=body.replace(/<\/?a\b[^>]*>/g,'') // Glossary terms are linked at their first mention.
   assert(html.includes(`<link rel="canonical" href="https://doefin.com${path}"`));assert(html.includes('<meta name="robots" content="noindex, nofollow"'))
@@ -36,8 +40,8 @@ try{
   assert(!/article:(?:published|modified)_time/.test(html));assert(!schemas(html).some(s=>s.datePublished||s.dateModified),'Do not infer publication metadata from review')
  }
  await get('/docs/no-published-doc',404)
- const index=dom(await get('/docs'));for(const doc of original.docs)assert(index.includes(`href="/docs/${doc.slug}"`))
- const discovery=await get('/llms.txt');for(const doc of original.docs)assert(discovery.includes(`https://doefin.com/docs/${doc.slug}`))
+ const index=dom(await get('/docs'));for(const doc of liveDocs)assert(index.includes(`href="/docs/${doc.slug}"`));for(const doc of offDocs)assert(!index.includes(`href="/docs/${doc.slug}"`))
+ const discovery=await get('/llms.txt');for(const doc of liveDocs)assert(discovery.includes(`https://doefin.com/docs/${doc.slug}`));for(const doc of offDocs)assert(!discovery.includes(`https://doefin.com/docs/${doc.slug}`))
  const future={...structuredClone(original.docs[0]),_id:'docs-future-guide',slug:'future-guide',title:'Future guide',summary:'A guide published after the build.',group:'Reference',sortOrder:1000,sections:[{id:'original-deep-link',title:'Original heading',paragraphs:['Future paragraph.']}],related:[]}
  delete future.reviewedAt;delete future.reviewDateSource;delete future.related
  fixture.docs.push(future);await save()
@@ -56,7 +60,7 @@ try{
  fixture.docs=fixture.docs.filter(doc=>doc.slug!=='smart-contracts').map(doc=>({...doc,related:doc.related.map(ref=>ref._ref==='docs-smart-contracts'?{...ref,target:null}:ref)}));await save()
  await get('/docs/smart-contracts',404)
  assert(!(await get('/llms.txt')).includes('/docs/smart-contracts'))
- for(const path of ['/','/product','/for/funds','/resources','/about','/docs/overview']){
+ for(const path of ['/','/product','/for/funds','/about','/docs/overview']){
   const body=dom(await get(path));assert(!body.includes('href="/docs/smart-contracts"'),path+' absent target');assert(body.includes('data-docs-fallback="missing"'),path+' labeled fallback')
  }
  // Canonical absolute CMS links share relative availability; external origins
@@ -82,7 +86,7 @@ try{
  for(const manifestState of [{docsManifestStatus:503},{docsManifest:{malformed:true}}]){
   fixture={...structuredClone(original),...manifestState};await save()
   const index=dom(await get('/docs')),overview=dom(await get('/docs/overview'))
-  for(const doc of original.docs)assert(index.includes(`href="/docs/${doc.slug}"`),'Healthy body keeps real card/sidebar targets')
+  for(const doc of liveDocs)assert(index.includes(`href="/docs/${doc.slug}"`),'Healthy body keeps real card/sidebar targets')
   assert(index.includes('<h3'),'Actual card children/labels remain present')
   const article=overview.match(/<article id="docs-content"[^>]*>([\s\S]*?)<\/article>/)[1]
   assert(!article.includes('data-docs-fallback="unavailable"'))

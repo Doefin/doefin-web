@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { isLive } from './launch-scope'
 
 /**
  * One switch for search indexing, read at build time.
@@ -16,12 +17,10 @@ export const unindexedPaths = [
   '/invite',           // personal invite links
   '/newsletter',       // until a real newsletter exists
   '/prototype-review', // internal QA page, 404 in production
-  '/resources',        // noindex before this switch existed; kept as it was
-  '/data/scoreboard',  // until it scores real estimator records
 ] as const
 
 export const isIndexablePath = (path: string) =>
-  indexingEnabled && !unindexedPaths.some(page => path === page || path.startsWith(page + '/'))
+  indexingEnabled && isLive(path) && !unindexedPaths.some(page => path === page || path.startsWith(page + '/'))
 
 /** The robots meta for a page. seo() applies it, so pages rarely call this directly. */
 export function robotsFor(path: string): Metadata['robots'] {

@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { pageTitle, seo } from '@/lib/seo'
+import { isLive } from '@/lib/launch-scope'
 
 // Explicit imports make the complete preview graph visible to the Next.js build.
 // Shared pages live under V3 and remain Server Components.
@@ -98,7 +99,8 @@ export const v3Routes: readonly V3Route[] = [
   staticRoute('diligence', Diligence),
   staticRoute('privacy', Privacy),
   staticRoute('terms', Terms),
-]
+// Pages switched off for launch (lib/launch-scope.ts) are not built and return 404.
+].filter(route => isLive(`/${route.path}`))
 
 const routesByPath = new Map(v3Routes.map(route => [route.path, route]))
 if (routesByPath.size !== v3Routes.length) throw new Error('Duplicate V3 supporting route')

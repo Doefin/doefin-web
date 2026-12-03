@@ -419,7 +419,7 @@ const audiences: readonly AudiencePage[] = [
       },
       {
         "title": "Data with its block and date",
-        "body": "Difficulty and hashrate data carry the block and date they were read at. Research comes with datasets you can download."
+        "body": "Difficulty and hashrate data carry the block and date they were read at. Every adjustment since 2009 is an open dataset you can download."
       }
     ],
     "trust": "Doefin is for professional investors only. Markets settle on difficulty at a specified block, not on hashrate estimates or Bitcoin's price. You can lose the full amount paid for a position.",
@@ -558,8 +558,8 @@ const audiences: readonly AudiencePage[] = [
     ],
     "goDeeper": [
       {
-        "label": "Observed difficulty adjustments, with the data",
-        "href": "/research/observed-difficulty-adjustments"
+        "label": "How difficulty adjustment works",
+        "href": "/academy/how-difficulty-adjustment-works"
       },
       {
         "label": "Difficulty data, with block and date",
@@ -586,7 +586,7 @@ const audiences: readonly AudiencePage[] = [
     },
     "eyebrow": "For press and podcasts",
     "h1": "Put a number on the next difficulty adjustment.",
-    "subhead": "Your audience asks where difficulty goes next. Answer with a figure you can source: our current estimate, or what open markets price in.",
+    "subhead": "Your audience asks where difficulty goes next. Answer with a figure you can source: a projection from the pace of blocks so far, or what open markets price in.",
     "primaryCta": {
       "label": "Request an interview",
       "href": "/contact",
@@ -613,7 +613,7 @@ const audiences: readonly AudiencePage[] = [
     "widget": {
       "kind": "media-figure",
       "title": "The latest figures, ready to cite",
-      "intro": "The latest difficulty adjustment and our current estimate for the next, each with the block and date it was read at, and a citation line to copy.",
+      "intro": "The latest difficulty adjustment and the current estimate for the next, each with the block and date it was read at, and a citation line to copy.",
       "tool": {
         "label": "Open the difficulty data",
         "href": "/data/difficulty"
@@ -672,16 +672,12 @@ const audiences: readonly AudiencePage[] = [
         "href": "/data/hashrate"
       },
       {
-        "label": "Observed difficulty adjustments, with the data",
-        "href": "/research/observed-difficulty-adjustments"
+        "label": "How the next-adjustment estimate is computed",
+        "href": "/methodology/next-adjustment-estimate"
       },
       {
-        "label": "How to compare difficulty forecasts",
-        "href": "/research/difficulty-forecast-accuracy-2026"
-      },
-      {
-        "label": "Difficulty index methodology",
-        "href": "/methodology/difficulty-index"
+        "label": "How the difficulty dataset is built",
+        "href": "/methodology/difficulty-adjustments"
       }
     ],
     "audienceType": "Journalists, podcasters and data publishers covering Bitcoin mining"
@@ -717,7 +713,7 @@ const audiences: readonly AudiencePage[] = [
       },
       {
         "title": "Distribution through published data",
-        "body": "We publish difficulty and hashrate data, each figure with its block and date, and research with datasets you can download."
+        "body": "We publish difficulty and hashrate data, each figure with its block and date, as open datasets anyone can download and cite."
       }
     ],
     "steps": [

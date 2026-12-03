@@ -22,7 +22,7 @@ Run these from the repository root. The scripts use the normal Studio login (`--
 
 ```
 npm run check:voice-drafts                 # changed/cut rows match published text; limits and brand rules on proposed text
-npm --prefix studio run plan:voice-drafts  # shows the drafts it would create; writes nothing
+npm --prefix studio run plan:voice-drafts -- studio/rewrites/2026-10-29-v3-voice.json  # shows the drafts it would create; writes nothing
 ```
 
 Read the [current integration report](brand-copy-integration-2026-11-04.md#sanity-status) before any write. The 47 saved drafts must not be overwritten or recreated after an editor discards them. About and the existing block-subsidy draft remain reserved for Matteo. Only run `npm --prefix studio run write:voice-drafts -- --only=<approved-id>,<approved-id>` for a separately approved list of documents; replace the placeholders with those exact IDs. The writer rejects unscoped writes.

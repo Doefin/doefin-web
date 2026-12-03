@@ -35,7 +35,7 @@ export function DifficultyReadingPanel({ result, detail = false }: { result: Bac
         { label: 'Blocks until adjustment', value: data.blocks_till_next_adjustment.toLocaleString('en-US') },
         { label: 'Average block time this epoch', value: `${data.current_epoch_average_block_time.toLocaleString('en-US')} seconds` },
         { label: 'Estimated adjustment time', value: <time dateTime={new Date(data.next_adjustment_timestamp * 1000).toISOString()}>{receivedAt(new Date(data.next_adjustment_timestamp * 1000).toISOString())}</time> },
-        { label: 'Forecast range', value: 'Unavailable', note: 'The API supplies a single estimate, with no lower or upper forecast limit.' },
+        { label: 'How it is computed', value: <Link href="/methodology/next-adjustment-estimate" className="text-highlight underline underline-offset-4">Current difficulty × 600 ÷ average block time</Link>, note: 'A simple projection from the pace of blocks so far this period. It has no range and no cap.' },
       ]} /></div>
       <details className="mt-5 border-t border-white/10 pt-4"><summary className="min-h-10 cursor-pointer text-xs font-semibold text-highlight">Show exact source values</summary><div className="mt-3 text-xs text-subtle"><p>Analytics API, source block {data.current_block_height.toLocaleString('en-US')}. Response received {receivedAt(result.receivedAt)}.</p><div className="mt-4 break-all"><DataFields rows={[
         { label: 'Current difficulty (no unit)', value: String(data.current_difficulty) },

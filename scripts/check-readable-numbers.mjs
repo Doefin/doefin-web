@@ -66,8 +66,10 @@ const dataDetail = loadTsx('components/v3/DataDetail.tsx', {
   '@/components/routing/SiteLink': {}, '@/components/content/Breadcrumbs': {}, '@/components/layout/Container': {},
   '@/lib/format': {}, '@/lib/seo': {}, '@/lib/site': {}, './Arrow': {}, './data-detail.module.css': {},
 })
+// The panel links its method page; a plain anchor stands in for the site's Link.
+const siteLink = { __esModule: true, default: ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children) }
 const server = loadTsx('components/v3/data-reading.tsx', {
-  '@/components/routing/SiteLink': {}, '@/lib/bitcoin-analytics-contract': contract, '@/lib/readable-numbers': format,
+  '@/components/routing/SiteLink': siteLink, '@/lib/bitcoin-analytics-contract': contract, '@/lib/readable-numbers': format,
   './DataDetail': dataDetail, './Arrow': {}, './BrowserAnalyticsFallback': { BrowserAnalyticsFallback: () => null },
   '@/lib/environment': { apiBaseUrl: () => 'https://api.example.test' },
 })

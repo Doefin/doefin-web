@@ -4,6 +4,7 @@ import { sanityApiVersion, sanityDataset, sanityProjectId, sanityFetchCache } fr
 import { parseEditorial } from './editorial-parse'
 import type { V3EditorialArticle } from '../editorial-types'
 import { authorProjection } from './authors'
+import { isLive } from '@/lib/launch-scope'
 
 export const editorialQuery = `{
   "topics": *[_type == "topic"]{_id,_type,"slug":slug.current,label},
@@ -19,9 +20,12 @@ export const editorialSnapshot = cache(async () => {
   if (!response.ok) throw new Error(`Sanity editorial content unavailable (${response.status})`)
   return parseEditorial((await response.json()).result)
 })
-export const allV3Editorial = async (kind: V3EditorialArticle['kind']) => (await editorialSnapshot()).articles.filter(article => article.kind === kind)
+// Pages switched off for launch (lib/launch-scope.ts) leave every list at the source.
+export const allV3Editorial = async (kind: V3EditorialArticle['kind']) => (await editorialSnapshot()).articles
+  .filter(article => article.kind === kind && isLive(`/${kind}/${article.slug}`))
+  .map(article => ({ ...article, topics: article.topics.filter(topic => isLive(`/topics/${topic.slug}`)) }))
 export const getV3Editorial = async (kind: V3EditorialArticle['kind'], slug: string) => (await allV3Editorial(kind)).find(article => article.slug === slug)
-export const allV3Topics = async () => (await editorialSnapshot()).topics
+export const allV3Topics = async () => (await editorialSnapshot()).topics.filter(topic => isLive(`/topics/${topic.slug}`))
 export const getV3Topic = async (slug: string) => (await allV3Topics()).find(topic => topic.slug === slug)
 export const allV3EditorialTopics = async () => {
   const articles = await allV3Editorial('blog')

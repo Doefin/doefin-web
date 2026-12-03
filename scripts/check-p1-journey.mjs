@@ -6,17 +6,17 @@ const read = path => readFileSync(path, 'utf8')
 // The route file is a wrapper since #43; the homepage itself is V3Home.
 const home = read('app/(public)/page.tsx') + read('components/v3/V3Home.tsx')
 const approvedLanding = read('components/v3/approved-landing/ApprovedLanding.tsx')
-const resources = read('app/(public)/resources/page.tsx')
+// /resources became a redirect to /learn (launch scope, Dec 2026).
+const learn = read('components/v3/V3Learn.tsx')
 const chrome = read('components/v3/Chrome.tsx')
 const docs = read('content/v3-docs.ts')
 const routes = read('lib/v3-routes.ts')
-const source = home + approvedLanding + resources + chrome
+const source = home + approvedLanding + learn + chrome
 const targets = [...new Set([...source.matchAll(/(?:href[=:]\s*["'])(\/docs[^"']*)/g)].map(match => match[1].split('#')[0]))]
 for (const target of targets.filter(path => path.startsWith('/docs/'))) {
   assert.ok(docs.includes(`slug: '${target.slice('/docs/'.length)}'`), `Missing V3 doc: ${target}`)
 }
 assert.match(routes, /staticRoute\('product', Product\)/, 'Retain the product introduction route')
-assert.match(resources, /href: '\/product'/, 'The product introduction must have a contextual resource entry')
 // Indexing is one build-time switch (lib/indexing.ts, e204ed5); pages must not hard-code robots.
 assert.doesNotMatch(home, /robots:/, 'Homepage robots come from seo() and lib/indexing.ts, not a hard-coded policy')
 // The newsletter demo is gone (8de490e); the shared subscription block must not point at it.
@@ -49,9 +49,6 @@ assert.doesNotMatch(main, /Illustrative quotes/, 'The market card reads live dat
 assert.match(main, /You can lose the full amount paid for a position\./)
 const faq = main.slice(main.indexOf('id="faq"'))
 assert.match(faq, /<details\b[\s\S]*?<summary\b/, 'Published FAQ questions must render as disclosures')
-const resourceHtml = await fetchHtml('/resources')
-assert.ok(resourceHtml.includes('href="/product"'), 'Rendered product intro link missing')
-assert.ok(resourceHtml.includes('id="updates"'), 'Resources update anchor missing')
 const anchors = [...html.matchAll(/<a\b[^>]*href="([^"#]*)(#[^"]*)?"/g)]
 const local = [...new Set(anchors.map(([, path]) => path).filter(path => path.startsWith('/')))]
 for (const path of local) await fetchHtml(path)

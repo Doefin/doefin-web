@@ -1,4 +1,5 @@
 /** Actual built-route regressions in an isolated fixture server. No Sanity writes. */
+import { outOfScopeEntry } from './lib/live-routes.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -10,6 +11,9 @@ assert(Number.isInteger(port) && port > 1024 && port < 65536)
 const base = `http://127.0.0.1:${port}`, file = resolve(`work/editorial-runtime-${port}.json`)
 await mkdir('work', {recursive:true})
 const original=editorialFixture();let fixture=structuredClone(original)
+// Articles and reports switched off for launch (lib/launch-scope.ts) are 404s, even while published.
+const live=article=>!outOfScopeEntry(`/${article.kind}/${article.slug}`)
+const liveReports=original.research.reports.filter(report=>!outOfScopeEntry(`/research/${report.slug}`))
 const save=()=>writeFile(file,JSON.stringify(fixture))
 await save()
 const build = await fixtureBuild(port)
@@ -19,7 +23,8 @@ const get=async(path,status=200)=>{const response=await fetch(base+path,{headers
 const jsonld=html=>[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]))
 try {
   for(let attempt=0;;attempt++){try{await fetch(base+'/robots.txt');break}catch{if(attempt>40||server.exitCode!==null)throw new Error(output);await new Promise(r=>setTimeout(r,250))}}
-  for(const article of original.editorial.articles){
+  for(const article of original.editorial.articles.filter(article=>!live(article)))await get(`/${article.kind}/${article.slug}`,404)
+  for(const article of original.editorial.articles.filter(live)){
     const path=`/${article.kind}/${article.slug}`,html=await get(path)
     assert(html.includes(`<link rel="canonical" href="https://doefin.com${path}"`))
     const schema=jsonld(html).find(v=>v['@type']==='Article')
@@ -65,13 +70,12 @@ try {
   for(const topic of original.editorial.topics)await get('/blog/tag/'+topic.slug)
   await get('/academy/guides/difficulty-exposure') // Dedicated academy routes must not swallow retained guides.
   await get('/blog/no-published-article',404);await get('/academy/no-published-article',404);await get('/blog/tag/no-published-topic',404)
-  const feed=await get('/feed.xml');assert.equal((feed.match(/<pubDate>/g)||[]).length,original.research.reports.length,'Only research reports have a publication date; fixture blog articles have none')
+  const feed=await get('/feed.xml');assert.equal((feed.match(/<pubDate>/g)||[]).length,liveReports.length,'Only research reports have a publication date; fixture blog articles have none')
   const glossary=await get('/glossary/hashrate');assert(glossary.includes('/blog/reading-a-hashrate-chart-honestly'))
   const newTopic={_id:'topic-new-topic',_type:'topic',slug:'new-topic',label:'New topic'}
   const added={...structuredClone(original.editorial.articles[0]),_id:'editorial-blog-new-article',slug:'new-article',title:'New article',summary:'A newly published educational fixture.',sortOrder:1000,topics:[newTopic],sections:[{id:'stable-section',heading:'A stable section',paragraphs:['Network hashrate is an estimate. Review its observation window before comparing values.']}]}
   fixture.editorial.topics.push(newTopic);fixture.editorial.articles.push(added);await save()
   assert((await get('/blog')).includes('data-blog-article="new-article"'))
-  assert((await get('/resources')).includes('/blog/new-article'))
   assert((await get('/blog/tag/new-topic')).includes('/blog/new-article'))
   assert((await get('/blog/new-article')).includes('/glossary/hashrate'))
   assert((await get('/glossary/hashrate')).includes('/blog/new-article'),'Current article prose drives glossary return links')
@@ -84,7 +88,7 @@ try {
   assert((await get('/blog/new-article')).includes('id="stable-section"'),'Heading edits preserve stored anchor')
   for(const article of fixture.editorial.articles)article.reviewedAt='2025-04-12'
   await save()
-  for(const article of fixture.editorial.articles){const html=await get(`/${article.kind}/${article.slug}`);assert.deepEqual([...html.matchAll(/<time\b[^>]*dateTime="([^"]+)"/gi)].map(m=>m[1]),['2025-04-12'])}
+  for(const article of fixture.editorial.articles.filter(live)){const html=await get(`/${article.kind}/${article.slug}`);assert.deepEqual([...html.matchAll(/<time\b[^>]*dateTime="([^"]+)"/gi)].map(m=>m[1]),['2025-04-12'])}
   const hostile='</script><script>globalThis.__editorialXssProbe=1</script>'
   fixture.editorial.articles.at(-1).title=hostile;fixture.editorial.articles.at(-1).summary=hostile;await save()
   for(const path of ['/blog','/blog/new-article','/blog/tag/new-topic','/academy']){

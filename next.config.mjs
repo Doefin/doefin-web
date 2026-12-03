@@ -3,6 +3,8 @@
 // the same variable for the app code.
 const apiOrigin = new URL(process.env.DOFIN_API_BASE_URL || 'https://api.doefin.com').origin
 const isDev = process.env.NODE_ENV === 'development'
+// The trading app for this environment (lib/site.ts reads the same variable).
+const tradingAppOrigin = new URL(process.env.NEXT_PUBLIC_TRADING_APP_URL || 'https://app.doefin.com').origin
 
 // Report-only for now: violations show in the browser console and nothing is
 // blocked. Enforce it once a release has run without reports. No nonces, because
@@ -75,24 +77,27 @@ const nextConfig = {
         'technical/smart-contracts': '/docs/smart-contracts',
         'technical/conditional-token-framework': '/docs/smart-contracts',
       }).map(([old, destination]) => ({ source: `/docs/${old}`, destination, permanent: true })),
-      // The legal pages moved here from the app. Amplify's own forwarding rules for these
-      // paths (cloudformation-templates, AmplifyStack.yml) run first; remove them to let these apply.
+      // The legal pages moved here from the app.
       { source: '/terms-of-use', destination: '/terms', permanent: true },
       // Periods have pages of their own, /data/difficulty/epoch/<n>; their index is the difficulty history.
       { source: '/data/difficulty/epoch', destination: '/data/difficulty#recent', permanent: true },
       // The funds and desks page took a shorter, plainer address with the audience pages' rebuild.
       { source: '/for/institutions', destination: '/for/funds', permanent: true },
-      // Blog tag pages became topic hubs, which list every kind of page on the subject.
+      // Blog tag pages became topic hubs, which list every kind of page on the subject. The
+      // methodology hub is switched off for launch (lib/launch-scope.ts); its tag goes to the methods.
+      { source: '/blog/tag/methodology', destination: '/methodology', permanent: false },
       { source: '/blog/tag/:slug', destination: '/topics/:slug', permanent: true },
       { source: '/privacy-policy', destination: '/privacy', permanent: true },
       // Language homepages use their language codes (lib/languages.ts).
       { source: '/spn', destination: '/es', permanent: true },
       { source: '/por', destination: '/pt-br', permanent: true },
       { source: '/chin', destination: '/zh-hans', permanent: true },
-      // No newsletter yet: its demo page is gone, and research holds what it would send.
-      { source: '/newsletter', destination: '/research', permanent: false },
-      // The accuracy demo used made-up records; the forecast-evaluation guide covers the method.
-      { source: '/data/scoreboard', destination: '/research/evaluating-a-forecast', permanent: false },
+      // No newsletter yet: its demo page is gone, and the articles are the nearest thing to it.
+      { source: '/newsletter', destination: '/blog', permanent: false },
+      // The resource library and the learning overview listed the same pages; one remains.
+      { source: '/resources', destination: '/learn', permanent: true },
+      // The old site's geo-block notice belongs to the trading app, which shows it.
+      { source: '/not-available', destination: `${tradingAppOrigin}/not-available`, permanent: true },
       // English lives at the root; /en was a copy of the homepage.
       { source: '/en', destination: '/', permanent: true },
       { source: '/en/', destination: '/', permanent: true },

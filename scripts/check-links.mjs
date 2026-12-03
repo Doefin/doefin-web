@@ -73,40 +73,8 @@ for (const f of routes.filter((f) => EDITORIAL.test(f))) {
   }
 }
 
-/* ── 3. every long-form piece should mention at least two glossary terms ── */
-
-const MIN_TERMS = 2
-const terms = glossary.map(t => t.term.toLowerCase())
-const aliases = glossary.flatMap(t => (t.aliases ?? []).map(a => a.toLowerCase()))
-const vocabulary = [...new Set([...terms, ...aliases])]
-
-for (const file of ['content/posts.ts', 'content/academy.ts', 'content/research.ts']) {
-  const src = read(file)
-  for (const [, slug, body] of src.matchAll(/slug:\s*'([^']+)'([\s\S]*?)(?=\n  \{\n    slug:|$)/g)) {
-    const prose = body.toLowerCase()
-    const hits = vocabulary.filter((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(prose))
-    if (hits.length < MIN_TERMS) {
-      warns.push(`${file}: "${slug}" mentions ${hits.length} glossary term(s); ${MIN_TERMS} is the floor`)
-    }
-  }
-}
-
-/* ── 4. every glossary term should be used somewhere ─────────────────────── */
-
-const allProse = ['content/posts.ts', 'content/academy.ts', 'content/research.ts']
-  .map(read)
-  .join('\n')
-  .toLowerCase()
-
-for (const [, slug, body] of entries) {
-  const labels = [body.term, ...(body.aliases ?? [])]
-  const used = labels.some((l) =>
-    new RegExp(`\\b${l.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(allProse),
-  )
-  if (!used) {
-    warns.push(`glossary "${slug}" is not mentioned by any article — nothing links to it`)
-  }
-}
+/* Sections 3 and 4 read the first typed article seeds, removed in December 2026. The live
+   articles are in Sanity; check-graph holds their links on the running site. */
 
 /* ── report ─────────────────────────────────────────────────────────────── */
 

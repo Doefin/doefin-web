@@ -31,7 +31,6 @@ const navigationCtas: Record<string, string> = {
   '/markets': 'institutions',
   '/tools/hedge-planner': 'planner',
   '/docs/smart-contracts': 'evidence',
-  '/resources': 'resources',
   '/learn/difficulty-exposure': 'tutorial',
   '/tools': 'calculator',
   '/tools/difficulty-exposure': 'calculator',

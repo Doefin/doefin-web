@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { draftMode } from 'next/headers'
 import { glossaryQuery, sanityApiVersion, sanityDataset, sanityFetchCache, sanityProjectId } from './config'
 import { parseGlossary } from './parse'
+import { isLive } from '@/lib/launch-scope'
 
 /** One coherent snapshot per server render, with no local fallback. Public reads use the
  * origin API and the explicit published perspective, cached under the 'sanity' tag:
@@ -24,7 +25,8 @@ export const allGlossary = cache(async () => {
   })
   if (!response.ok) throw new Error(`Sanity glossary unavailable (${response.status})`)
   const data = await response.json()
-  return parseGlossary(data.result, preview)
+  // Terms switched off for launch (lib/launch-scope.ts) are not linked or listed anywhere.
+  return parseGlossary(data.result, preview).filter(term => isLive(`/glossary/${term.slug}`))
 })
 
 export const getGlossary = async (slug: string) => (await allGlossary()).find(t => t.slug === slug)
