@@ -53,7 +53,9 @@ for (const { name, page } of DATASETS) {
   const dataset = jsonLd(html).find(node => node['@type'] === 'Dataset')
   assert(dataset, `${page}: no Dataset markup`)
   assert.equal(dataset.license, 'https://creativecommons.org/licenses/by/4.0/', `${page}: licence`)
-  assert.equal(dataset.identifier, doi, `${page}: identifier is not the concept DOI`)
+  // The DOI and the Wikidata item belong to the whole package: each table is a part of it.
+  assert(dataset.isPartOf?.['@id']?.endsWith('/data#dataset'), `${page}: not linked to the package with isPartOf`)
+  if (dataset.identifier !== undefined) assert.equal(dataset.identifier, doi, `${page}: identifier is not the concept DOI`)
   assert(dataset.temporalCoverage?.startsWith('2009-01-03'), `${page}: temporalCoverage`)
   assert.deepEqual(dataset.distribution.map(item => item.contentUrl).sort(), [...files].sort(), `${page}: distribution`)
   assert(dataset.includedInDataCatalog?.['@id']?.endsWith('/data#catalog'), `${page}: not linked to the catalogue`)
@@ -63,13 +65,31 @@ for (const { name, page } of DATASETS) {
   assert(asOf.length, `${page}: no "as of block"`)
   for (const height of asOf) assert(Math.abs(manifest.as_of_block.height - height) <= 400, `${page}: as of block ${height}, files at ${manifest.as_of_block.height}`)
   assert(text.includes(pkg.conceptDoi), `${page}: the DOI is not on the page`)
+  // FAIR Signposting in the head: how to cite it, its licence and its files.
+  const head = html.slice(0, html.indexOf('</head>'))
+  assert(head.includes(`rel="cite-as" href="${doi}"`), `${page}: no cite-as link in the head`)
+  for (const file of files) assert(head.includes(`rel="item" href="${file}"`), `${page}: no item link for ${file}`)
+  if (pkg.wikidata) assert(hrefs(html).includes(`https://www.wikidata.org/wiki/${pkg.wikidata}`), `${page}: no link to the Wikidata item`)
   checked++
 }
 
-// The catalogue lists both datasets.
-const catalogue = jsonLd(await get(`${base}/data`)).find(node => node['@type'] === 'DataCatalog')
+// The catalogue holds the package, which holds both tables; until the repository publishes the
+// package file, the catalogue lists the two tables directly.
+const dataHtml = await get(`${base}/data`)
+const catalogue = jsonLd(dataHtml).find(node => node['@type'] === 'DataCatalog')
 assert(catalogue, '/data: no DataCatalog')
-assert.deepEqual(catalogue.dataset.map(item => new URL(item['@id']).pathname).sort(), DATASETS.map(item => item.page).sort(), '/data: catalogue datasets')
+assert(dataHtml.slice(0, dataHtml.indexOf('</head>')).includes(`rel="cite-as" href="${doi}"`), '/data: no cite-as link in the head')
+const packagePublished = (await fetch(`${RAW}/dist/schema-org/bitcoin-mining-data.jsonld`, { method: 'HEAD' })).ok
+const pages = DATASETS.map(item => item.page).sort()
+if (packagePublished) {
+  const [whole] = catalogue.dataset
+  assert.equal(whole['@id'], `${new URL(catalogue['@id']).origin}/data#dataset`, '/data: the package @id')
+  assert.equal(whole.identifier, doi, '/data: the package identifier is not the concept DOI')
+  if (pkg.wikidata) assert(whole.sameAs?.includes(`https://www.wikidata.org/wiki/${pkg.wikidata}`), '/data: the package does not name its Wikidata item')
+  assert.deepEqual(whole.hasPart.map(part => new URL(part['@id']).pathname).sort(), pages, '/data: the package parts')
+} else {
+  assert.deepEqual(catalogue.dataset.map(item => new URL(item['@id']).pathname).sort(), pages, '/data: catalogue datasets')
+}
 
 // A period page shows its row exactly as the CSV publishes it.
 const csv = (await get(`${RAW}/data/difficulty-adjustments.csv`)).split('\n')

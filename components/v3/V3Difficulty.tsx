@@ -8,7 +8,7 @@ import { getAdjustments, getDatasetBundle, type AdjustmentRow } from '@/lib/serv
 import { seo } from '@/lib/seo'
 import { DifficultyReadingPanel } from './data-reading'
 import { HistoryChart } from './data/HistoryChart'
-import { DataDelayed, DatasetJsonLd, DatasetShell, DownloadAndCite, FieldTable, KeyFacts, Section, dataCopy, dataLink } from './data/DatasetParts'
+import { DataDelayed, DatasetJsonLd, DatasetShell, DownloadAndCite, FieldTable, KeyFacts, Section, SignpostLinks, dataCopy, dataLink } from './data/DatasetParts'
 
 const PATH = '/data/difficulty'
 
@@ -75,6 +75,7 @@ export default async function V3Difficulty() {
     </>}
   >
     <DatasetJsonLd schemaOrg={bundle.schemaOrg} path={PATH} dateModified={asOf.time.slice(0, 10)} />
+    <SignpostLinks pkg={bundle.pkg} names={['difficulty-adjustments']} />
 
     <div className="mt-8">
       <HistoryChart
@@ -105,7 +106,7 @@ export default async function V3Difficulty() {
       </details>
     </Section>
 
-    <DownloadAndCite name="difficulty-adjustments" pkg={bundle.pkg} manifest={bundle.manifest} />
+    <DownloadAndCite name="difficulty-adjustments" pkg={bundle.pkg} manifest={bundle.manifest} version={bundle.version} />
     <FieldTable resource={bundle.resource} />
 
     <Section id="method" title="How the data are built" intro={<>The full method is at <Link className={dataLink} href="/methodology/difficulty-adjustments">How the difficulty dataset is built</Link>.</>}>

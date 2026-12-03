@@ -118,6 +118,7 @@ export async function EpochPage({ params }: Props) {
       <p className={'mt-3 ' + dataCopy}>Download the whole file: <a className={dataLink} href={rawUrl('data/difficulty-adjustments.csv')}>CSV</a> or <a className={dataLink} href={rawUrl('data/difficulty-adjustments.json')}>JSON</a>, from <a className={dataLink} href={DATA_REPO.url}>github.com/{DATA_REPO.slug}</a>.</p>
     </Section>
 
+    {pkg && <link rel="cite-as" href={doiUrl(pkg.conceptDoi)} />}
     {cite && pkg && <Section id="cite" title="Cite this period">
       <p className="max-w-3xl text-sm leading-relaxed text-body">{cite.text}, period {row.epoch}.</p>
       <div className="mt-3"><CopyButton text={`${cite.text}, period ${row.epoch}.`} label="Copy the citation" /></div>

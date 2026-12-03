@@ -3,7 +3,7 @@ import type { V3Doc } from '@/content/docs-types'
 import type { V3EditorialArticle } from '@/content/editorial-types'
 import type { GlossaryTerm } from '@/content/types'
 import { site } from './site'
-import { blockNumber, DATA_REPO, DATASET_PAGES, doiUrl, rawUrl } from './datasets'
+import { blockNumber, DATA_REPO, DATASET_PAGES, doiUrl, rawUrl, wikidataUrl } from './datasets'
 import type { DataPackage, Manifest } from './server/datasets'
 
 export function renderLlms(terms: GlossaryTerm[], articles: V3EditorialArticle[] = [], docs: V3Doc[] = [], guides: ToolGuide[] = [], datasets: { pkg: DataPackage; manifest: Manifest } | null = null) {
@@ -52,6 +52,8 @@ ${datasets ? datasets.pkg.resources.map(resource => `- [${resource.title}](${u(D
 - [Data API](${u('/data/api')}): stable file URLs with no key, examples in curl, Python and JavaScript
 - [Methodology](${u('/methodology')}): how each column is computed, with versions and the code
 - Repository: ${DATA_REPO.url}
+${datasets ? `- Zenodo record and DOI: ${doiUrl(datasets.pkg.conceptDoi)}` : ''}
+${datasets?.pkg.wikidata ? `- Wikidata: ${wikidataUrl(datasets.pkg.wikidata)}` : ''}
 ${datasets ? `- Cite as: Doefin Research (${datasets.pkg.created.slice(0, 4)}). ${datasets.pkg.title} [Data set]. Zenodo. ${doiUrl(datasets.pkg.conceptDoi)}` : ''}
 
 ## Live estimates

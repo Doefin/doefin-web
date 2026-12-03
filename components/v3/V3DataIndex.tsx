@@ -1,11 +1,10 @@
 import Link from '@/components/routing/SiteLink'
-import { getAuthor } from '@/content'
 import { adjustmentFacts, blockNumber, citation, DATA_CATALOG_PATH, DATA_REPO, DATASET_PAGES, datasetFiles, difficultyText, doiUrl, hashrateFacts, hashrateText, longDate, longDateTime, signedPercent } from '@/lib/datasets'
-import { getAdjustments, getDailyHashrate, getDataPackage, getManifest, type DatasetName } from '@/lib/server/datasets'
-import { authorNode, jsonLd, pageNodeId, publisherRef, seo } from '@/lib/seo'
+import { getAdjustments, getDailyHashrate, getDataPackage, getManifest, getPackageSchemaOrg, type DatasetName } from '@/lib/server/datasets'
+import { jsonLd, pageNodeId, publisherRef, seo } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { CopyButton } from './data/CopyButton'
-import { catalogId, DataDelayed, DatasetShell, KeyFacts, LICENCE_SENTENCE, Section, dataCopy, dataLink } from './data/DatasetParts'
+import { catalogId, DataDelayed, DatasetShell, KeyFacts, LICENCE_SENTENCE, ListedOn, packageId, researchNode, Section, SignpostLinks, dataCopy, dataLink } from './data/DatasetParts'
 
 export const metadata = seo({
   title: 'Bitcoin difficulty and hashrate data: free CSV downloads',
@@ -19,7 +18,7 @@ const ROW_LABELS: Record<DatasetName, { row: string; coverage: (until: string) =
 }
 
 export default async function V3DataIndex() {
-  const [pkg, manifest, adjustments, daily] = await Promise.all([getDataPackage(), getManifest(), getAdjustments(), getDailyHashrate()])
+  const [pkg, manifest, adjustments, daily, packageSchema] = await Promise.all([getDataPackage(), getManifest(), getAdjustments(), getDailyHashrate(), getPackageSchemaOrg()])
   const crumbs = [{ name: 'Data', href: DATA_CATALOG_PATH }]
   const title = 'Bitcoin difficulty and network data'
   if (!pkg || !manifest) {
@@ -31,7 +30,19 @@ export default async function V3DataIndex() {
   const difficulty = adjustments ? adjustmentFacts(adjustments.rows) : null
   const hashrate = daily ? hashrateFacts(daily.rows) : null
   const cite = citation(pkg)
-  const research = getAuthor('doefin-research')
+  const tables = pkg.resources.map(resource => ({ '@type': 'Dataset', '@id': pageNodeId(DATASET_PAGES[resource.name], 'dataset'), name: resource.title, description: resource.description, url: `${site.url}${DATASET_PAGES[resource.name]}`, license: pkg.license.path }))
+  // The whole package, from the repository's generated file once it publishes one: the DOI and
+  // the Wikidata item describe the package, and each table is a part of it.
+  const packageNode = packageSchema ? {
+    ...packageSchema,
+    '@id': packageId,
+    mainEntityOfPage: `${site.url}${DATA_CATALOG_PATH}`,
+    includedInDataCatalog: { '@id': catalogId },
+    creator: researchNode(),
+    publisher: publisherRef,
+    dateModified: asOf.time.slice(0, 10),
+    hasPart: tables.map(table => ({ '@id': table['@id'], '@type': 'Dataset', name: table.name, url: table.url })),
+  } : null
 
   return <DatasetShell
     eyebrow="Open data"
@@ -49,14 +60,13 @@ export default async function V3DataIndex() {
       name: title,
       description: pkg.description,
       url: `${site.url}${DATA_CATALOG_PATH}`,
-      creator: authorNode(research),
+      creator: researchNode(),
       publisher: publisherRef,
-      license: pkg.license.path,
-      identifier: doiUrl(pkg.conceptDoi),
-      sameAs: [DATA_REPO.url, doiUrl(pkg.conceptDoi)],
-      // Summaries only: each dataset's full node is on its own page, under the same @id.
-      dataset: pkg.resources.map(resource => ({ '@type': 'Dataset', '@id': pageNodeId(DATASET_PAGES[resource.name], 'dataset'), name: resource.title, description: resource.description, url: `${site.url}${DATASET_PAGES[resource.name]}`, license: pkg.license.path })),
+      // The package, with its parts; until the repository publishes it, the two tables. Each
+      // table's full node is on its own page, under the same @id.
+      dataset: packageNode ? [packageNode] : tables,
     })} />
+    <SignpostLinks pkg={pkg} names={pkg.resources.map(resource => resource.name)} />
 
     {difficulty && hashrate && <Section id="latest" title="Latest readings" intro={<>From the datasets, as of block {blockNumber(asOf.height)}, {longDateTime(asOf.time)}.</>}>
       <KeyFacts items={[
@@ -106,6 +116,7 @@ export default async function V3DataIndex() {
           <p className="mt-2 text-sm leading-relaxed text-body">{cite.text}</p>
           <div className="mt-3"><CopyButton text={cite.text} label="Copy the citation" /></div>
           <p className={'mt-4 ' + dataCopy}>The DOI <a className={dataLink} href={doiUrl(pkg.conceptDoi)}>{pkg.conceptDoi}</a> always points to the latest version.</p>
+          <ListedOn pkg={pkg} />
         </div>
       </div>
     </Section>

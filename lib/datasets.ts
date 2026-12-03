@@ -19,6 +19,8 @@ export const DATA_REPO = {
 export const rawUrl = (path: string) => `${DATA_REPO.raw}/${path}`
 export const blobUrl = (path: string) => `${DATA_REPO.url}/blob/main/${path}`
 export const doiUrl = (doi: string) => `https://doi.org/${doi}`
+export const wikidataUrl = (item: string) => `https://www.wikidata.org/wiki/${item}`
+export const releaseUrl = (tag: string) => `${DATA_REPO.releases}/tag/${tag}`
 
 /** The one page on doefin.com for each dataset. */
 export const DATASET_PAGES: Record<DatasetName, string> = {

@@ -195,6 +195,12 @@ cross-check them against, Doefin's backend.**
 - The `Dataset` JSON-LD is the repository's generated `dist/schema-org/*.jsonld`. The site
   adds only its own identifiers and references, and `dateModified` from the files' manifest
   (`DatasetJsonLd` in `components/v3/data/DatasetParts.tsx`). It changes no other value.
+- **The DOI and the Wikidata item describe the whole package**, which `/data` carries as one
+  `Dataset` inside its `DataCatalog`. Each table page's `Dataset` names it with `isPartOf`.
+  Never give a table the package's DOI as its own identifier.
+- Dataset pages, `/data` and period pages carry FAIR Signposting links in the head
+  (`SignpostLinks`): `cite-as` the DOI, `license`, `describedby` the datapackage and `item` for
+  each file. Reference managers and crawlers read them.
 - Each difficulty period has a dated, permanent page, `/data/difficulty/epoch/<n>`, built
   from its row. Complete periods never change.
 - The licence sentence is the one approved for the repository README. Change it there first.

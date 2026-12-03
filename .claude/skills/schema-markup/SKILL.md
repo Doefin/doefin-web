@@ -21,7 +21,7 @@ company, this article and this dataset are specific things with relationships.
 | `Article` | Blog, academy, research | Author, dates, publisher |
 | `BreadcrumbList` | Every nested page | Path and hierarchy |
 | `Dataset` | The two dataset pages, from the repository's generated files | Marks published data as data; Google Dataset Search reads it |
-| `DataCatalog` | `/data`, once | Lists the datasets; each Dataset names it in `includedInDataCatalog` |
+| `DataCatalog` | `/data`, once | Holds the whole package as one `Dataset` with the DOI and Wikidata item; each table names the package in `isPartOf` and the catalogue in `includedInDataCatalog` |
 | `DefinedTerm` | Each glossary page | **Highest value here** — definitions get quoted disproportionately |
 | `FAQPage` | Pages with a **visible** question-and-answer section | Directly retrievable as an answer |
 | `ItemList` | Collection index pages | Lets assistants enumerate what a listing contains |

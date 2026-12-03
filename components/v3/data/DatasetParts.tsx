@@ -3,7 +3,7 @@ import Link from '@/components/routing/SiteLink'
 import { Breadcrumbs } from '@/components/content/Breadcrumbs'
 import { Container } from '@/components/layout/Container'
 import { getAuthor } from '@/content'
-import { blobUrl, citation, DATA_CATALOG_PATH, DATA_REPO, datasetFiles, doiUrl, longDateTime, blockNumber } from '@/lib/datasets'
+import { blobUrl, citation, DATA_CATALOG_PATH, DATA_REPO, datasetFiles, doiUrl, longDateTime, blockNumber, rawUrl, releaseUrl, wikidataUrl } from '@/lib/datasets'
 import type { DataPackage, DatasetName, DatasetResource, Manifest } from '@/lib/server/datasets'
 import { authorNode, jsonLd, pageNodeId, publisherRef } from '@/lib/seo'
 import { site } from '@/lib/site'
@@ -59,10 +59,10 @@ export function DataDelayed({ what }: { what: string }) {
 const size = (bytes: number) => bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.round(bytes / 1000)} KB`
 
 /** Download links, licence and citation: everything needed to reuse the data, rendered as text. */
-export function DownloadAndCite({ name, pkg, manifest }: { name: DatasetName; pkg: DataPackage; manifest: Manifest }) {
+export function DownloadAndCite({ name, pkg, manifest, version }: { name: DatasetName; pkg: DataPackage; manifest: Manifest; version: string | null }) {
   const entry = manifest.datasets[name]
   const cite = citation(pkg)
-  return <Section id="download" title="Download and cite" intro={<>Built at block {blockNumber(manifest.as_of_block.height)}, {longDateTime(manifest.as_of_block.time)}. The files update once a day.</>}>
+  return <Section id="download" title="Download and cite" intro={<>Built at block {blockNumber(manifest.as_of_block.height)}, {longDateTime(manifest.as_of_block.time)}{version && <>, in release <a className={dataLink} href={releaseUrl(version)}>{version}</a></>}. The files update once a day.</>}>
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="rounded-panel border border-white/10 bg-surface/20 p-5 sm:p-6">
         <h3 className="text-sm font-bold">Files</h3>
@@ -90,6 +90,7 @@ export function DownloadAndCite({ name, pkg, manifest }: { name: DatasetName; pk
         <pre className="mt-2 overflow-x-auto rounded-lg bg-ink/60 p-3 text-xs leading-relaxed text-body"><code>{cite.bibtex}</code></pre>
         <div className="mt-3"><CopyButton text={cite.bibtex} label="Copy the BibTeX" /></div>
         <p className={'mt-5 ' + dataCopy}>The DOI <a className={dataLink} href={doiUrl(pkg.conceptDoi)}>{pkg.conceptDoi}</a> always points to the latest version. Each difficulty adjustment is also a <a className={dataLink} href={DATA_REPO.releases}>release</a> with its own DOI, for citing exactly the data you used.</p>
+        <ListedOn pkg={pkg} />
       </div>
     </div>
   </Section>
@@ -112,21 +113,54 @@ export function FieldTable({ resource }: { resource: DatasetResource }) {
   </Section>
 }
 
+/** Where else the dataset is registered, as plain links: the DOI record and the Wikidata item. */
+export function ListedOn({ pkg }: { pkg: DataPackage }) {
+  return <p className={'mt-3 ' + dataCopy}>
+    Also registered on <a className={dataLink} href={doiUrl(pkg.conceptDoi)}>Zenodo</a>
+    {pkg.wikidata && <> and on <a className={dataLink} href={wikidataUrl(pkg.wikidata)}>Wikidata ({pkg.wikidata})</a></>}.
+  </p>
+}
+
+/**
+ * FAIR Signposting (signposting.org): typed links in the page head that tell crawlers and
+ * reference managers how to cite the data, its licence, its metadata and its files.
+ * React places these <link> elements in <head>.
+ */
+export function SignpostLinks({ pkg, names }: { pkg: DataPackage; names: DatasetName[] }) {
+  return <>
+    <link rel="cite-as" href={doiUrl(pkg.conceptDoi)} />
+    <link rel="license" href={pkg.license.path} />
+    <link rel="describedby" href={rawUrl('datapackage.json')} type="application/json" />
+    {names.flatMap(name => datasetFiles(name)).map(file => <link key={file.url} rel="item" href={file.url} type={file.format === 'CSV' ? 'text/csv' : 'application/json'} />)}
+  </>
+}
+
+/** Doefin Research, the creator of every dataset, as a node that names its parent company. */
+export function researchNode() {
+  // The author node's description is written for articles; a dataset's creator needs only who it is.
+  const { description: _articleDescription, ...node } = authorNode(getAuthor('doefin-research'))
+  return node
+}
+
+export const catalogId = `${site.url}${DATA_CATALOG_PATH}#catalog`
+/** The whole package, described on /data; each table names it in isPartOf. */
+export const packageId = pageNodeId(DATA_CATALOG_PATH, 'dataset')
+
 /**
  * The repository's generated Dataset markup, linked into this site's graph. Values come
- * from the file unchanged; the site adds only its own identifiers and references.
+ * from the file unchanged; the site adds only its own identifiers and references, and the
+ * date the files were built.
  */
 export function DatasetJsonLd({ schemaOrg, path, dateModified }: { schemaOrg: Record<string, unknown>; path: string; dateModified: string }) {
-  const research = getAuthor('doefin-research')
+  const partOf = typeof schemaOrg.isPartOf === 'object' && schemaOrg.isPartOf !== null ? schemaOrg.isPartOf : {}
   return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
     ...schemaOrg,
     '@id': pageNodeId(path, 'dataset'),
     mainEntityOfPage: `${site.url}${path}`,
+    isPartOf: { ...partOf, '@id': packageId },
     includedInDataCatalog: { '@id': catalogId },
-    creator: authorNode(research),
+    creator: researchNode(),
     publisher: publisherRef,
     dateModified,
   })} />
 }
-
-export const catalogId = `${site.url}${DATA_CATALOG_PATH}#catalog`

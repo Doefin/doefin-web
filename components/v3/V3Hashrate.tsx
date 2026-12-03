@@ -7,7 +7,7 @@ import { getDailyHashrate, getDatasetBundle, type DailyRow } from '@/lib/server/
 import { seo } from '@/lib/seo'
 import { HashrateReadingPanel } from './data-reading'
 import { HistoryChart } from './data/HistoryChart'
-import { DataDelayed, DatasetJsonLd, DatasetShell, DownloadAndCite, FieldTable, KeyFacts, Section, dataCopy, dataLink } from './data/DatasetParts'
+import { DataDelayed, DatasetJsonLd, DatasetShell, DownloadAndCite, FieldTable, KeyFacts, Section, SignpostLinks, dataCopy, dataLink } from './data/DatasetParts'
 
 const PATH = '/data/hashrate'
 
@@ -70,6 +70,7 @@ export default async function V3Hashrate() {
     </>}
   >
     <DatasetJsonLd schemaOrg={bundle.schemaOrg} path={PATH} dateModified={asOf.time.slice(0, 10)} />
+    <SignpostLinks pkg={bundle.pkg} names={['hashrate-daily']} />
 
     <div className="mt-8">
       <HistoryChart
@@ -94,7 +95,7 @@ export default async function V3Hashrate() {
       <DailyTable rows={recent} />
     </Section>
 
-    <DownloadAndCite name="hashrate-daily" pkg={bundle.pkg} manifest={bundle.manifest} />
+    <DownloadAndCite name="hashrate-daily" pkg={bundle.pkg} manifest={bundle.manifest} version={bundle.version} />
     <FieldTable resource={bundle.resource} />
 
     <Section id="method" title="How the estimates are made" intro={<>The full method is at <Link className={dataLink} href="/methodology/hashrate-estimates">How the hashrate estimates are made</Link>.</>}>

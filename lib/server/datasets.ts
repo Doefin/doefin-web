@@ -63,6 +63,8 @@ export type DataPackage = {
   /** When the dataset was first published, ISO 8601. */
   created: string
   conceptDoi: string
+  /** The package's Wikidata item, such as Q142365621, when it has one. */
+  wikidata: string | null
   repository: string
   license: { name: string; title: string; path: string }
   updateFrequency: string
@@ -175,6 +177,7 @@ async function dataPackage(): Promise<DataPackage> {
     version: isText(data.version) ? data.version : '',
     created: isTime(data.created) ? data.created : '2026-12-02T00:00:00Z',
     conceptDoi: data.conceptDoi,
+    wikidata: isText(data.wikidata) && /^Q\d+$/.test(data.wikidata) ? data.wikidata : null,
     repository: isText(data.repository) ? data.repository : DATA_REPO.url,
     license: { name: license.name, title: license.title, path: license.path },
     updateFrequency: isText(data.updateFrequency) ? data.updateFrequency : 'daily',
@@ -197,7 +200,7 @@ async function manifest(): Promise<Manifest> {
   return { as_of_block, datasets: data.datasets as Manifest['datasets'] }
 }
 
-async function schemaOrg(name: DatasetName): Promise<Record<string, unknown>> {
+async function schemaOrg(name: DatasetName | 'bitcoin-mining-data'): Promise<Record<string, unknown>> {
   const data = await read(`dist/schema-org/${name}.jsonld`)
   if (!isRecord(data) || data['@type'] !== 'Dataset' || !isText(data.name) || !isText(data.license) || !Array.isArray(data.distribution)) {
     throw new Error(`Invalid schema.org file for ${name}`)
@@ -221,6 +224,8 @@ export const getDailyHashrate = () => orNull(daily)
 export const getDataPackage = () => orNull(dataPackage)
 export const getManifest = () => orNull(manifest)
 export const getSchemaOrg = (name: DatasetName) => orNull(() => schemaOrg(name))
+/** The whole package as one Dataset, once the repository publishes it; null until then. */
+export const getPackageSchemaOrg = () => orNull(() => schemaOrg('bitcoin-mining-data'))
 export const getCsvLines = (name: DatasetName) => orNull(() => csvLines(name))
 
 /** Everything a dataset page needs, or null when any part is unavailable. */
@@ -228,5 +233,7 @@ export async function getDatasetBundle(name: DatasetName) {
   const [pkg, files, json] = await Promise.all([getDataPackage(), getManifest(), getSchemaOrg(name)])
   const resource = pkg?.resources.find(item => item.name === name)
   if (!pkg || !files || !json || !resource) return null
-  return { pkg, manifest: files, resource, schemaOrg: json }
+  // The release the current files belong to, such as epoch-485, as the repository states it.
+  const version = typeof json.version === 'string' && /^epoch-\d+$/.test(json.version) ? json.version : null
+  return { pkg, manifest: files, resource, schemaOrg: json, version }
 }
