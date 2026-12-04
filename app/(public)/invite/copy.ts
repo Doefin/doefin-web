@@ -75,7 +75,7 @@ export const inviteCopy = {
         'Ask whoever shared the link for a new one, or enter the app without an invite.',
         'Trade and hedge Bitcoin hashrate exposure through markets on mining difficulty.',
       ],
-      note: 'Questions about an invite? Write to info@doefin.com.',
+      note: 'Questions about an invite? Write to matteo@doefin.com.',
       showTermsLink: false,
     },
     // Lookup unavailable. Says nothing about whether the code is valid; the app checks it.
