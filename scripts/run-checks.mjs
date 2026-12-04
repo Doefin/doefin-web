@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process'
 
 const groups = {
   static: [
-    'check-about-authors', 'check-bitcoin-analytics', 'check-difficulty-impact',
+    'check-about-authors', 'check-bitcoin-analytics', 'check-calculator-maths', 'check-difficulty-impact',
     'check-docs', 'check-docs-schema-import', 'check-editorial', 'check-editorial-schema-import',
     'check-glossary-audit-regressions', 'check-home-faq', 'check-links', 'check-market-review-support',
     'check-navigation', 'check-p0-corrections', 'check-public-markets', 'check-readable-numbers', 'check-research-archive',

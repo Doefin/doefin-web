@@ -1,14 +1,15 @@
 'use client'
 
 import { useId, useState, type ReactNode } from 'react'
-import { afterChange, btcPerDays, btcPerEpoch, offset, share } from '@/lib/door-math'
+import { afterChange, btcPerDays, btcPerEpoch, hedgedOutcomes, share, subsidyAt } from '@/lib/door-math'
 
 /**
  * The small interactive piece on each audience page: two or three inputs and the result,
  * rendered on the server with its defaults so the numbers are in the HTML. Each links out
  * to the full tool rather than becoming one.
  */
-export type DoorDifficulty = { diffT: number; live: boolean; block?: number }
+/** Live difficulty, or null when the reading is late: the widgets that need it then say Data delayed. */
+export type DoorDifficulty = { diffT: number; block: number } | null
 
 const btc = (n: number) => `${n.toLocaleString('en-GB', { minimumFractionDigits: n < 0.1 ? 4 : 2, maximumFractionDigits: n < 0.1 ? 4 : 2 })} BTC`
 const pct = (n: number, digits = 1) => `${n.toLocaleString('en-GB', { maximumFractionDigits: digits, minimumFractionDigits: digits })}%`
@@ -30,10 +31,18 @@ function Result({ label, value, note, tone }: { label: string; value: string; no
   </div>
 }
 
-function Basis({ difficulty, children }: { difficulty: DoorDifficulty; children?: ReactNode }) {
+function Basis({ difficulty, children }: { difficulty?: NonNullable<DoorDifficulty>; children?: ReactNode }) {
   return <p className="mt-5 border-t border-white/10 pt-4 text-[11px] leading-[1.8] text-subtle">
-    {difficulty.live ? <>{`Starts from current difficulty, ${difficulty.diffT.toFixed(2)}T${difficulty.block ? ` at block ${difficulty.block.toLocaleString('en-US')}` : ''}.`}</> : <>{`Example difficulty ${difficulty.diffT.toFixed(2)}T; the live reading is delayed.`}</>} Block subsidy only (3.125 BTC), full uptime, ten-minute blocks. {children}
+    {difficulty ? <>{`Starts from current difficulty, ${difficulty.diffT.toFixed(2)}T at block ${difficulty.block.toLocaleString('en-US')}. Block subsidy only (${subsidyAt(difficulty.block)} BTC a block at this height, lower after a halving), full uptime, ten-minute blocks. `}</> : null}{children}
   </p>
+}
+
+/** Shown instead of figures when the live difficulty reading is late. Never a substitute value. */
+function Delayed() {
+  return <div className={panel}><div role="status" className="lg:col-span-2">
+    <p className="text-sm font-bold text-body">Data delayed</p>
+    <p className="mt-2 text-xs leading-relaxed text-subtle">The live difficulty reading is late, so this example shows no figures. They come back with the next reading.</p>
+  </div></div>
 }
 
 const panel = 'grid gap-6 rounded-panel border border-white/10 bg-surface/30 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]'
@@ -43,10 +52,11 @@ export function FleetShortfall({ difficulty }: { difficulty: DoorDifficulty }) {
   const [fleet, setFleet] = useState(5)
   const [rise, setRise] = useState(5)
   const [p, setP] = useState(0.3)
-  const now = btcPerEpoch(fleet, difficulty.diffT)
-  const after = afterChange(now, rise)
-  const shortfall = now - after
-  const hedge = offset(shortfall, p)
+  if (!difficulty) return <Delayed />
+  const now = btcPerEpoch(fleet, difficulty.diffT, difficulty.block)
+  const outcome = hedgedOutcomes(now, rise, p)
+  const { after, shortfall, position } = outcome
+  const threshold = difficulty.diffT * (1 + rise / 100)
   return <div className={panel}>
     <div className="grid content-start gap-6">
       <Slider label="Fleet hashrate" value={fleet} min={0.5} max={50} step={0.5} onChange={setFleet} format={v => `${v} EH/s`} />
@@ -57,17 +67,17 @@ export function FleetShortfall({ difficulty }: { difficulty: DoorDifficulty }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Result label="Expected per epoch now" value={btc(now)} />
         <Result label={`After a ${rise}% rise`} value={btc(after)} note={<>Shortfall {btc(shortfall)}: 1 ÷ {(1 + rise / 100).toFixed(2)} − 1 = −{pct((1 - 1 / (1 + rise / 100)) * 100, 2)}</>} />
-        <Result label="If difficulty ends above the threshold" value={btc(after + hedge.shares)} note={<>Production plus a payout of {btc(hedge.shares)} from {hedge.shares.toFixed(2)} shares</>} />
-        <Result label="If it does not" value={btc(now)} note="Production at today's level; the shares pay nothing" />
+        <Result label="If difficulty ends just above the threshold" value={btc(outcome.aboveThreshold)} note={<>Production {btc(after)}, plus a payout of {btc(position.shares)} from {position.shares.toFixed(2)} shares, less the {btc(position.cost)} paid. A larger rise lowers production further.</>} />
+        <Result label="If it ends at or below the threshold" value={`${btc(outcome.atOrBelowWorst)} to ${btc(outcome.atOrBelowBest)}`} note={<>The shares pay nothing. Production is {btc(after)} if difficulty ends at the threshold and {btc(now)} if it does not rise, less the {btc(position.cost)} paid.</>} />
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-subtle">Either way the position costs <strong className="tabular text-body">{btc(hedge.cost)}</strong> at {price(p)} a share. It does not cover uptime, energy costs or the BTC price.</p>
-      <Basis difficulty={difficulty}>Illustrative, gross, before fees. A payout includes the amount paid; it is not all profit.</Basis>
+      <p className="mt-4 text-xs leading-relaxed text-subtle">The threshold is <strong className="tabular text-body">{threshold.toFixed(2)}T</strong>, current difficulty plus {rise}%. Yes pays only if difficulty ends above it. The position costs <strong className="tabular text-body">{btc(position.cost)}</strong> at {price(p)} a share, and both outcomes above take it off. It does not cover uptime, energy costs or the BTC price.</p>
+      <Basis difficulty={difficulty}>Illustrative, before trading fees. A payout includes the amount paid; it is not all profit.</Basis>
     </div>
   </div>
 }
 
 /** Independent miners: a view on difficulty, as a position with its payout and its loss. */
-export function ViewPosition({ difficulty }: { difficulty: DoorDifficulty }) {
+export function ViewPosition() {
   const [side, setSide] = useState<'above' | 'below'>('above')
   const [p, setP] = useState(0.4)
   const [amount, setAmount] = useState(0.01)
@@ -87,7 +97,7 @@ export function ViewPosition({ difficulty }: { difficulty: DoorDifficulty }) {
         <Result label={side === 'above' ? 'If difficulty ends above' : 'If it ends at or below'} value={`${s.payoutIfRight.toFixed(4)} cbBTC`} tone="up" note={<>Gross {pct(s.returnIfRight * 100, 0)}: (1 − {price(p)}) ÷ {price(p)}</>} />
         <Result label="If you are wrong" value={`−${amount.toFixed(3)} cbBTC`} tone="down" note="You lose the amount paid" />
       </div>
-      <Basis difficulty={difficulty}>Illustrative, gross, before fees. A payout includes the amount paid; it is not all profit. You can sell shares before settlement if there are orders on the other side.</Basis>
+      <Basis>Illustrative, gross, before fees. A payout includes the amount paid; it is not all profit. You can sell shares before settlement if there are orders on the other side.</Basis>
     </div>
   </div>
 }
@@ -95,7 +105,8 @@ export function ViewPosition({ difficulty }: { difficulty: DoorDifficulty }) {
 /** Pools and hosting: the BTC a pool's clients are expected to lose per epoch as difficulty rises. */
 export function PoolExposure({ difficulty }: { difficulty: DoorDifficulty }) {
   const [pool, setPool] = useState(20)
-  const now = btcPerEpoch(pool, difficulty.diffT)
+  if (!difficulty) return <Delayed />
+  const now = btcPerEpoch(pool, difficulty.diffT, difficulty.block)
   return <div className={panel}>
     <div className="grid content-start gap-6">
       <Slider label="Hashrate your clients point at you" value={pool} min={1} max={200} step={1} onChange={setPool} format={v => `${v} EH/s`} />
@@ -112,7 +123,7 @@ export function PoolExposure({ difficulty }: { difficulty: DoorDifficulty }) {
 }
 
 /** Funds and desks: a price as a probability, set against your own. */
-export function PriceView({ difficulty }: { difficulty: DoorDifficulty }) {
+export function PriceView() {
   const [p, setP] = useState(0.7)
   const [q, setQ] = useState(0.8)
   const gap = (q - p) * 100
@@ -128,7 +139,7 @@ export function PriceView({ difficulty }: { difficulty: DoorDifficulty }) {
         <Result label="If Yes wins" value={`+${pct((1 - p) / p * 100, 0)}`} tone="up" note={<>Gross: (1 − {price(p)}) ÷ {price(p)}</>} />
         <Result label="If Yes loses" value="−100%" tone="down" note="Of the amount paid" />
       </div>
-      <Basis difficulty={difficulty}>Illustrative, gross, before fees. A payout includes the amount paid; it is not all profit. A price is not a quote for your size.</Basis>
+      <Basis>Illustrative, gross, before fees. A payout includes the amount paid; it is not all profit. A price is not a quote for your size.</Basis>
     </div>
   </div>
 }
@@ -138,7 +149,8 @@ export function BorrowerCoverage({ difficulty }: { difficulty: DoorDifficulty })
   const [fleet, setFleet] = useState(2)
   const [repayment, setRepayment] = useState(20)
   const [change, setChange] = useState(10)
-  const now = btcPerDays(fleet, difficulty.diffT, 30)
+  if (!difficulty) return <Delayed />
+  const now = btcPerDays(fleet, difficulty.diffT, 30, difficulty.block)
   const after = afterChange(now, change)
   return <div className={panel}>
     <div className="grid content-start gap-6">

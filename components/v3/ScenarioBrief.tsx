@@ -30,13 +30,13 @@ function BriefIcon({ kind, className = '' }: { kind: 'document' | 'download' | '
 const actionClass = 'group flex min-h-16 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:cursor-wait disabled:opacity-50'
 
 
-export function ScenarioBrief({ inputs }: { inputs: ExposureInputs }) {
+export function ScenarioBrief({ inputs, startBlock }: { inputs: ExposureInputs; startBlock?: number }) {
   const [origin, setOrigin] = useState<string | null>(null)
   const [preparedAt, setPreparedAt] = useState<string | null>(null)
   const [context, setContext] = useState<ScenarioContext>({ preparedFor: '', decision: '', questions: '' })
   const [copy, setCopy] = useState<{ key: string; status: 'copied' | 'fallback' } | null>(null)
   const [download, setDownload] = useState<{ key: string; message: string } | null>(null)
-  const brief = useMemo(() => createScenarioBrief(inputs, preparedAt, origin ? scenarioUrl(inputs, origin) : null, context), [inputs, preparedAt, origin, context])
+  const brief = useMemo(() => createScenarioBrief(inputs, preparedAt, origin ? scenarioUrl(inputs, origin) : null, context, startBlock), [inputs, preparedAt, origin, context, startBlock])
 
   useEffect(() => { setOrigin(window.location.origin) }, [])
   useEffect(() => { setPreparedAt(new Date().toISOString()) }, [brief.briefKey])
@@ -61,7 +61,7 @@ export function ScenarioBrief({ inputs }: { inputs: ExposureInputs }) {
 
   function downloadBrief(concise = false) {
     try {
-      const snapshot = createScenarioBrief(inputs, new Date().toISOString(), scenarioUrl(inputs, window.location.origin), context)
+      const snapshot = createScenarioBrief(inputs, new Date().toISOString(), scenarioUrl(inputs, window.location.origin), context, startBlock)
       const blobUrl = URL.createObjectURL(new Blob([concise ? scenarioBriefConciseHtml(snapshot) : scenarioBriefHtml(snapshot)], { type: 'text/html;charset=utf-8' }))
       const link = document.createElement('a')
       link.href = blobUrl

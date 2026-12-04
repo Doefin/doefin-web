@@ -46,14 +46,54 @@ await check('all three hosting examples reproduce the actual calculator formula'
     assert.equal(Number(example.steps.at(-1)[1].slice(1)), Number(result.afterPool.toFixed(4)))
   })
 })
-await check('payback example replays the actual simulation and does not equate finite horizon to never', () => {
-  // The simulation moved out of the component into lib/fleet-payback.ts (#20); replay that helper.
+await check('payback example matches an independent reference across the halving, and does not equate finite horizon to never', () => {
+  // The simulation lives in lib/fleet-payback.ts (#20); the component must use it.
   assert.match(read('components/tools/PaybackModel.tsx'), /simulateFleetPayback\(v, /, 'PaybackModel must use the shared simulation')
-  const { simulateFleetPayback: simulate } = load('lib/fleet-payback.ts')
+  const { simulateFleetPayback: simulate, halvingMonth } = load('lib/fleet-payback.ts')
   const example = EXAMPLES.find(e => e.toolSlug === 'fleet-payback')
-  const low = simulate(example.calculatorInputs, 0), mid = simulate(example.calculatorInputs, 1.5), high = simulate(example.calculatorInputs, 4.5)
-  assert.equal(low.paybackMonth, 24); assert.equal(mid.paybackMonth, 38); assert.equal(high.paybackMonth, null)
-  assert.equal(Math.round(high.final), -17282); near(high.powerDay, 16.2)
+  const v = example.calculatorInputs
+  // Independent reference, written from the standard relations as in the 4 Dec 2026 audit:
+  // BTC a day = TH/s ÷ (D × 2^32 ÷ 600 ÷ 1e12) × 144 × (subsidy + fees), the subsidy halving
+  // every 210,000 blocks with the halving month split by days, pool fee and uptime applied,
+  // and no mining in a month where power would cost more than the BTC mined.
+  const reference = growth => {
+    const netTH = v.diffT * 1e12 * 2 ** 32 / 600 / 1e12
+    const halvingDay = (Math.ceil((v.block + 1) / 210000) * 210000 - v.block) / 144
+    const subsidyNow = 50 / 2 ** Math.floor(v.block / 210000)
+    let cum = -v.capex, payback = null, off = null
+    for (let m = 1; m <= v.months; m++) {
+      const pre = Math.max(0, Math.min(m * 30.4, halvingDay) - (m - 1) * 30.4), post = 30.4 - pre
+      const btc = v.th / (netTH * (1 + growth / 100) ** m) * 144 * (pre * subsidyNow + post * subsidyNow / 2 + 30.4 * v.fees) * (1 - v.poolFee / 100) * (v.uptime / 100)
+      const cost = v.th * v.jPerTh / 1000 * 24 * v.power * (v.uptime / 100) * 30.4
+      if (btc * v.price < cost) { off ??= m; continue }
+      cum += btc * v.price - cost
+      if (payback === null && cum >= 0) payback = m
+    }
+    return { payback, cum, off }
+  }
+  for (const growth of [0, 1.5, 4.5]) {
+    const actual = simulate(v, growth), expected = reference(growth)
+    assert.equal(actual.paybackMonth, expected.payback, `payback at ${growth}%`)
+    near(actual.final, expected.cum, 0.01)
+    assert.equal(actual.switchedOffFrom, expected.off, `switch-off at ${growth}%`)
+  }
+  // Pinned from the audit's own reference script (one-month fees 0.02779 BTC a block).
+  const audit = { ...v, fees: 0.02779 }
+  assert.equal(simulate(audit, 0).paybackMonth, 47); assert.equal(Math.round(simulate(audit, 0).final), 310)
+  assert.equal(simulate(audit, 1.5).paybackMonth, null); assert.equal(Math.round(simulate(audit, 1.5).final), -8362)
+  assert.equal(simulate(audit, 4.5).paybackMonth, null); assert.equal(Math.round(simulate(audit, 4.5).final), -12588)
+  // The published example reads its figures from the model.
+  const low = simulate(v, 0), mid = simulate(v, 1.5), high = simulate(v, 4.5)
+  const money = n => `${n < 0 ? '−' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`
+  assert.equal(halvingMonth(v), 17)
+  assert.ok(example.steps.some(row => row[1] === `month ${halvingMonth(v)}, at block 1,050,000`))
+  assert.ok(example.steps.some(row => row[1] === `${low.paybackMonth} months`))
+  assert.equal(mid.paybackMonth, null); assert.equal(high.paybackMonth, null)
+  assert.ok(example.steps.some(row => row[1] === money(mid.final)))
+  assert.ok(example.steps.some(row => row[1] === money(high.final)))
+  assert.ok(example.body[0].includes(`ending ${money(low.final)} ahead`))
+  assert.ok(example.body[1].includes(`from month ${mid.switchedOffFrom}`) && example.body[1].includes(`at 4.5% from month ${high.switchedOffFrom}`))
+  near(high.powerDay, 16.2)
   assert.ok(example.headline.includes('within 48 months'))
   assert.ok(!/to never|never returns|too small to hedge/.test(example.body.join(' ')))
 })

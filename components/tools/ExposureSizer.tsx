@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo } from 'react'
-import { calculateExposure, exposureBounds, exposureDefaults, normalizeExposureInputs, snapDifficultyChange } from '@/lib/exposure'
+import { calculateExposure, exposureBounds, exposureCrossesHalving, exposureDefaults, normalizeExposureInputs, SAMPLE_START_BLOCK, snapDifficultyChange } from '@/lib/exposure'
+import { difficultyNoteFor, feeNoteFor, formatSigned, formatUsd, priceNoteFor, type LiveInputs } from '@/lib/live-inputs'
 import { useCalculatorMeasurement } from '@/components/v3/Measurement'
 import { useSiteVersion } from '@/components/routing/SiteVersionContext'
 import { ScenarioBrief } from '@/components/v3/ScenarioBrief'
@@ -25,22 +26,31 @@ import styles from './workbench.module.css'
  *
  * The arithmetic is real: production is your share of network hashrate multiplied by
  * what the network issues over the horizon. Difficulty sets the denominator, so a
- * change in it moves production directly. Market inputs are illustrative until the
- * data pipeline is connected.
+ * change in it moves production directly. Starting difficulty, fees and the BTC price
+ * start from live readings when the page has them, and from labelled samples otherwise.
  */
 const SLUG = 'difficulty-exposure'
 const DEFAULTS = exposureDefaults
-/** Current network difficulty, read on the server, replaces the stored default when present. */
-export type LiveDifficulty = { diffT: number; block: number }
 const BOUNDS = exposureBounds
 
-export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { enhanced?: boolean; nextStep?: React.ReactNode; liveDifficulty?: LiveDifficulty }) {
+/** Live readings, read on the server, replace the stored samples when present. */
+export function liveExposureDefaults(live?: LiveInputs) {
+  return {
+    ...DEFAULTS,
+    ...(live?.difficulty ? { diffT: live.difficulty.diffT } : {}),
+    ...(live?.fee ? { fees: live.fee.btc } : {}),
+    ...(live?.price ? { price: live.price.usd } : {}),
+  }
+}
+
+export function ExposureSizer({ enhanced = false, nextStep, live }: { enhanced?: boolean; nextStep?: React.ReactNode; live?: LiveInputs }) {
   const isV3 = useSiteVersion() === 'v3'
-  const defaults = useMemo(() => liveDifficulty ? { ...DEFAULTS, diffT: liveDifficulty.diffT } : DEFAULTS, [liveDifficulty])
-  const difficultyNote = liveDifficulty ? `Starts at current network difficulty, ${liveDifficulty.diffT}T at block ${liveDifficulty.block.toLocaleString('en-US')}. Change it to model another level.` : `Your chosen model input. The ${DEFAULTS.diffT}T default is a past level, not live difficulty.`
+  const defaults = useMemo(() => liveExposureDefaults(live), [live])
+  const startBlock = live?.difficulty?.block ?? SAMPLE_START_BLOCK
   const [v, writeV] = useUrlState(defaults, enhanced || isV3 ? BOUNDS : undefined, normalizeExposureInputs)
+  const difficultyNote = difficultyNoteFor(v.diffT, live, DEFAULTS.diffT)
   const presets = presetsFor(SLUG)
-  const out = useMemo(() => calculateExposure(v), [v])
+  const out = useMemo(() => calculateExposure(v, startBlock), [v, startBlock])
 
   const measurement = useCalculatorMeasurement(SLUG, Object.values(out).every(Number.isFinite) && out.base >= 0 && v.diffT > 0, isV3)
   const setV = (next: typeof v) => {
@@ -50,21 +60,21 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
   const sampleV = (next: typeof v, source: 'sample' | 'example' = 'sample') => { measurement.markSample(source); writeV(next) }
 
   const btc = (n: number) => `${n.toFixed(3)} BTC`
-  const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+  const usd = (n: number) => formatUsd(n)
 
   return (
     <>
       <ToolShell
         preciseInputs={enhanced}
-        onReset={() => sampleV(DEFAULTS)}
+        onReset={() => sampleV(defaults)}
         mobileResult={<span><strong>{btc(out.spreadBtc)}</strong> <small>production difference · {out.weeks} weeks<br />Easier case minus harder case</small></span>}
         inputs={
           <>
             {presets.length ? (
               <Presets
                 items={presets}
-                onPick={(vals) => sampleV({ ...DEFAULTS, ...vals } as typeof DEFAULTS, 'example')}
-                activeName={matchPreset(v, DEFAULTS, presets)}
+                onPick={(vals) => sampleV({ ...defaults, ...vals } as typeof DEFAULTS, 'example')}
+                activeName={matchPreset(v, defaults, presets)}
               />
             ) : null}
 
@@ -78,12 +88,14 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
                 hint={hintFor(SLUG, "How far ahead")} />
               </InputSection>
               <InputSection number="02" title="Market assumptions" description="Use your own price and fee expectations.">
-<Slider id="fees" label="Expected fees" unit="BTC / block" value={v.fees} min={0} max={0.5} step={0.01}
-                onChange={(n) => setV({ ...v, fees: n })} format={(n) => n.toFixed(2)}
+<div><Slider id="fees" label="Expected fees" unit="BTC / block" value={v.fees} min={0} max={0.5} step={0.001}
+                onChange={(n) => setV({ ...v, fees: n })} format={(n) => n.toFixed(3)}
                 hint={hintFor(SLUG, "Expected fees")} />
-<Slider id="price" label="Bitcoin price" unit="USD" value={v.price} min={20000} max={200000} step={1000}
+                <p className="mt-2 text-xs leading-relaxed text-subtle">{feeNoteFor(v.fees, live)}</p></div>
+<div><Slider id="price" label="Bitcoin price" unit="USD" value={v.price} min={20000} max={200000} step={1}
                 onChange={(n) => setV({ ...v, price: n })} format={(n) => `$${(n / 1000).toFixed(0)}k`}
                 hint={hintFor(SLUG, "Bitcoin price")} />
+                <p className="mt-2 text-xs leading-relaxed text-subtle">{priceNoteFor(v.price, live)}</p></div>
               </InputSection>
               <InputSection wideFirst number="03" title="Difficulty range" description="Set a starting difficulty, then choose an easier and a harder scenario.">
                 <div><Slider id="diffT" label="Starting difficulty" unit="T" value={v.diffT} min={1} max={1000} step={0.01}
@@ -108,10 +120,10 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
               <Slider id="epochs" label="How far ahead" unit={`epochs · ~${out.weeks} weeks`} value={v.epochs} min={1} max={13} step={1}
                 onChange={(n) => setV({ ...v, epochs: n })}
                 hint={hintFor(SLUG, "How far ahead")} />
-              <Slider id="fees" label="Expected fees" unit="BTC / block" value={v.fees} min={0} max={0.5} step={0.01}
-                onChange={(n) => setV({ ...v, fees: n })} format={(n) => n.toFixed(2)}
+              <Slider id="fees" label="Expected fees" unit="BTC / block" value={v.fees} min={0} max={0.5} step={0.001}
+                onChange={(n) => setV({ ...v, fees: n })} format={(n) => n.toFixed(3)}
                 hint={hintFor(SLUG, "Expected fees")} />
-              <Slider id="price" label="Bitcoin price" unit="USD" value={v.price} min={20000} max={200000} step={1000}
+              <Slider id="price" label="Bitcoin price" unit="USD" value={v.price} min={20000} max={200000} step={1}
                 onChange={(n) => setV({ ...v, price: n })} format={(n) => `$${(n / 1000).toFixed(0)}k`}
                 hint={hintFor(SLUG, "Bitcoin price")} />
 
@@ -157,7 +169,7 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
             <Readout>
               Over {out.weeks} weeks of target block time, expected BTC production at starting difficulty is {btc(out.base)}.
               At {v.high.toFixed(1)}% higher difficulty, it estimates {btc(out.atHigh)}:{' '}
-              <strong>{out.lossHigh.toFixed(3)} BTC less</strong> at the same hashrate, all else equal. At your chosen BTC price, that difference is about {usd(out.lossHigh * v.price)}. This is a production estimate, before costs.
+              <strong>{out.lossHigh.toFixed(3)} BTC less</strong> at the same hashrate, all else equal. At your chosen BTC price, that difference is about {usd(out.lossHigh * v.price)}. This is a production estimate, before costs.{exposureCrossesHalving(v.epochs, startBlock) ? ' The period crosses a halving, so blocks after it pay half the subsidy.' : ''}
             </Readout>
             {!isV3 ? nextStep : null}
 
@@ -193,7 +205,7 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
                 },
                 {
                   k: 'Harder case vs starting case',
-                  v: btc(-out.lossHigh),
+                  v: `${formatSigned(-out.lossHigh, 3)} BTC`,
                   hint: resultHintFor(SLUG, 'Worst case vs today'),
                 },
               ]}
@@ -218,7 +230,7 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
           </thead>
           <tbody>
             {[
-              [`${v.low.toFixed(1)}%`, out.atLow, out.gainLow],
+              [`${formatSigned(v.low, 1)}%`, out.atLow, out.gainLow],
               ['unchanged', out.base, 0],
               [`+${v.high.toFixed(1)}%`, out.atHigh, -out.lossHigh],
             ].map(([label, p, d]) => (
@@ -226,14 +238,14 @@ export function ExposureSizer({ enhanced = false, nextStep, liveDifficulty }: { 
                 <td className="tabular px-4 py-3 text-subtle">{label as string}</td>
                 <td className="tabular px-4 py-3 text-subtle">{btc(p as number)}</td>
                 <td className={`tabular px-4 py-3 ${(d as number) > 0 ? 'text-up' : (d as number) < 0 ? 'text-down' : 'text-muted'}`}>
-                  {(d as number) === 0 ? '—' : `${(d as number) > 0 ? '+' : ''}${(d as number).toFixed(3)} BTC`}
+                  {(d as number) === 0 ? '—' : `${formatSigned(d as number, 3, true)} BTC`}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {isV3 ? <ScenarioBrief inputs={v} /> : null}
+      {isV3 ? <ScenarioBrief inputs={v} startBlock={startBlock} /> : null}
     </>
   )
 }

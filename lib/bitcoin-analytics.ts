@@ -1,6 +1,6 @@
 import 'server-only'
 import { apiBaseUrl } from '@/lib/environment'
-import { apiFailure, parseCurrentHashrate, parseDifficultyAnalytics, type BackendData, type CurrentHashrate, type DifficultyAnalytics } from './bitcoin-analytics-contract'
+import { apiFailure, parseAverageFee, parseCurrentHashrate, parseDifficultyAnalytics, type AverageFee, type BackendData, type CurrentHashrate, type DifficultyAnalytics } from './bitcoin-analytics-contract'
 
 const apiBase = apiBaseUrl
 // Difficulty and hashrate move with each block, about every ten minutes. Five minutes
@@ -31,3 +31,4 @@ async function fetchEndpoint<T>(path: string, parse: (value: unknown) => T | nul
 
 export const getDifficultyAnalytics = () => fetchEndpoint<DifficultyAnalytics>('/v1/block/analytics', parseDifficultyAnalytics)
 export const getCurrentHashrate = () => fetchEndpoint<CurrentHashrate>('/v3/bitcoin/hashrate/current', parseCurrentHashrate)
+export const getAverageFee = () => fetchEndpoint<AverageFee>('/v3/bitcoin/fees/average', parseAverageFee)

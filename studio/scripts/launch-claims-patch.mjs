@@ -20,15 +20,17 @@ for (const doc of docs) {
   console.log(`${apply ? 'Patching' : 'Would patch'} ${doc._id}: ${pending.map(patch => patch.path).join(', ')}`)
   if (!apply) continue
   // Objects keep their _key and _type; only the fields the patch names change.
-  const set = Object.fromEntries(pending.filter(patch => patch.after !== null).map(patch => {
+  const inserts = pending.filter(patch => patch.items)
+  const set = Object.fromEntries(pending.filter(patch => !patch.items && patch.after !== null).map(patch => {
     const current = valueAt(doc, patch.path)
     return [patch.path, typeof patch.after === 'string' ? patch.after : { ...current, ...patch.after }]
   }))
-  const unset = pending.filter(patch => patch.after === null).map(patch => patch.path)
+  const unset = pending.filter(patch => !patch.items && patch.after === null).map(patch => patch.path)
   try {
     let change = client.patch(doc._id).ifRevisionId(doc._rev)
     if (Object.keys(set).length) change = change.set(set)
     if (unset.length) change = change.unset(unset)
+    for (const patch of inserts) change = change.insert('after', `${patch.path}[_key=="${patch.insertAfter}"]`, patch.items)
     await change.commit()
     report.patched.push(...pending.map(patch => `${doc._id} ${patch.path}`))
   } catch (error) { report.skipped.push(`${doc._id}: ${error.message}`) }

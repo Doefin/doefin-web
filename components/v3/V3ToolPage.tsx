@@ -8,7 +8,9 @@ import { previewTools, getPreviewTool, examplesFor, guideDiscovery } from '@/con
 import { preview } from '@/lib/preview'
 import { jsonLd, pageNodeId, publisherRef } from '@/lib/seo'
 import { BreadcrumbData } from '@/components/content/Breadcrumbs'
-import { getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
+import { getAverageFee, getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
+import { getBtcPrice } from '@/lib/server/btc-price'
+import type { LiveInputs } from '@/lib/live-inputs'
 import { difficultyFreshness } from '@/lib/bitcoin-analytics-contract'
 import { site } from '@/lib/site'
 export const generateStaticParams = () => previewTools().map(({ slug }) => ({ slug }))
@@ -30,11 +32,15 @@ export default async function V3ToolPage({ params }: { params: Promise<{ slug: s
   const tool = getPreviewTool(slug)
   if (!tool || !previewTools().some(t => t.slug === slug)) notFound()
   const examples = examplesFor(slug)
-  const [{guides,unavailable}, analytics] = await Promise.all([guideDiscovery(), getDifficultyAnalytics()])
-  // Calculators start from current difficulty when the reading is current; otherwise from their stored default.
-  const liveDifficulty = analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current'
-    ? { diffT: Math.round(analytics.data.current_difficulty / 1e10) / 100, block: analytics.data.current_block_height }
-    : undefined
+  const [{guides,unavailable}, analytics, price, fee] = await Promise.all([guideDiscovery(), getDifficultyAnalytics(), getBtcPrice(), getAverageFee()])
+  // Calculators start from live readings when each is current; otherwise from their labelled samples.
+  const live: LiveInputs = {
+    difficulty: analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current'
+      ? { diffT: Math.round(analytics.data.current_difficulty / 1e10) / 100, block: analytics.data.current_block_height }
+      : undefined,
+    price: price ?? undefined,
+    fee: fee.status === 'available' ? { btc: Math.round(fee.data.avgFeeBtc * 1000) / 1000, blocks: fee.data.blocksCounted } : undefined,
+  }
   const guide = guides.find(row=>row.slug===slug)?.guide
   const active = tools.find(t => t.slug === slug)!
   return <GuidesPublicationProvider slugs={unavailable ? null : guides.map(row=>row.slug)}><Container className="pb-14 pt-8 sm:pt-10 [overflow-wrap:anywhere]">
@@ -55,9 +61,9 @@ export default async function V3ToolPage({ params }: { params: Promise<{ slug: s
     </nav>
     <div className="mb-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-3 border-l-2 border-brand pl-4 text-xs leading-relaxed text-subtle">
       <p className="max-w-xl"><strong className="font-semibold text-body">{tool.use}</strong><br />{tool.limit}</p>
-      <p className="sm:max-w-xs">The default inputs are examples from <time dateTime="2026-09-17">17 September 2026</time>. Type a value and press Enter, or drag a slider. Your inputs are saved in the page URL.</p>
+      <p className="sm:max-w-xs">Difficulty, fees and the BTC price start from live readings where the tool uses them. Other inputs are samples. Type a value and press Enter, or drag a slider. Your inputs are saved in the page URL.</p>
     </div>
-    <PreviewCalculator slug={slug} liveDifficulty={liveDifficulty} />
+    <PreviewCalculator slug={slug} live={live} />
     <details className="mt-7 rounded-panel border border-white/10 bg-surface/40 p-5">
       <summary className="cursor-pointer text-sm font-bold">Assumptions and limits</summary>
       <p className="mt-4 max-w-3xl text-sm leading-[1.75] text-subtle">{tool.assumptions}</p>

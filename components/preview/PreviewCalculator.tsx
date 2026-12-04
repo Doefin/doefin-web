@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Link from '@/components/routing/SiteLink'
-import { ExposureSizer, type LiveDifficulty } from '@/components/tools/ExposureSizer'
+import { ExposureSizer } from '@/components/tools/ExposureSizer'
+import type { LiveInputs } from '@/lib/live-inputs'
 import { HostingCalculator } from '@/components/tools/HostingCalculator'
 import { PaybackModel } from '@/components/tools/PaybackModel'
 import { preview } from '@/lib/preview'
@@ -14,12 +15,12 @@ function Action({ href, title, children }: { href: string; title: string; childr
   </div>
 }
 
-export function PreviewCalculator({ slug, liveDifficulty }: { slug: string; liveDifficulty?: LiveDifficulty }) {
+export function PreviewCalculator({ slug, live }: { slug: string; live?: LiveInputs }) {
   const [savedQuote, setSavedQuote] = useState<number | null>(null)
-  if (slug === 'difficulty-exposure') return <ExposureSizer enhanced liveDifficulty={liveDifficulty} nextStep={
+  if (slug === 'difficulty-exposure') return <ExposureSizer enhanced live={live} nextStep={
     <Action href={preview.settlement} title="Understand settlement">See how a binary contract differs from the production range you just estimated.</Action>
   } />
-  if (slug === 'fleet-payback') return <PaybackModel enhanced liveDifficulty={liveDifficulty} nextStep={
+  if (slug === 'fleet-payback') return <PaybackModel enhanced live={live} nextStep={
     <Action href={preview.exposure} title="Explore difficulty exposure">Look at the production effect separately from power cost and capital recovery.</Action>
   } />
   return <HostingCalculator enhanced nextStep={rate =>

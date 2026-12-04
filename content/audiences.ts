@@ -276,8 +276,8 @@ const audiences: readonly AudiencePage[] = [
     ],
     "widget": {
       "kind": "pool-exposure",
-      "title": "Your clients' expected BTC per 1% rise",
-      "intro": "Enter your pool or hosted hashrate in EH/s. See how much less BTC your clients are expected to produce per epoch (2,016 blocks) for each 1% difficulty rise.",
+      "title": "Your clients' expected BTC lost to a difficulty rise",
+      "intro": "Enter your pool or hosted hashrate in EH/s. See how much less BTC your clients are expected to produce per epoch (2,016 blocks) if difficulty rises 1%, 5% or 10%.",
       "tool": {
         "label": "Estimate one client's exposure",
         "href": "/tools/difficulty-exposure"
