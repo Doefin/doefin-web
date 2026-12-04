@@ -11,7 +11,6 @@ import { getLandingHistory } from '@/lib/server/landing-history'
 import { DataSeries } from '../DataDetail'
 import { getDifficultyAnalytics } from '@/lib/bitcoin-analytics'
 import { difficultyFreshness } from '@/lib/bitcoin-analytics-contract'
-import { exposureDefaults } from '@/lib/exposure'
 import { dateLong, int } from '@/lib/format'
 import type { AudiencePage } from '@/content/audience-types'
 import { BorrowerCoverage, CopyCitation, FleetShortfall, PoolExposure, PriceView, ViewPosition, type DoorDifficulty } from './DoorWidgets'
@@ -53,9 +52,9 @@ function MediaFigure({ history, analytics }: { history: History; analytics: Anal
 function Widget({ page, difficulty, history, analytics }: { page: AudiencePage; difficulty: DoorDifficulty; history: History; analytics: Analytics }) {
   switch (page.widget?.kind) {
     case 'fleet-shortfall': return <FleetShortfall difficulty={difficulty} />
-    case 'view-position': return <ViewPosition difficulty={difficulty} />
+    case 'view-position': return <ViewPosition />
     case 'pool-exposure': return <PoolExposure difficulty={difficulty} />
-    case 'price-view': return <PriceView difficulty={difficulty} />
+    case 'price-view': return <PriceView />
     case 'borrower-coverage': return <BorrowerCoverage difficulty={difficulty} />
     case 'media-figure': return <><MediaFigure history={history} analytics={analytics} /><div className="mt-6"><DataSeries metric="difficultyT" history={history} /></div></>
     default: return null
@@ -73,7 +72,8 @@ export default async function DoorPage({ params }: { params: Promise<Params> }) 
   const [history, analytics] = await Promise.all([getLandingHistory(), getDifficultyAnalytics()])
   const proof = page.proof ? await audienceProof(page.proof, history) : null
   const live = analytics.status === 'available' && difficultyFreshness(analytics.data) === 'current' ? analytics.data : null
-  const difficulty: DoorDifficulty = live ? { diffT: Math.round(live.current_difficulty / 1e10) / 100, live: true, block: live.current_block_height } : { diffT: exposureDefaults.diffT, live: false }
+  // A late reading shows Data delayed in the widgets, never a substitute difficulty.
+  const difficulty: DoorDifficulty = live ? { diffT: Math.round(live.current_difficulty / 1e10) / 100, block: live.current_block_height } : null
   const path = `/for/${page.slug}`
   return <Container className="pb-14 pt-6 sm:pb-20 sm:pt-8">
     <BreadcrumbData items={[{ name: page.navLabel, href: path }]} />
