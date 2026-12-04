@@ -165,15 +165,15 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
         },
         {
             "label": "Expected fees",
-            "means": "Average transaction fees per block, added to the fixed 3.125 BTC subsidy.",
-            "whereToFind": "Use pool or block data to inform your own assumption.",
-            "typical": "0.05 BTC per block is an illustrative sample."
+            "means": "Average transaction fees per block, added to the block subsidy.",
+            "whereToFind": "Starts at the live average. Use pool or block data to set your own.",
+            "typical": "0–0.5 BTC per block."
         },
         {
             "label": "Bitcoin price",
             "means": "Converts the spread to USD. It changes no BTC result.",
-            "whereToFind": "Choose a scenario price. This page supplies no live price or price prediction.",
-            "typical": "$20,000–$200,000; the default is illustrative."
+            "whereToFind": "Starts at the live price from mempool.space. Enter your own scenario price; this page makes no price prediction.",
+            "typical": "$20,000–$200,000."
         },
         {
             "label": "Best case: difficulty falls by",
@@ -213,11 +213,8 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
             "values": {
                 "eh": 0.2,
                 "epochs": 1,
-                "diffT": 127.48,
                 "low": -1,
-                "high": 3,
-                "fees": 0.05,
-                "price": 60000
+                "high": 3
             }
         },
         {
@@ -226,11 +223,8 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
             "values": {
                 "eh": 0.8,
                 "epochs": 4,
-                "diffT": 127.48,
                 "low": -4,
-                "high": 12,
-                "fees": 0.05,
-                "price": 64000
+                "high": 12
             }
         },
         {
@@ -239,19 +233,16 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
             "values": {
                 "eh": 5,
                 "epochs": 13,
-                "diffT": 127.48,
                 "low": -5,
-                "high": 15,
-                "fees": 0.05,
-                "price": 64000
+                "high": 15
             }
         }
     ],
     "watchOut": [
         "The spread between scenarios is not a loss. Compare the harder case with unchanged difficulty separately.",
-        "Defaults are illustrative, not live or forecast inputs. Set scenarios for the whole horizon.",
+        "Live starting values are readings, not forecasts. Set scenarios for the whole horizon.",
         "Each scenario applies its difficulty from the start. A gradual path produces different results.",
-        "The model fixes subsidy, hashrate and target block timing. It excludes subsidy changes, pool fees and operating costs."
+        "The model fixes hashrate and target block timing. It excludes pool fees and operating costs."
     ]
 },
   "fleet-payback": {
@@ -278,10 +269,22 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
             "typical": "Sample 15 J/TH; supported input 12–40 J/TH."
         },
         {
+            "label": "Uptime",
+            "means": "The share of hours the fleet runs. It scales both revenue and power used.",
+            "whereToFind": "Pool records of hours online. Do not count downtime again if your hashrate is already an average.",
+            "typical": "Sample 100%; supported input 50–100%."
+        },
+        {
             "label": "All-in power cost",
             "means": "The cost assigned to each modelled kWh. Other costs are not automatically added.",
             "whereToFind": "Your billing assumptions. Record any approximation used to fold another cost into this rate.",
             "typical": "Sample $0.045/kWh; supported input $0.02–$0.15/kWh."
+        },
+        {
+            "label": "Pool fee",
+            "means": "The share of mining revenue your pool keeps.",
+            "whereToFind": "Your pool agreement or its published fee schedule.",
+            "typical": "Sample 2%; supported input 0–10%."
         },
         {
             "label": "What you paid up front",
@@ -292,8 +295,14 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
         {
             "label": "Bitcoin price",
             "means": "A constant USD price for all modelled BTC revenue.",
-            "whereToFind": "Choose and document a scenario price; this page supplies no price forecast.",
-            "typical": "Sample $90,000; supported input $20,000–$200,000."
+            "whereToFind": "Starts at the live price from mempool.space. Enter your own scenario price; this page makes no price forecast.",
+            "typical": "Supported input $20,000–$200,000."
+        },
+        {
+            "label": "Transaction fees",
+            "means": "Average fees per block, added to the block subsidy. The model holds them constant.",
+            "whereToFind": "Starts at the live average. Use pool or block data to set your own.",
+            "typical": "Supported input 0–0.5 BTC per block."
         },
         {
             "label": "Difficulty growth guess",
@@ -305,7 +314,7 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
     "resultHints": [
         {
             "figure": "Payback",
-            "hint": "The first month the central scenario recovers the initial outlay after power costs. Costs outside your inputs are excluded."
+            "hint": "The first month the central scenario recovers the initial outlay after power and pool fees. Costs outside your inputs are excluded."
         },
         {
             "figure": "Monthly difficulty growth",
@@ -316,8 +325,28 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
             "hint": "Revenue minus power cost and initial outlay in the model. A negative balance does not tell you whether payback could happen later."
         },
         {
+            "figure": "Block reward halves",
+            "hint": "The subsidy halves every 210,000 blocks. The model counts 144 blocks a day from the starting block, so the month is approximate."
+        },
+        {
+            "figure": "Fleet switched off",
+            "hint": "In any month where power would cost more than the BTC mined, the model stops mining and adds nothing."
+        },
+        {
+            "figure": "Hashprice",
+            "hint": "Expected revenue per PH/s per day at starting difficulty: block subsidy plus fees, before the pool fee."
+        },
+        {
+            "figure": "Power cost per BTC mined",
+            "hint": "Power cost for each BTC the fleet mines today, after the pool fee. It leaves out the outlay and other costs."
+        },
+        {
+            "figure": "Break-even power price",
+            "hint": "The power rate at which today's revenue, after the pool fee, just pays for power."
+        },
+        {
             "figure": "Power cost per day",
-            "hint": "Hashrate × efficiency ÷ 1,000 × 24 × power rate. The model holds it constant."
+            "hint": "Hashrate × efficiency ÷ 1,000 × 24 × power rate × uptime. The model holds it constant."
         }
     ],
     "presets": [
@@ -329,7 +358,6 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
                 "jPerTh": 12.5,
                 "power": 0.035,
                 "capex": 15000,
-                "price": 90000,
                 "growth": 1.5
             }
         },
@@ -341,7 +369,6 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
                 "jPerTh": 12.5,
                 "power": 0.065,
                 "capex": 18000,
-                "price": 90000,
                 "growth": 1.5
             }
         },
@@ -353,16 +380,15 @@ export const TOOL_MICRO: Record<string, ToolMicro> = {
                 "jPerTh": 12.5,
                 "power": 0.078,
                 "capex": 18000,
-                "price": 90000,
                 "growth": 1.5
             }
         }
     ],
     "watchOut": [
-        "The subsidy stays fixed at 3.125 BTC. A horizon crossing a halving needs a different model.",
+        "The subsidy follows the block height, so it halves for any month after a halving.",
         "The model does not validate whether fleet size, equipment cost and power assumptions are consistent.",
         "No payback within the modelled horizon does not establish what happens after it.",
-        "Transaction fees, pool fees, downtime, repairs, tax, financing and resale value are not separate inputs."
+        "Repairs, tax, financing and resale value are not inputs."
     ]
 },
 

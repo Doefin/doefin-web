@@ -13,7 +13,7 @@ export function CashPositionChart({ series, capex, months }: {
     const abs = Math.abs(n)
     const [divisor, suffix] = abs >= 1e9 ? [1e9, 'B'] : abs >= 1e6 ? [1e6, 'M'] : abs >= 1e3 ? [1e3, 'K'] : [1, '']
     const amount = divisor === 1 ? String(Math.round(abs)) : (abs / divisor).toFixed(1).replace(/\.0$/, '')
-    return `${n < 0 ? '-' : ''}$${amount}${suffix}`
+    return `${n < 0 ? '−' : ''}$${amount}${suffix}`
   }
   const end = series[series.length - 1].cum
   return <figure className="mt-6 rounded-xl border border-white/[0.07] bg-ink/30 p-4">

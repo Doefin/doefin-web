@@ -11,7 +11,7 @@ const tools: PreviewTool[] = [
     description: 'Compare the BTC your fleet could produce across two difficulty scenarios. Start with a sample, then enter your own assumptions.',
     use: 'Estimate how a difficulty change affects production over a fixed period.',
     limit: 'This is not a contract payout or an order size.',
-    assumptions: 'The model keeps hashrate, average fees and the 3.125 BTC block subsidy fixed. Each modelled epoch lasts approximately two weeks at the target block interval; actual epochs can differ. Each difficulty scenario applies for the whole period. Uptime and pool fees are excluded.',
+    assumptions: 'The model keeps hashrate and average fees fixed. The block subsidy follows the block height, so it halves every 210,000 blocks. Each modelled epoch lasts approximately two weeks at the target block interval; actual epochs can differ. Each difficulty scenario applies for the whole period. Uptime and pool fees are excluded.',
     learning: { href: preview.tutorial, title: 'Follow a worked exposure example', text: 'Understand each input and check your result, step by step.' } },
   { slug: 'hosting-effective-rate', title: 'Compare the cost behind the quote.', seoTitle: 'Hosting cost calculator: effective cost per kWh',
     description: 'Work out what a hosting quote costs once fees, paid downtime and curtailment are counted. Save one quote, then enter another to compare.',
@@ -23,7 +23,7 @@ const tools: PreviewTool[] = [
     description: 'Compare when a fleet could recover its initial outlay under three difficulty-growth paths. Start with a sample, then enter your own assumptions.',
     use: 'Compare simple cash-flow scenarios for the same fleet.',
     limit: 'A payback estimate is not a guaranteed return.',
-    assumptions: 'This simplified model holds BTC price, efficiency and the 3.125 BTC subsidy constant, including across any future halving. It excludes transaction fees, pool fees, downtime, tax, financing and resale value. Use the comparison to test your assumptions. It is not a complete investment model.',
+    assumptions: 'This simplified model holds BTC price, efficiency and transaction fees constant. The block subsidy follows the block height, so it halves every 210,000 blocks. Pool fee and uptime are inputs. A month in which power would cost more than the BTC mined is not mined. The model excludes repairs, tax, financing and resale value. Use the comparison to test your assumptions. It is not a complete investment model.',
     learning: { href: '/data/difficulty', title: 'Check past difficulty growth', text: 'See every adjustment since 2009 before you choose a growth assumption.' } },
 ]
 
