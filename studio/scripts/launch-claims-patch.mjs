@@ -26,12 +26,19 @@ for (const doc of docs) {
     return [patch.path, typeof patch.after === 'string' ? patch.after : { ...current, ...patch.after }]
   }))
   const unset = pending.filter(patch => !patch.items && patch.after === null).map(patch => patch.path)
+  // A patch holds one insert at most (a second .insert() replaces the first), so each insert gets
+  // its own patch. They run in one transaction; the first carries the revision check.
+  const ops = []
+  if (Object.keys(set).length) ops.push(change => change.set(set))
+  if (unset.length) ops.push(change => change.unset(unset))
+  for (const patch of inserts) ops.push(change => change.insert('after', `${patch.path}[_key=="${patch.insertAfter}"]`, patch.items))
   try {
-    let change = client.patch(doc._id).ifRevisionId(doc._rev)
-    if (Object.keys(set).length) change = change.set(set)
-    if (unset.length) change = change.unset(unset)
-    for (const patch of inserts) change = change.insert('after', `${patch.path}[_key=="${patch.insertAfter}"]`, patch.items)
-    await change.commit()
+    let transaction = client.transaction()
+    ops.forEach((op, index) => {
+      const change = client.patch(doc._id)
+      transaction = transaction.patch(op(index === 0 ? change.ifRevisionId(doc._rev) : change))
+    })
+    await transaction.commit()
     report.patched.push(...pending.map(patch => `${doc._id} ${patch.path}`))
   } catch (error) { report.skipped.push(`${doc._id}: ${error.message}`) }
 }
