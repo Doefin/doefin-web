@@ -228,6 +228,18 @@ the data pages comes from the open datasets above; the homepage and audience pag
 **Data delayed** and shows no substitute values. Never put a made-up number on a page;
 labelled worked examples and calculator presets are the only exceptions. Each environment reads only its own API (`lib/environment.ts`).
 
+**Calculators** (`/tools/*`) start from live readings: difficulty and block from the data API,
+the average fee per block from the data API (`getAverageFee`), and the BTC/USD price. The price
+is **the one live figure read from outside the data API**: the data API has none, so
+`lib/server/btc-price.ts` reads mempool.space's public price endpoint on the server, cached for
+five minutes, and the page names the source and the time. When a reading is missing, that input
+starts from its labelled sample (127.48T at block 978,671, a sample fee, a sample price); the
+note under the input says so. The audience-page widgets are stricter: no live difficulty means
+**Data delayed** and no figures. Every calculator takes the block subsidy from the block height
+(`subsidyOverBlocks` in `lib/difficulty-impact.ts`), never a fixed 3.125 BTC.
+`npm run checks:static` includes `check-calculator-maths`, which holds every tool to an
+independent block-by-block reference, with one case per tool that crosses a halving.
+
 ## What this project deliberately does not have
 
 Sanity is integrated for glossary, V3 topics/articles and Docs, with existing project roles and an
