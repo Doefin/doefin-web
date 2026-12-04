@@ -6,8 +6,13 @@
  *
  * Doefin publishes no forecast of its own: the only estimate is the next-adjustment formula on
  * /methodology/next-adjustment-estimate.
+ *
+ * The calculator guides' corrections from the calculator audit of 4 December 2026 live in
+ * calculator-guides.mjs and run through the same scripts.
  */
-export const PATCHES = [
+import { GUIDE_PATCHES } from './calculator-guides.mjs'
+
+const CLAIM_PATCHES = [
   {
     id: 'author-doefin-research',
     why: 'Doefin publishes no forecasts; Doefin Research publishes the open datasets.',
@@ -83,6 +88,8 @@ export const PATCHES = [
   },
 ]
 
+export const PATCHES = [...CLAIM_PATCHES, ...GUIDE_PATCHES]
+
 /** The value at a patch path: plain keys, [index] and [_key=="…"] steps. */
 export function valueAt(doc, path) {
   let value = doc
@@ -110,6 +117,13 @@ export function matches(value, expected) {
  */
 export function stateOf(doc, patch) {
   const value = valueAt(doc, patch.path)
+  // Insert patches: done once every entry is there, pending while none is and the anchor exists.
+  if (patch.items) {
+    if (!Array.isArray(value)) return 'changed'
+    const present = patch.items.filter(item => value.some(row => row?._key === item._key)).length
+    if (present === patch.items.length) return 'done'
+    return present === 0 && value.some(row => row?._key === patch.insertAfter) ? 'pending' : 'changed'
+  }
   if (patch.after === null ? value === undefined : matches(value, patch.after)) return 'done'
   if (matches(value, patch.before)) return 'pending'
   return 'changed'

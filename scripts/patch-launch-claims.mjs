@@ -44,7 +44,8 @@ for (const patch of PATCHES) {
   const state = doc ? stateOf(doc, patch) : 'missing'
   counts[state]++
   console.log(`\n${patch.id} ${patch.path}: ${state}\n  ${patch.why}`)
-  if (state === 'pending') console.log(`    - ${show(patch.before)}\n    + ${patch.after === null ? '(removed)' : show(patch.after)}`)
+  if (state === 'pending' && patch.items) console.log(`    + after ${patch.insertAfter}: ${show(patch.items)}`)
+  else if (state === 'pending') console.log(`    - ${show(patch.before)}\n    + ${patch.after === null ? '(removed)' : show(patch.after)}`)
   if (state === 'changed') console.log(`    now: ${show(valueAt(doc, patch.path))}\n    Edited since the audit: left alone. Check it by hand.`)
 }
 console.log(`\nPreview: ${counts.pending} to patch, ${counts.done} already done, ${counts.changed} edited since, ${counts.missing} missing. No changes made.`)
