@@ -1,6 +1,8 @@
 /** Exact rational arithmetic keeps entered decimal amounts through every estimate.
- * Mirrors app/lib/minersView/math.ts: 2016 blocks, current subsidy, two-decimal
- * protection payout sizing before price multiplication. No order amounts are sent.
+ * Mirrors app/lib/minersView/math.ts: 2016 blocks, two-decimal protection payout sizing
+ * before price multiplication. No order amounts are sent. One difference: the subsidy
+ * follows the block height from the current block, so a period that crosses a halving
+ * earns half the subsidy after it. Before block 1,025,808 (late October 2027) the two agree.
  */
 type Input = string | number | bigint | Rational
 /** BTC production cannot size a different denomination without a conversion source. */
@@ -53,10 +55,30 @@ export function formatPublicAmount(value: Rational, decimals = 6) {
   if (absolute > 0n && Number(value.fixed(decimals)) === 0) return value.fixed(6)
   return value.fixed(decimals)
 }
-export function estimateProduction(hashrate: string, unit: 'PH' | 'EH', fees: string, difficulty: number, epochs: string) {
+const HALVING_INTERVAL = 210_000
+const subsidyForEra = (era: number) => era >= 64 ? new Rational(0) : new Rational(5_000_000_000n >> BigInt(era), 100_000_000n)
+
+/** Exact total subsidy, in BTC, over `blocks` blocks from `startBlock`, split at each halving. */
+export function subsidyOver(startBlock: number, blocks: Rational) {
+  if (!Number.isSafeInteger(startBlock) || startBlock < 0) throw new Error('Invalid block height.')
+  let total = new Rational(0)
+  let height = new Rational(startBlock)
+  const end = height.add(blocks)
+  while (height.number() < end.number()) {
+    const era = Math.floor(height.number() / HALVING_INTERVAL)
+    const boundary = new Rational((era + 1) * HALVING_INTERVAL)
+    const stop = end.number() < boundary.number() ? end : boundary
+    total = total.add(stop.sub(height).mul(subsidyForEra(era)))
+    height = stop
+  }
+  return total
+}
+
+export function estimateProduction(hashrate: string, unit: 'PH' | 'EH', fees: string, difficulty: number, epochs: string, startBlock: number) {
   if (new Rational(hashrate).number() <= 0 || new Rational(fees).number() < 0 || difficulty <= 0 || new Rational(epochs).number() < 0.5 || new Rational(epochs).number() > 12) throw new Error('Check your fleet, fee and horizon inputs.')
   const network = new Rational(difficulty).mul('1000000000000').mul(4294967296n).div(600).div('1000000000000000000')
-  return new Rational(hashrate).div(unit === 'PH' ? 1000 : 1).div(network).mul(2016).mul(new Rational(fees).add('3.125')).mul(epochs)
+  const blocks = new Rational(epochs).mul(2016)
+  return new Rational(hashrate).div(unit === 'PH' ? 1000 : 1).div(network).mul(subsidyOver(startBlock, blocks).add(blocks.mul(fees)))
 }
 export function estimateProtection(production: Rational, currentDifficulty: number, threshold: number, yesPrice: string) {
   const fraction = threshold > currentDifficulty ? new Rational(threshold).sub(currentDifficulty).div(threshold) : new Rational(0)

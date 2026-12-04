@@ -28,6 +28,29 @@ export function bitcoinSubsidyBtc(blockHeight: number): number {
   return Number(5_000_000_000n >> BigInt(halvings)) / 100_000_000
 }
 
+export const HALVING_INTERVAL_BLOCKS = 210_000
+
+/** The next block at which the subsidy halves, after `blockHeight`. */
+export const nextHalvingBlock = (blockHeight: number) => (Math.floor(blockHeight / HALVING_INTERVAL_BLOCKS) + 1) * HALVING_INTERVAL_BLOCKS
+
+/**
+ * Total block subsidy, in BTC, over `blocks` consecutive blocks starting at `startHeight`.
+ * `blocks` may be fractional, so a modelled month of 4,377.6 blocks is split exactly at a
+ * halving. Every calculator takes its subsidy from here, never from a fixed 3.125.
+ */
+export function subsidyOverBlocks(startHeight: number, blocks: number): number {
+  if (!Number.isFinite(startHeight) || startHeight < 0 || !Number.isFinite(blocks) || blocks < 0) throw new RangeError('Invalid block range')
+  let total = 0
+  let height = startHeight
+  const end = startHeight + blocks
+  while (height < end) {
+    const boundary = Math.min(end, nextHalvingBlock(height))
+    total += (boundary - height) * bitcoinSubsidyBtc(Math.floor(height))
+    height = boundary
+  }
+  return total
+}
+
 function validReceivedAt(value: unknown, now?: number): value is string {
   if (typeof value !== 'string') return false
   const milliseconds = Date.parse(value)
