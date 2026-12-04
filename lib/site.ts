@@ -21,7 +21,7 @@ export const site = {
   chain: 'Base',
   collateral: 'cbBTC',
   /** The shared inbox. Every contact link on the site uses it. */
-  contactEmail: 'info@doefin.com',
+  contactEmail: 'matteo@doefin.com',
   xUrl: 'https://x.com/doefinofficial',
   linkedinUrl: 'https://www.linkedin.com/company/doefin/',
   githubUrl: 'https://github.com/Doefin',

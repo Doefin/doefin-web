@@ -8,9 +8,11 @@
  * /methodology/next-adjustment-estimate.
  *
  * The calculator guides' corrections from the calculator audit of 4 December 2026 live in
- * calculator-guides.mjs and run through the same scripts.
+ * calculator-guides.mjs and run through the same scripts. The funding, collateral and withdrawal
+ * docs corrections of the same day live in funding-docs.mjs.
  */
 import { GUIDE_PATCHES } from './calculator-guides.mjs'
+import { FUNDING_PATCHES } from './funding-docs.mjs'
 
 const CLAIM_PATCHES = [
   {
@@ -88,7 +90,7 @@ const CLAIM_PATCHES = [
   },
 ]
 
-export const PATCHES = [...CLAIM_PATCHES, ...GUIDE_PATCHES]
+export const PATCHES = [...CLAIM_PATCHES, ...GUIDE_PATCHES, ...FUNDING_PATCHES]
 
 /** The value at a patch path: plain keys, [index] and [_key=="…"] steps. */
 export function valueAt(doc, path) {
